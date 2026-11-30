@@ -269,6 +269,47 @@
      */
     const PEER_PREFIX = 'LIFEBOAT_P2P_V1_';
 
+    /**
+     * 1.1 联机网络配置（决定陌生网络的两台设备能否连上）
+     * - STUN 只负责“问出我在 NAT 后面的公网地址”。双方都在对称 NAT / 运营商 CGNAT 后面时，
+     *   打洞必然失败，只能靠 TURN 中继转发。
+     * - 实测（2026-11）：Google STUN 可用，stun.qq.com / openrelay.metered.ca 免费 TURN 已不可用，
+     *   所以 TURN 必须换成自己的（自建 coturn / Metered / Cloudflare Calls TURN / 云厂商中继）。
+     * - 不改代码也能临时验证：控制台执行
+     *   localStorage.setItem('lifeboat_ice', JSON.stringify([
+     *     {urls:'turn:your.host:3478', username:'user', credential:'pass'},
+     *     {urls:'turns:your.host:5349', username:'user', credential:'pass'}
+     *   ]))
+     *   刷新页面即生效；执行 localStorage.removeItem('lifeboat_ice') 则回落到默认列表。
+     */
+    const DEFAULT_ICE_SERVERS = [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+      { urls: 'stun:stun.miwifi.com:3478' },
+      { urls: 'stun:global.stun.twilio.com:3478' }
+      // ⬇️ 正式跨网络联机必须启用下面这类 TURN（把示例主机/账号换成你自己的）
+      // { urls: 'turn:turn.example.com:3478?transport=udp', username: 'user', credential: 'pass' },
+      // { urls: 'turns:turn.example.com:5349?transport=tcp', username: 'user', credential: 'pass' }
+    ];
+
+    function getIceServers() {
+      try {
+        const override = JSON.parse(localStorage.getItem('lifeboat_ice') || 'null');
+        if (Array.isArray(override) && override.length) return override;
+      } catch (e) { /* 忽略非法配置 */ }
+      return DEFAULT_ICE_SERVERS;
+    }
+
+    function buildPeerOptions() {
+      return {
+        debug: 1,
+        config: {
+          iceServers: getIceServers(),
+          iceCandidatePoolSize: 4,
+          sdpSemantics: 'unified-plan'
+        }
+      };
+    }
+
     const CHARACTERS = [
       {
         id: 'stephen', name: '史蒂芬爵士', avatar: '🎩', seatOrder: 1,
@@ -421,7 +462,7 @@
       setConnectStatus(`正在创建房间 ${net.roomCode} ...`);
       if (net.peer) net.peer.destroy();
 
-      net.peer = new Peer(PEER_PREFIX + net.roomCode);
+      net.peer = new Peer(PEER_PREFIX + net.roomCode, buildPeerOptions());
 
       net.peer.on('open', () => {
         setConnectStatus('');
@@ -465,13 +506,26 @@
       setConnectStatus(`正在连接房间 ${code} ...`);
       if (net.peer) net.peer.destroy();
 
-      net.peer = new Peer();
+      net.peer = new Peer(buildPeerOptions());
 
       net.peer.on('open', () => {
         const conn = net.peer.connect(PEER_PREFIX + code, { reliable: true });
         net.hostConn = conn;
 
+        // 超时提示：20 秒还没建立数据通道，基本是 NAT 打不通（STUN 不够，需要 TURN）
+        clearTimeout(net.joinWatchdog);
+        net.joinWatchdog = setTimeout(() => {
+          if (!conn.open) {
+            const pc = conn.peerConnection;
+            const ice = pc ? pc.iceConnectionState : 'unknown';
+            setConnectStatus(
+              `连接超时（ICE 状态：${ice}）。房间号没错的话，多半是双方 NAT 打不通：` +
+              `若你和房主都在家用宽带（运营商 CGNAT）后面，请在 config.iceServers 里补一个 TURN 中继。`, true);
+          }
+        }, 20000);
+
         conn.on('open', () => {
+          clearTimeout(net.joinWatchdog);
           setConnectStatus('');
           sendToHost({
             type: 'HELLO_JOIN',
@@ -1510,18 +1564,6 @@
         handleClientActionAtHost(net.myClientId, { type: 'TOGGLE_READY' });
       } else {
         sendToHost({ type: 'TOGGLE_READY' });
-      }
-    }
-
-    function hostStartGame() {
-      if (net.isHost) {
-        handleClientActionAtHost(net.myClientId, { type: 'HOST_START_GAME' });
-      }
-    }
-
-    function hostBackToLobby() {
-      if (net.isHost) {
-        handleClientActionAtHost(net.myClientId, { type: 'HOST_BACK_LOBBY' });
       }
     }
 
