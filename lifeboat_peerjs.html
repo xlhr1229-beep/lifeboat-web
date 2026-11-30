@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>骇浪惊涛 · PeerJS 在线联机版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #060d18;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-serif-sc {
+      font-family: 'Noto Serif SC', serif;
+    }
+    .ocean-bg {
+      background: radial-gradient(circle at 50% 0%, #0f294a 0%, #071324 55%, #040912 100%);
+    }
+    .boat-card {
+      background: linear-gradient(145deg, rgba(19, 36, 61, 0.92), rgba(10, 21, 38, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.6);
+    }
+    .boat-card-active {
+      border-color: #fbbf24;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.28);
+    }
+    .boat-card-me {
+      ring: 2px solid #38bdf8;
+      border-color: #38bdf8;
+    }
+    .boat-card-dead {
+      background: rgba(15, 23, 42, 0.55);
+      border-color: rgba(100, 116, 139, 0.25);
+      opacity: 0.6;
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="ocean-bg min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- ==================== 顶部状态栏 ==================== -->
+  <header id="top-bar" class="hidden sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-sky-900/50 px-3 py-2.5 shadow-lg">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">⛵</span>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-serif-sc font-bold text-amber-400 text-sm sm:text-base">第 <span id="ui-round">1</span> 回合</span>
+            <span id="ui-phase-badge" class="text-xs px-2 py-0.5 rounded-full bg-sky-900/80 text-sky-300 border border-sky-700/60 font-medium">
+              准备中
+            </span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 font-mono">
+              房间: <span id="ui-room-code">----</span>
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-0.5">
+            船头: <span id="ui-bow-name" class="text-amber-300 font-semibold">-</span> ·
+            船尾: <span id="ui-stern-name" class="text-cyan-300 font-semibold">-</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-900/90 border border-sky-800/60 rounded-xl px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-xs text-slate-400">海鸥</span>
+          <div id="ui-seagulls" class="flex items-center gap-0.5 text-sm"></div>
+          <span id="ui-seagull-count" class="text-xs font-bold text-sky-300">0/4</span>
+        </div>
+        <button type="button" onclick="toggleRulesModal(true)" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition">
+          📖 规则
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容区 ==================== -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-3 py-4 flex flex-col gap-4">
+
+    <!-- 1. 联机大厅入口（创建房间 / 加入房间 / 重连） -->
+    <section id="screen-connect" class="my-auto py-4">
+      <div class="boat-card rounded-2xl p-5 sm:p-8 max-w-lg mx-auto">
+        <div class="text-center">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-sky-950/90 border border-sky-500/30 text-3xl mb-3">
+            🌊
+          </div>
+          <h1 class="font-serif-sc text-3xl sm:text-4xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300">
+            骇浪惊涛 · 在线联机
+          </h1>
+          <p class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
+            基于 PeerJS（WebRTC 点对点直连）的免后端好友联机版。支持 4 位房间号组队、独立私密视角与断线刷新重连。
+          </p>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-sky-300 mb-1.5">你的昵称（重连请使用相同昵称）</label>
+            <input id="input-nickname" type="text" maxlength="12" placeholder="例如：阿泽"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <button type="button" onclick="createRoomAsHost()"
+              class="py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg transition">
+              ⚓ 创建新房间（当房主）
+            </button>
+
+            <div class="flex gap-2">
+              <input id="input-room-code" type="text" maxlength="4" inputmode="numeric" placeholder="4位房号"
+                class="w-24 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-center font-mono font-bold tracking-widest uppercase text-sm focus:outline-none focus:border-sky-400" />
+              <button type="button" onclick="joinRoomAsGuest()"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">
+                加入/重连
+              </button>
+            </div>
+          </div>
+
+          <div id="connect-status" class="text-xs text-center text-slate-400 min-h-[20px]"></div>
+        </div>
+
+        <div class="mt-6 bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
+          <div class="font-semibold text-amber-300">💡 联机与部署提示</div>
+          <p>请通过 <code class="text-sky-300">https://</code> 静态托管（如 GitHub Pages / Vercel）或本地 HTTP 服务打开本页。若不小心刷新网页，重新输入原昵称和 4 位房间号即可重连恢复视角。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 房间准备大厅（选座/选角色 + 准备 + 房主开局） -->
+    <section id="screen-lobby" class="hidden flex-col gap-4">
+      <div class="boat-card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="text-xs text-sky-400 font-bold">救生艇登艇大厅</div>
+            <h2 class="font-serif-sc text-xl font-bold text-white mt-0.5">
+              房间号：<span id="lobby-room-code" class="font-mono text-2xl text-amber-300 tracking-widest">----</span>
+              <button type="button" onclick="copyRoomCode()" class="ml-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 font-sans font-semibold">
+                复制房号
+              </button>
+            </h2>
+          </div>
+          <div class="text-right text-xs">
+            <div class="text-slate-400">已就座人数：<span id="lobby-player-count" class="text-white font-bold">0</span> / 6（最少 3 人可开局）</div>
+            <div id="lobby-role-badge" class="text-amber-300 font-semibold mt-0.5"></div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-400 mt-3">
+          点击下方任意空座位即可“坐下并绑定该角色”（也可切换至其他空位）。坐下后点击“准备”，全部准备完毕后由房主点击“开始游戏”。
+        </p>
+
+        <!-- 6 个角色/座位槽位 -->
+        <div id="lobby-seats-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-4"></div>
+
+        <!-- 大厅操作按钮 -->
+        <div id="lobby-actions" class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="toggleReadyState()" id="btn-toggle-ready"
+            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+            ✅ 准备就绪
+          </button>
+
+          <button type="button" onclick="hostStartGame()" id="btn-host-start"
+            class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg transition disabled:opacity-40 disabled:cursor-not-allowed">
+            🚀 房主开始游戏
+          </button>
+        </div>
+      </div>
+
+      <!-- 大厅日志 -->
+      <div class="boat-card rounded-2xl p-4">
+        <div class="text-xs font-bold text-sky-300 mb-2">大厅动态</div>
+        <div id="lobby-log" class="space-y-1 text-xs text-slate-300 max-h-32 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- 3. 游戏进行主界面 -->
+    <section id="screen-game" class="hidden flex-col gap-4">
+      <!-- 救生艇座位总览 -->
+      <div>
+        <div class="flex items-center justify-between mb-2 px-1">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+            <span>🚣</span> 救生艇座位序列（船头 ➔ 船尾）
+          </h2>
+          <span class="text-[11px] text-slate-400">点击角色卡可查看公开技能</span>
+        </div>
+        <div id="boat-seats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- 个人私密身份与手牌区（仅自己可见） -->
+      <div id="my-private-zone" class="boat-card rounded-2xl p-4 border-sky-500/40"></div>
+
+      <!-- 当前回合/阶段交互面板 -->
+      <div id="action-panel" class="boat-card rounded-2xl p-4 sm:p-5 border-amber-400/30"></div>
+
+      <!-- 航海公开日志 -->
+      <div class="boat-card rounded-2xl overflow-hidden">
+        <button type="button" onclick="toggleLogPanel()" class="w-full px-4 py-3 bg-slate-900/90 flex items-center justify-between text-left border-b border-slate-800/80">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm">📜</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-200 shrink-0">航海日志</span>
+            <span id="log-latest-preview" class="text-xs text-slate-400 truncate ml-1">等待起航...</span>
+          </div>
+          <span id="log-toggle-icon" class="text-xs text-sky-400 font-semibold shrink-0 ml-2">展开 ▲</span>
+        </button>
+        <div id="log-content" class="hidden max-h-48 overflow-y-auto p-3.5 space-y-1.5 text-xs bg-slate-950/60"></div>
+      </div>
+    </section>
+
+    <!-- 4. 终局计分板 -->
+    <section id="screen-gameover" class="hidden flex-col gap-4 pb-8">
+      <div class="boat-card rounded-2xl p-5 sm:p-6 text-center border-amber-400/50">
+        <div id="gameover-icon" class="text-4xl mb-2">🏝️</div>
+        <h2 id="gameover-title" class="font-serif-sc text-2xl sm:text-3xl font-black text-amber-300">救生艇成功靠岸！</h2>
+        <p id="gameover-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1">所有秘密爱恨身份现已公开！</p>
+      </div>
+      <div id="scoreboard-list" class="space-y-3"></div>
+      <div id="gameover-host-actions" class="hidden mt-2">
+        <button type="button" onclick="hostBackToLobby()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-base shadow-lg transition">
+          🔄 房主带大家返回大厅再来一局
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 公共信息弹窗（替代 alert） ==================== -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full boat-card rounded-2xl p-5 sm:p-6 border-sky-400/40 shadow-2xl">
+      <div id="event-modal-icon" class="text-3xl text-center mb-2">⚔️</div>
+      <h3 id="event-modal-title" class="font-serif-sc text-xl font-bold text-center text-amber-300">提示</h3>
+      <div id="event-modal-body" class="mt-3 text-xs sm:text-sm text-slate-200 space-y-2 leading-relaxed max-h-[60vh] overflow-y-auto"></div>
+      <button type="button" onclick="closeEventModal()" class="mt-5 w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">
+        确认
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 规则速查弹窗 ==================== -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="max-w-xl w-full boat-card rounded-2xl p-5 max-h-[88vh] flex flex-col border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-serif-sc text-lg font-bold text-amber-300">📖 《骇浪惊涛》速查手册</h3>
+        <button type="button" onclick="toggleRulesModal(false)" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">关闭 ✕</button>
+      </div>
+      <div class="overflow-y-auto py-3 space-y-3 text-xs text-slate-300 leading-relaxed">
+        <p><strong class="text-amber-300">胜利与计分：</strong>集齐 4 只海鸥或仅剩 1 人存活时终局。统计自身生存分 + 爱慕对象（存活得分，爱自己存活翻倍） + 憎恨对象（死亡得分，恨自己死亡双倍） + 财宝分。</p>
+        <p><strong class="text-sky-300">四阶段循环：</strong>① 船头摸物资，存活者按序挑 1 张；② 行动阶段（划船选航海卡、抢夺/换位、使用手牌、跳过）；③ 拒绝抢夺/换位触发全船秘密站队投票，武力比拼进攻方须严格大于防守方，败者扣 1 血；④ 船尾抽航海牌结算。</p>
+        <div id="rules-characters-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 1. 游戏基础配置与牌组定义
+     */
+    const PEER_PREFIX = 'LIFEBOAT_P2P_V1_';
+
+    const CHARACTERS = [
+      {
+        id: 'stephen', name: '史蒂芬爵士', avatar: '🎩', seatOrder: 1,
+        strength: 5, maxHp: 5, survivalPts: 4,
+        skillName: '贵族风范',
+        skillDesc: '终局名画与珠宝价值翻倍；作为船头分物资时多摸 1 张牌供挑选。'
+      },
+      {
+        id: 'captain', name: '船长', avatar: '⚓', seatOrder: 2,
+        strength: 7, maxHp: 7, survivalPts: 5,
+        skillName: '绝对权威',
+        skillDesc: '抢夺或换位打斗中，船长参与任意一方，该方总武力 +2。'
+      },
+      {
+        id: 'firstmate', name: '大副', avatar: '💪', seatOrder: 3,
+        strength: 8, maxHp: 8, survivalPts: 4,
+        skillName: '强壮臂膀',
+        skillDesc: '基础武力 8；执行“划船”时额外多看 1 张航海卡。'
+      },
+      {
+        id: 'lauren', name: '劳伦小姐', avatar: '👒', seatOrder: 4,
+        strength: 4, maxHp: 4, survivalPts: 6,
+        skillName: '名媛魅力',
+        skillDesc: '终局珠宝与现金 +2 分；每回合首次受伤自动减免 1 点伤害。'
+      },
+      {
+        id: 'kid', name: '小孩', avatar: '🧢', seatOrder: 5,
+        strength: 3, maxHp: 3, survivalPts: 9,
+        skillName: '顺手牵羊',
+        skillDesc: '生存分 9；发起“抢夺”无需对方同意且不触发打斗，直接暗偷 1 张牌。'
+      },
+      {
+        id: 'frenchy', name: '法国佬', avatar: '🥖', seatOrder: 6,
+        strength: 6, maxHp: 6, survivalPts: 6,
+        skillName: '水性极佳',
+        skillDesc: '免疫航海“落水”伤害；装备信号枪时武力额外 +2。'
+      }
+    ];
+
+    const PROVISION_TEMPLATES = [
+      { type: 'water', name: '淡水', icon: '💧', category: 'consumable', desc: '回复 1 血，或抵消口渴伤害。', count: 8 },
+      { type: 'food', name: '压缩饼干', icon: '🥫', category: 'consumable', desc: '回复 1 点生命。', count: 4 },
+      { type: 'medkit', name: '医疗箱', icon: '🧰', category: 'consumable', desc: '回复 2 点生命。', count: 2 },
+      { type: 'oar', name: '木质船桨', icon: '🚣', category: 'equip', atk: 1, desc: '装备：武力 +1；划船多看 1 张航海卡。', count: 3 },
+      { type: 'knife', name: '水手短刀', icon: '🗡️', category: 'equip', atk: 2, desc: '装备：战斗武力 +2。', count: 2 },
+      { type: 'flare', name: '求救信号枪', icon: '🔫', category: 'equip', atk: 3, desc: '装备：武力 +3（法国佬额外 +2）。', count: 2 },
+      { type: 'lifebuoy', name: '救生圈', icon: '🛟', category: 'equip', atk: 0, desc: '装备：免疫“落水”伤害。', count: 2 },
+      { type: 'parasol', name: '遮阳伞', icon: '☂️', category: 'equip', atk: 0, desc: '装备：免疫“口渴”伤害。', count: 2 },
+      { type: 'painting', name: '古典名画', icon: '🖼️', category: 'treasure', pts: 3, desc: '宝物：终局 3 分（爵士翻倍）。', count: 2 },
+      { type: 'jewelry', name: '璀璨珠宝', icon: '💎', category: 'treasure', pts: 2, desc: '宝物：终局 2 分（爵士翻倍/劳伦+2）。', count: 3 },
+      { type: 'cash', name: '美金钞票', icon: '💵', category: 'treasure', pts: 1, desc: '宝物：终局 1 分（劳伦 +2）。', count: 3 }
+    ];
+
+    const NAV_TEMPLATES = [
+      { type: 'seagull', name: '发现海鸥！', icon: '🕊️', seagull: true, effect: 'none', desc: '航程进度 +1（集齐 4 只靠岸）。', count: 6 },
+      { type: 'overboard_bow', name: '巨浪拍击船头', icon: '🌊', seagull: false, effect: 'overboard_bow', desc: '船头落水扣 1 血（救生圈/法国佬免疫）。', count: 3 },
+      { type: 'overboard_stern', name: '暗涌吞噬船尾', icon: '🌀', seagull: false, effect: 'overboard_stern', desc: '船尾落水扣 1 血（救生圈/法国佬免疫）。', count: 3 },
+      { type: 'overboard_random', name: '船身剧烈倾斜', icon: '⚠️', seagull: false, effect: 'overboard_random', desc: '随机一名存活者落水扣 1 血。', count: 3 },
+      { type: 'thirst_all', name: '烈日炙烤', icon: '☀️', seagull: true, effect: 'thirst_all', desc: '海鸥 +1；全员口渴（消耗淡水或遮阳伞免疫，否则扣 1 血）。', count: 3 },
+      { type: 'thirst_bow', name: '海风干燥', icon: '🥵', seagull: false, effect: 'thirst_bow', desc: '船头与船尾口渴（消耗淡水或遮阳伞免疫，否则扣 1 血）。', count: 3 },
+      { type: 'calm', name: '风平浪静', icon: '⛅', seagull: false, effect: 'none', desc: '平安无事。', count: 3 }
+    ];
+
+    /**
+     * 2. 网络与客户端状态
+     */
+    const net = {
+      peer: null,
+      isHost: false,
+      roomCode: '',
+      myNickname: '',
+      myClientId: '', // 用于断线重连识别身份
+      hostConn: null, // 客户端连接房主的 DataConnection
+      guestConns: new Map(), // 房主维护 clientId -> DataConnection
+      peerToClient: new Map() // peerId -> clientId
+    };
+
+    // 房主权威状态（仅房主维护与推进）
+    let hostState = null;
+
+    // 客户端接收到的专属视图状态（含 ownPrivate 仅自己可见的私密数据）
+    let clientView = null;
+    let logExpanded = false;
+    let selectedActionTargetType = null;
+
+    function getOrCreateClientId() {
+      let id = sessionStorage.getItem('lifeboat_client_id');
+      if (!id) {
+        id = 'c_' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('lifeboat_client_id', id);
+      }
+      return id;
+    }
+
+    function generateRoomCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function setConnectStatus(msg, isError = false) {
+      const el = document.getElementById('connect-status');
+      el.className = `text-xs text-center min-h-[20px] ${isError ? 'text-rose-400 font-semibold' : 'text-sky-300'}`;
+      el.textContent = msg;
+    }
+
+    function showEventModal(icon, title, htmlBody) {
+      document.getElementById('event-modal-icon').textContent = icon;
+      document.getElementById('event-modal-title').textContent = title;
+      document.getElementById('event-modal-body').innerHTML = htmlBody;
+      document.getElementById('event-modal').classList.remove('hidden');
+    }
+
+    function closeEventModal() {
+      document.getElementById('event-modal').classList.add('hidden');
+    }
+
+    function toggleRulesModal(show) {
+      const el = document.getElementById('rules-modal');
+      if (show) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+
+    function renderRulesCharacters() {
+      const list = document.getElementById('rules-characters-list');
+      list.innerHTML = CHARACTERS.map(c => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-100">${c.avatar} ${c.name}</span>
+            <span class="text-[11px] text-amber-300">武力 ${c.strength} · 生存 ${c.survivalPts}</span>
+          </div>
+          <div class="text-[11px] text-sky-300 mt-1 font-semibold">【${c.skillName}】</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">${c.skillDesc}</p>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 3. PeerJS 建房 / 加房 / 重连逻辑
+     */
+    function createRoomAsHost() {
+      const nick = document.getElementById('input-nickname').value.trim();
+      if (!nick) {
+        setConnectStatus('请先输入你的昵称！', true);
+        return;
+      }
+      net.myNickname = nick;
+      net.myClientId = getOrCreateClientId();
+      net.isHost = true;
+      net.roomCode = generateRoomCode();
+
+      setConnectStatus(`正在创建房间 ${net.roomCode} ...`);
+      if (net.peer) net.peer.destroy();
+
+      net.peer = new Peer(PEER_PREFIX + net.roomCode);
+
+      net.peer.on('open', () => {
+        setConnectStatus('');
+        initHostLobby();
+        switchScreen('lobby');
+        broadcastStateToAll();
+      });
+
+      net.peer.on('connection', (conn) => {
+        setupHostConnection(conn);
+      });
+
+      net.peer.on('error', (err) => {
+        console.error(err);
+        if (err.type === 'unavailable-id') {
+          net.roomCode = generateRoomCode();
+          createRoomAsHost();
+        } else {
+          setConnectStatus('连接服务异常：' + (err.message || err.type), true);
+        }
+      });
+    }
+
+    function joinRoomAsGuest() {
+      const nick = document.getElementById('input-nickname').value.trim();
+      const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+      if (!nick) {
+        setConnectStatus('请先输入你的昵称！', true);
+        return;
+      }
+      if (!/^[A-Z0-9]{4}$/.test(code)) {
+        setConnectStatus('请输入有效的 4 位房间号！', true);
+        return;
+      }
+
+      net.myNickname = nick;
+      net.myClientId = getOrCreateClientId();
+      net.isHost = false;
+      net.roomCode = code;
+
+      setConnectStatus(`正在连接房间 ${code} ...`);
+      if (net.peer) net.peer.destroy();
+
+      net.peer = new Peer();
+
+      net.peer.on('open', () => {
+        const conn = net.peer.connect(PEER_PREFIX + code, { reliable: true });
+        net.hostConn = conn;
+
+        conn.on('open', () => {
+          setConnectStatus('');
+          sendToHost({
+            type: 'HELLO_JOIN',
+            clientId: net.myClientId,
+            nickname: net.myNickname
+          });
+        });
+
+        conn.on('data', (msg) => {
+          handleMessageFromHost(msg);
+        });
+
+        conn.on('close', () => {
+          setConnectStatus('与房主连接已断开，请尝试重新点击“加入/重连”。', true);
+        });
+
+        conn.on('error', (err) => {
+          setConnectStatus('连接失败：' + (err.message || '请确认房间号正确且房主在线'), true);
+        });
+      });
+
+      net.peer.on('error', (err) => {
+        setConnectStatus('无法建立点对点连接：' + (err.message || err.type), true);
+      });
+    }
+
+    function setupHostConnection(conn) {
+      conn.on('data', (msg) => {
+        if (!msg || !msg.type) return;
+        const clientId = msg.clientId || net.peerToClient.get(conn.peer);
+        if (msg.type === 'HELLO_JOIN') {
+          net.guestConns.set(msg.clientId, conn);
+          net.peerToClient.set(conn.peer, msg.clientId);
+          handleHostPlayerJoin(msg.clientId, msg.nickname);
+          return;
+        }
+        if (clientId) {
+          handleClientActionAtHost(clientId, msg);
+        }
+      });
+
+      conn.on('close', () => {
+        const cid = net.peerToClient.get(conn.peer);
+        if (cid) {
+          net.guestConns.delete(cid);
+          net.peerToClient.delete(conn.peer);
+          if (hostState) {
+            const slot = hostState.lobbySlots.find(s => s.clientId === cid);
+            if (slot) {
+              slot.online = false;
+              addHostLog(`📡 ${slot.nickname} 暂时断开连接（可随时输入同昵称与房号重连）。`);
+              broadcastStateToAll();
+            }
+          }
+        }
+      });
+    }
+
+    function sendToHost(payload) {
+      if (net.hostConn && net.hostConn.open) {
+        net.hostConn.send(payload);
+      }
+    }
+
+    function sendToClient(clientId, payload) {
+      if (clientId === net.myClientId) {
+        handleMessageFromHost(payload);
+        return;
+      }
+      const conn = net.guestConns.get(clientId);
+      if (conn && conn.open) {
+        conn.send(payload);
+      }
+    }
+
+    function broadcastStateToAll() {
+      if (!net.isHost || !hostState) return;
+      // 发给房主自己
+      handleMessageFromHost({ type: 'STATE_SYNC', view: buildViewForClient(net.myClientId) });
+      // 发给所有已连入的客户端
+      net.guestConns.forEach((conn, cid) => {
+        if (conn.open) {
+          conn.send({ type: 'STATE_SYNC', view: buildViewForClient(cid) });
+        }
+      });
+    }
+
+    /**
+     * 4. 房主权威逻辑：大厅、座位角色、发牌、四阶段与计分
+     */
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildDeck(templates) {
+      const deck = [];
+      let uid = 1;
+      templates.forEach(t => {
+        for (let i = 0; i < t.count; i++) {
+          deck.push({ ...t, uid: `${t.type}_${uid++}_${Math.random().toString(36).slice(2, 6)}` });
+        }
+      });
+      return shuffle(deck);
+    }
+
+    function initHostLobby() {
+      // 6 个固定角色槽位，玩家可选择任意空位坐下
+      const slots = CHARACTERS.map(c => ({
+        charId: c.id,
+        clientId: null,
+        nickname: null,
+        ready: false,
+        online: true
+      }));
+      // 房主默认坐上第一个空位
+      slots[0].clientId = net.myClientId;
+      slots[0].nickname = net.myNickname;
+      slots[0].ready = true;
+      slots[0].online = true;
+
+      hostState = {
+        screen: 'lobby', // lobby | game | gameover
+        roomCode: net.roomCode,
+        lobbySlots: slots,
+        lobbyLogs: [`⚓ 房主 ${net.myNickname} 创建了房间 ${net.roomCode}`],
+        round: 1,
+        phase: 'LOBBY', // PROVISIONS | ACTION | CONFLICT_VOTE | NAVIGATION | GAMEOVER
+        seagulls: 0,
+        players: [], // 正式开局后的玩家状态（按座位顺序排列）
+        provisionDeck: [],
+        provisionDiscard: [],
+        navDeck: [],
+        navDiscard: [],
+        currentTurnNavPile: [],
+        logs: [],
+        // 分物资阶段状态
+        draftPool: [],
+        draftOrder: [],
+        draftStep: 0,
+        // 行动阶段状态
+        actionOrder: [],
+        actionStep: 0,
+        // 冲突站队投票状态
+        conflict: null,
+        // 最后一次航海结果广播（供客户端查看）
+        lastNavResult: null,
+        // 终局结果
+        gameOverData: null
+      };
+    }
+
+    function addHostLog(text) {
+      if (!hostState) return;
+      hostState.logs.unshift({ round: hostState.round, text });
+    }
+
+    function addLobbyLog(text) {
+      if (!hostState) return;
+      hostState.lobbyLogs.unshift(text);
+    }
+
+    function handleHostPlayerJoin(clientId, nickname) {
+      if (!hostState) return;
+
+      // 检查是否已有该 clientId 或同名玩家重连
+      let existingSlot = hostState.lobbySlots.find(s => s.clientId === clientId);
+      if (!existingSlot) {
+        existingSlot = hostState.lobbySlots.find(s => s.nickname === nickname);
+        if (existingSlot) {
+          existingSlot.clientId = clientId;
+        }
+      }
+
+      if (existingSlot) {
+        existingSlot.online = true;
+        existingSlot.nickname = nickname;
+        if (hostState.screen === 'game') {
+          const gp = hostState.players.find(p => p.clientId === clientId || p.playerName === nickname);
+          if (gp) {
+            gp.clientId = clientId;
+            gp.online = true;
+          }
+          addHostLog(`🔄 ${nickname} 重新连入救生艇，已恢复视角！`);
+        } else {
+          addLobbyLog(`🔄 ${nickname} 重新连回大厅`);
+        }
+      } else {
+        // 新加入玩家：若当前在大厅，分配第一个空位
+        if (hostState.screen === 'lobby') {
+          const emptySlot = hostState.lobbySlots.find(s => !s.clientId);
+          if (emptySlot) {
+            emptySlot.clientId = clientId;
+            emptySlot.nickname = nickname;
+            emptySlot.ready = false;
+            emptySlot.online = true;
+            addLobbyLog(`👋 ${nickname} 加入了房间，坐上了【${getChar(emptySlot.charId).name}】座位`);
+          }
+        } else {
+          addLobbyLog(`👀 ${nickname} 在对局进行中连入（暂为观战状态，下局可入座）`);
+        }
+      }
+
+      broadcastStateToAll();
+    }
+
+    function getChar(charId) {
+      return CHARACTERS.find(c => c.id === charId);
+    }
+
+    function handleClientActionAtHost(clientId, msg) {
+      if (!hostState) return;
+
+      if (hostState.screen === 'lobby') {
+        if (msg.type === 'SELECT_SLOT') {
+          const targetSlot = hostState.lobbySlots.find(s => s.charId === msg.charId);
+          if (!targetSlot || (targetSlot.clientId && targetSlot.clientId !== clientId)) return;
+          // 离开旧槽位
+          hostState.lobbySlots.forEach(s => {
+            if (s.clientId === clientId) {
+              s.clientId = null;
+              s.nickname = null;
+              s.ready = false;
+            }
+          });
+          const callerNick = msg.nickname || '玩家';
+          targetSlot.clientId = clientId;
+          targetSlot.nickname = callerNick;
+          targetSlot.ready = false;
+          targetSlot.online = true;
+          addLobbyLog(`🪑 ${callerNick} 选择了【${getChar(targetSlot.charId).name}】`);
+          broadcastStateToAll();
+        } else if (msg.type === 'TOGGLE_READY') {
+          const slot = hostState.lobbySlots.find(s => s.clientId === clientId);
+          if (slot) {
+            slot.ready = !slot.ready;
+            addLobbyLog(`${slot.ready ? '✅' : '⏳'} ${slot.nickname} ${slot.ready ? '已准备' : '取消了准备'}`);
+            broadcastStateToAll();
+          }
+        } else if (msg.type === 'HOST_START_GAME' && clientId === net.myClientId) {
+          hostStartGame();
+        }
+        return;
+      }
+
+      if (hostState.screen === 'gameover') {
+        if (msg.type === 'HOST_BACK_LOBBY' && clientId === net.myClientId) {
+          hostBackToLobby();
+        }
+        return;
+      }
+
+      // 游戏进行中校验操作者
+      const actor = hostState.players.find(p => p.clientId === clientId);
+      if (!actor || !actor.alive) return;
+
+      if (hostState.phase === 'PROVISIONS') {
+        const expectedPickerId = hostState.draftOrder[hostState.draftStep];
+        if (actor.id !== expectedPickerId) return;
+        if (msg.type === 'DRAFT_PICK') {
+          const idx = hostState.draftPool.findIndex(c => c.uid === msg.cardUid);
+          if (idx === -1) return;
+          const [picked] = hostState.draftPool.splice(idx, 1);
+          actor.hand.push(picked);
+          addHostLog(`🤫 ${actor.char.name} 秘密挑选了一张物资。`);
+          hostState.draftStep++;
+          advanceDraftOrAction();
+          broadcastStateToAll();
+        }
+        return;
+      }
+
+      if (hostState.phase === 'ACTION') {
+        const currentTurnPlayerId = hostState.actionOrder[hostState.actionStep];
+
+        // 1) 自由行动：使用手牌（允许自己在行动阶段随时用消耗品/装备）
+        if (msg.type === 'USE_CARD') {
+          const cIdx = actor.hand.findIndex(c => c.uid === msg.cardUid);
+          if (cIdx === -1) return;
+          const card = actor.hand[cIdx];
+          if (card.category === 'equip') {
+            actor.hand.splice(cIdx, 1);
+            actor.equipped.push(card);
+            addHostLog(`🛡️ ${actor.char.name} 装备了【${card.icon}${card.name}】。`);
+            broadcastStateToAll();
+          } else if (card.category === 'consumable') {
+            if (actor.hp < actor.maxHp) {
+              const heal = card.type === 'medkit' ? 2 : 1;
+              actor.hp = Math.min(actor.maxHp, actor.hp + heal);
+              actor.hand.splice(cIdx, 1);
+              hostState.provisionDiscard.push(card);
+              addHostLog(`💚 ${actor.char.name} 使用【${card.icon}${card.name}】回复 ${heal} 点生命。`);
+              broadcastStateToAll();
+            }
+          }
+          return;
+        }
+
+        // 2) 被挑衅者回应（妥协退让 vs 拒绝打架）
+        if (hostState.pendingChallenge && hostState.pendingChallenge.targetId === actor.id) {
+          if (msg.type === 'CHALLENGE_RESPOND') {
+            resolveChallengeResponse(msg.yieldToAttacker);
+            broadcastStateToAll();
+          }
+          return;
+        }
+
+        // 3) 仅当前行动者可执行的主行动
+        if (actor.id !== currentTurnPlayerId || hostState.pendingChallenge) return;
+
+        if (msg.type === 'ACTION_PASS') {
+          addHostLog(`💤 ${actor.char.name} 选择按兵不动。`);
+          hostState.actionStep++;
+          advanceActionOrNav();
+          broadcastStateToAll();
+        } else if (msg.type === 'ACTION_ROW_START') {
+          const hasOar = actor.equipped.some(e => e.type === 'oar');
+          const count = 2 + (actor.char.id === 'firstmate' ? 1 : 0) + (hasOar ? 1 : 0);
+          const options = [];
+          for (let i = 0; i < count; i++) {
+            const nc = drawNavCardHost();
+            if (nc) options.push(nc);
+          }
+          actor.pendingRowChoices = options;
+          broadcastStateToAll();
+        } else if (msg.type === 'ACTION_ROW_PICK') {
+          if (!actor.pendingRowChoices) return;
+          const chosen = actor.pendingRowChoices.find(c => c.uid === msg.cardUid) || actor.pendingRowChoices[0];
+          actor.pendingRowChoices.forEach(c => {
+            if (chosen && c.uid === chosen.uid) {
+              hostState.currentTurnNavPile.push(c);
+            } else {
+              hostState.navDiscard.push(c);
+            }
+          });
+          actor.pendingRowChoices = null;
+          addHostLog(`🚣 ${actor.char.name} 划船并秘密放入 1 张航海卡至本轮航线堆。`);
+          hostState.actionStep++;
+          advanceActionOrNav();
+          broadcastStateToAll();
+        } else if (msg.type === 'ACTION_TARGET') {
+          const target = hostState.players.find(p => p.id === msg.targetId && p.alive);
+          if (!target || target.id === actor.id) return;
+          initiateTargetAction(actor, target, msg.actionType);
+          broadcastStateToAll();
+        }
+        return;
+      }
+
+      if (hostState.phase === 'CONFLICT_VOTE' && hostState.conflict) {
+        const c = hostState.conflict;
+        const expectedVoterId = c.voters[c.voteStep];
+        if (actor.id === expectedVoterId && msg.type === 'SUBMIT_VOTE') {
+          if (['attacker', 'defender', 'neutral'].includes(msg.side)) {
+            c.votes[actor.id] = msg.side;
+            c.voteStep++;
+            if (c.voteStep >= c.voters.length) {
+              resolveHostConflict();
+            }
+            broadcastStateToAll();
+          }
+        }
+      }
+    }
+
+    function hostStartGame() {
+      if (!net.isHost || !hostState) return;
+      const seatedSlots = hostState.lobbySlots.filter(s => s.clientId);
+      if (seatedSlots.length < 3) {
+        showEventModal('⚠️', '人数不足', '至少需要 3 名玩家坐下选角才能开局（建议 4～6 人体验最佳）。');
+        return;
+      }
+
+      // 按官方角色座位序号排序（船头 -> 船尾）
+      seatedSlots.sort((a, b) => getChar(a.charId).seatOrder - getChar(b.charId).seatOrder);
+      const charsInPlay = seatedSlots.map(s => getChar(s.charId));
+      const lovePool = shuffle([...charsInPlay]);
+      const hatePool = shuffle([...charsInPlay]);
+
+      const provDeck = buildDeck(PROVISION_TEMPLATES);
+      const navDeck = buildDeck(NAV_TEMPLATES);
+
+      hostState.players = seatedSlots.map((slot, idx) => {
+        const ch = getChar(slot.charId);
+        const initCard = provDeck.pop();
+        return {
+          id: `p_${idx}`,
+          clientId: slot.clientId,
+          playerName: slot.nickname,
+          online: slot.online,
+          char: ch,
+          hp: ch.maxHp,
+          maxHp: ch.maxHp,
+          alive: true,
+          loveChar: lovePool[idx],
+          hateChar: hatePool[idx],
+          hand: initCard ? [initCard] : [],
+          equipped: [],
+          pendingRowChoices: null,
+          laurenShieldUsed: false
+        };
+      });
+
+      hostState.screen = 'game';
+      hostState.round = 1;
+      hostState.seagulls = 0;
+      hostState.provisionDeck = provDeck;
+      hostState.provisionDiscard = [];
+      hostState.navDeck = navDeck;
+      hostState.navDiscard = [];
+      hostState.currentTurnNavPile = [];
+      hostState.pendingChallenge = null;
+      hostState.conflict = null;
+      hostState.lastNavResult = null;
+      hostState.gameOverData = null;
+      hostState.logs = [];
+
+      addHostLog(`⛵ 救生艇起航！共 ${hostState.players.length} 名玩家登艇。`);
+      startProvisionsRound();
+      broadcastStateToAll();
+    }
+
+    function hostBackToLobby() {
+      if (!net.isHost || !hostState) return;
+      hostState.screen = 'lobby';
+      hostState.phase = 'LOBBY';
+      hostState.lobbySlots.forEach(s => {
+        if (s.clientId !== net.myClientId) s.ready = false;
+      });
+      addLobbyLog('🔄 房主已重置房间，请重新确认角色与准备状态！');
+      broadcastStateToAll();
+    }
+
+    function getAliveHostPlayers() {
+      return hostState.players.filter(p => p.alive);
+    }
+
+    function getBowHost() {
+      return getAliveHostPlayers()[0] || null;
+    }
+
+    function getSternHost() {
+      const a = getAliveHostPlayers();
+      return a[a.length - 1] || null;
+    }
+
+    function getCombatPowerHost(p) {
+      let pow = p.char.strength;
+      p.equipped.forEach(eq => {
+        if (eq.atk) pow += eq.atk;
+        if (eq.type === 'flare' && p.char.id === 'frenchy') pow += 2;
+      });
+      return pow;
+    }
+
+    function drawProvCardHost() {
+      if (hostState.provisionDeck.length === 0) {
+        if (hostState.provisionDiscard.length === 0) return null;
+        hostState.provisionDeck = shuffle(hostState.provisionDiscard);
+        hostState.provisionDiscard = [];
+      }
+      return hostState.provisionDeck.pop();
+    }
+
+    function drawNavCardHost() {
+      if (hostState.navDeck.length === 0) {
+        hostState.navDeck = hostState.navDiscard.length > 0
+          ? shuffle(hostState.navDiscard)
+          : buildDeck(NAV_TEMPLATES);
+        hostState.navDiscard = [];
+      }
+      return hostState.navDeck.pop();
+    }
+
+    function startProvisionsRound() {
+      if (checkHostGameOver()) return;
+      hostState.phase = 'PROVISIONS';
+      hostState.currentTurnNavPile = [];
+      hostState.lastNavResult = null;
+      hostState.players.forEach(p => {
+        p.laurenShieldUsed = false;
+        p.pendingRowChoices = null;
+      });
+
+      const alive = getAliveHostPlayers();
+      const bow = getBowHost();
+      const count = alive.length + (bow && bow.char.id === 'stephen' ? 1 : 0);
+      const pool = [];
+      for (let i = 0; i < count; i++) {
+        const c = drawProvCardHost();
+        if (c) pool.push(c);
+      }
+      hostState.draftPool = pool;
+      hostState.draftOrder = alive.map(p => p.id);
+      hostState.draftStep = 0;
+      addHostLog(`📦 第 ${hostState.round} 回合【分物资阶段】：船头 ${bow.char.name} 摸取 ${pool.length} 张物资牌。`);
+      advanceDraftOrAction();
+    }
+
+    function advanceDraftOrAction() {
+      if (hostState.draftStep >= hostState.draftOrder.length || hostState.draftPool.length === 0) {
+        while (hostState.draftPool.length > 0) {
+          hostState.provisionDiscard.push(hostState.draftPool.pop());
+        }
+        hostState.phase = 'ACTION';
+        hostState.actionOrder = getAliveHostPlayers().map(p => p.id);
+        hostState.actionStep = 0;
+        addHostLog(`⚡ 进入【行动阶段】。`);
+        advanceActionOrNav();
+      }
+    }
+
+    function advanceActionOrNav() {
+      if (checkHostGameOver()) return;
+      while (hostState.actionStep < hostState.actionOrder.length) {
+        const cand = hostState.players.find(p => p.id === hostState.actionOrder[hostState.actionStep]);
+        if (cand && cand.alive) break;
+        hostState.actionStep++;
+      }
+      if (hostState.actionStep >= hostState.actionOrder.length) {
+        resolveNavigationPhaseHost();
+      }
+    }
+
+    function initiateTargetAction(actor, target, actionType) {
+      // 小孩顺手牵羊：无需同意、不触发打斗
+      if (actionType === 'mug' && actor.char.id === 'kid') {
+        if (target.hand.length === 0 && target.equipped.length === 0) {
+          addHostLog(`🧢 ${actor.char.name} 试图对 ${target.char.name} 顺手牵羊，但对方两手空空。`);
+          hostState.actionStep++;
+          advanceActionOrNav();
+          return;
+        }
+        const stolen = transferItemHost(target, actor);
+        addHostLog(`🧢 ${actor.char.name} 发动【顺手牵羊】，暗中偷走了 ${target.char.name} 的【${stolen.name}】！`);
+        hostState.actionStep++;
+        advanceActionOrNav();
+        return;
+      }
+
+      if (actionType === 'mug' && target.hand.length === 0 && target.equipped.length === 0) {
+        addHostLog(`🖐️ ${actor.char.name} 想抢夺 ${target.char.name}，但对方没有任何物品。`);
+        hostState.actionStep++;
+        advanceActionOrNav();
+        return;
+      }
+
+      const label = actionType === 'mug' ? '强行抢夺' : '交换座位';
+      addHostLog(`⚠️ ${actor.char.name} 向 ${target.char.name} 发起了【${label}】！等待 ${target.char.name} 回应。`);
+      hostState.pendingChallenge = {
+        attackerId: actor.id,
+        targetId: target.id,
+        actionType: actionType
+      };
+    }
+
+    function resolveChallengeResponse(yieldToAttacker) {
+      const ch = hostState.pendingChallenge;
+      hostState.pendingChallenge = null;
+      if (!ch) return;
+      const attacker = hostState.players.find(p => p.id === ch.attackerId);
+      const target = hostState.players.find(p => p.id === ch.targetId);
+      if (!attacker || !target) return;
+
+      if (yieldToAttacker) {
+        if (ch.actionType === 'swap') {
+          swapHostSeats(attacker.id, target.id);
+          addHostLog(`🏳️ ${target.char.name} 退让，与 ${attacker.char.name} 交换了座位。`);
+        } else {
+          const item = transferItemHost(target, attacker);
+          addHostLog(`🏳️ ${target.char.name} 交出【${item ? item.name : '物品'}】，避免流血冲突。`);
+        }
+        hostState.actionStep++;
+        advanceActionOrNav();
+        return;
+      }
+
+      // 拒绝 -> 全船秘密站队投票
+      const bystanders = getAliveHostPlayers().filter(p => p.id !== attacker.id && p.id !== target.id);
+      addHostLog(`⚔️ ${target.char.name} 拒绝！全船爆发冲突，其余 ${bystanders.length} 名玩家开始秘密站队投票！`);
+      hostState.phase = 'CONFLICT_VOTE';
+      hostState.conflict = {
+        type: ch.actionType,
+        attackerId: attacker.id,
+        targetId: target.id,
+        voters: bystanders.map(p => p.id),
+        voteStep: 0,
+        votes: {}
+      };
+      if (bystanders.length === 0) {
+        resolveHostConflict();
+      }
+    }
+
+    function resolveHostConflict() {
+      const c = hostState.conflict;
+      const attacker = hostState.players.find(p => p.id === c.attackerId);
+      const target = hostState.players.find(p => p.id === c.targetId);
+
+      const atkTeam = [attacker];
+      const defTeam = [target];
+      c.voters.forEach(vid => {
+        const vp = hostState.players.find(p => p.id === vid);
+        if (!vp) return;
+        if (c.votes[vid] === 'attacker') atkTeam.push(vp);
+        else if (c.votes[vid] === 'defender') defTeam.push(vp);
+      });
+
+      let atkPower = atkTeam.reduce((s, p) => s + getCombatPowerHost(p), 0);
+      let defPower = defTeam.reduce((s, p) => s + getCombatPowerHost(p), 0);
+
+      if (atkTeam.some(p => p.char.id === 'captain')) atkPower += 2;
+      else if (defTeam.some(p => p.char.id === 'captain')) defPower += 2;
+
+      // 平局防守方胜（进攻方须严格大于防守方）
+      if (atkPower > defPower) {
+        dealHostDamage(target, 1, '打斗战败');
+        if (c.type === 'swap') {
+          swapHostSeats(attacker.id, target.id);
+          addHostLog(`⚔️ 进攻方(${atkPower}) > 防守方(${defPower})！${target.char.name} 扣 1 血并与 ${attacker.char.name} 换座！`);
+        } else {
+          const stolen = transferItemHost(target, attacker);
+          addHostLog(`⚔️ 进攻方(${atkPower}) > 防守方(${defPower})！${target.char.name} 扣 1 血且【${stolen ? stolen.name : '物品'}】被夺走！`);
+        }
+      } else {
+        dealHostDamage(attacker, 1, '强攻落败');
+        addHostLog(`🛡️ 进攻方(${atkPower}) <= 防守方(${defPower})！防守方获胜，${attacker.char.name} 扣 1 血且行动失败！`);
+      }
+
+      hostState.conflict = null;
+      hostState.phase = 'ACTION';
+      hostState.actionStep++;
+      advanceActionOrNav();
+    }
+
+    function swapHostSeats(idA, idB) {
+      const iA = hostState.players.findIndex(p => p.id === idA);
+      const iB = hostState.players.findIndex(p => p.id === idB);
+      if (iA !== -1 && iB !== -1) {
+        [hostState.players[iA], hostState.players[iB]] = [hostState.players[iB], hostState.players[iA]];
+      }
+    }
+
+    function transferItemHost(fromP, toP) {
+      let item = null;
+      if (fromP.hand.length > 0) {
+        const idx = Math.floor(Math.random() * fromP.hand.length);
+        [item] = fromP.hand.splice(idx, 1);
+      } else if (fromP.equipped.length > 0) {
+        const idx = Math.floor(Math.random() * fromP.equipped.length);
+        [item] = fromP.equipped.splice(idx, 1);
+      }
+      if (item && toP) toP.hand.push(item);
+      return item;
+    }
+
+    function dealHostDamage(player, amt, reason) {
+      if (!player || !player.alive || amt <= 0) return;
+      let dmg = amt;
+      if (player.char.id === 'lauren' && !player.laurenShieldUsed) {
+        player.laurenShieldUsed = true;
+        dmg = Math.max(0, dmg - 1);
+        addHostLog(`👒 劳伦小姐【名媛魅力】减免 1 点“${reason}”伤害。`);
+      }
+      player.hp = Math.max(0, player.hp - dmg);
+      if (player.hp === 0) {
+        player.alive = false;
+        hostState.provisionDiscard.push(...player.hand, ...player.equipped);
+        player.hand = [];
+        player.equipped = [];
+        addHostLog(`💀 ${player.char.name}（${player.playerName}）阵亡！`);
+      }
+    }
+
+    function resolveNavigationPhaseHost() {
+      if (checkHostGameOver()) return;
+      hostState.phase = 'NAVIGATION';
+      const stern = getSternHost();
+      const bow = getBowHost();
+
+      let card = null;
+      let fromRowPile = false;
+      if (hostState.currentTurnNavPile.length > 0) {
+        fromRowPile = true;
+        const rIdx = Math.floor(Math.random() * hostState.currentTurnNavPile.length);
+        card = hostState.currentTurnNavPile[rIdx];
+        hostState.navDiscard.push(...hostState.currentTurnNavPile);
+        hostState.currentTurnNavPile = [];
+      } else {
+        card = drawNavCardHost();
+        hostState.navDiscard.push(card);
+      }
+
+      const details = [];
+      if (card.seagull) {
+        hostState.seagulls += 1;
+        details.push(`🕊️ 海鸥 +1（当前 ${hostState.seagulls}/4）`);
+      }
+
+      if (card.effect === 'overboard_bow' && bow) {
+        details.push(applyOverboardHost(bow));
+      } else if (card.effect === 'overboard_stern' && stern) {
+        details.push(applyOverboardHost(stern));
+      } else if (card.effect === 'overboard_random') {
+        const alive = getAliveHostPlayers();
+        const v = alive[Math.floor(Math.random() * alive.length)];
+        if (v) details.push(applyOverboardHost(v));
+      } else if (card.effect === 'thirst_all') {
+        getAliveHostPlayers().forEach(p => details.push(applyThirstHost(p)));
+      } else if (card.effect === 'thirst_bow') {
+        if (bow) details.push(applyThirstHost(bow));
+        if (stern && stern.id !== bow.id) details.push(applyThirstHost(stern));
+      } else if (!card.seagull) {
+        details.push('⛅ 海面平静，无事发生。');
+      }
+
+      const sourceText = fromRowPile
+        ? `船尾 ${stern ? stern.char.name : '-'} 从本轮划船牌堆抽出了`
+        : `无人划船！船尾 ${stern ? stern.char.name : '-'} 盲抽了`;
+
+      hostState.lastNavResult = {
+        round: hostState.round,
+        card,
+        sourceText,
+        details
+      };
+      addHostLog(`🧭 ${sourceText}【${card.name}】：${details.join('；')}`);
+
+      if (checkHostGameOver()) return;
+
+      // 进入下一回合
+      hostState.round += 1;
+      startProvisionsRound();
+    }
+
+    function applyOverboardHost(p) {
+      if (p.char.id === 'frenchy') return `🥖 ${p.char.name} 落水但水性极佳无伤`;
+      if (p.equipped.some(e => e.type === 'lifebuoy')) return `🛟 ${p.char.name} 落水但有救生圈无伤`;
+      dealHostDamage(p, 1, '落水');
+      return `🌊 ${p.char.name} 落水扣 1 血（余 ${p.hp}/${p.maxHp}）`;
+    }
+
+    function applyThirstHost(p) {
+      if (!p.alive) return '';
+      if (p.equipped.some(e => e.type === 'parasol')) return `☂️ ${p.char.name} 遮阳伞防口渴`;
+      const wIdx = p.hand.findIndex(c => c.type === 'water');
+      if (wIdx !== -1) {
+        const [w] = p.hand.splice(wIdx, 1);
+        hostState.provisionDiscard.push(w);
+        return `💧 ${p.char.name} 喝水抵消口渴`;
+      }
+      dealHostDamage(p, 1, '口渴');
+      return `🥵 ${p.char.name} 口渴扣 1 血（余 ${p.hp}/${p.maxHp}）`;
+    }
+
+    function checkHostGameOver() {
+      const alive = getAliveHostPlayers();
+      if (hostState.seagulls >= 4 || alive.length <= 1) {
+        const reason = hostState.seagulls >= 4 ? 'seagulls' : 'last_standing';
+        const scores = hostState.players.map(p => {
+          const selfPts = p.alive ? p.char.survivalPts : 0;
+          const loveP = hostState.players.find(x => x.char.id === p.loveChar.id);
+          const loveAlive = loveP ? loveP.alive : false;
+          const selfLove = p.loveChar.id === p.char.id;
+          const lovePts = loveAlive ? (selfLove ? p.char.survivalPts : p.loveChar.survivalPts) : 0;
+
+          const hateP = hostState.players.find(x => x.char.id === p.hateChar.id);
+          const hateDead = hateP ? !hateP.alive : false;
+          const selfHate = p.hateChar.id === p.char.id;
+          const hatePts = hateDead ? (selfHate ? p.char.survivalPts * 2 : p.hateChar.survivalPts) : 0;
+
+          let treasurePts = 0;
+          const treasureList = [];
+          if (p.alive) {
+            p.hand.forEach(c => {
+              if (c.category === 'treasure') {
+                let v = c.pts;
+                if (p.char.id === 'stephen' && (c.type === 'painting' || c.type === 'jewelry')) v *= 2;
+                if (p.char.id === 'lauren' && (c.type === 'jewelry' || c.type === 'cash')) v += 2;
+                treasurePts += v;
+                treasureList.push(`${c.icon}${c.name}(+${v})`);
+              }
+            });
+          }
+
+          return {
+            playerId: p.id,
+            playerName: p.playerName,
+            char: p.char,
+            alive: p.alive,
+            hp: p.hp,
+            maxHp: p.maxHp,
+            loveChar: p.loveChar,
+            hateChar: p.hateChar,
+            selfPts,
+            lovePts,
+            loveAlive,
+            hatePts,
+            hateDead,
+            treasurePts,
+            treasureList,
+            total: selfPts + lovePts + hatePts + treasurePts
+          };
+        }).sort((a, b) => b.total - a.total);
+
+        hostState.phase = 'GAMEOVER';
+        hostState.screen = 'gameover';
+        hostState.gameOverData = { reason, scores };
+        return true;
+      }
+      return false;
+    }
+
+    /**
+     * 5. 视野隔离构造器：仅向目标 clientId 暴露其有权看到的私密信息
+     */
+    function buildViewForClient(targetClientId) {
+      const bow = getBowHost();
+      const stern = getSternHost();
+      const mePlayer = hostState.players.find(p => p.clientId === targetClientId) || null;
+
+      const publicPlayers = hostState.players.map(p => ({
+        id: p.id,
+        clientId: p.clientId,
+        playerName: p.playerName,
+        online: p.online,
+        char: p.char,
+        hp: p.hp,
+        maxHp: p.maxHp,
+        alive: p.alive,
+        equipped: p.equipped,
+        handCount: p.hand.length,
+        combatPower: getCombatPowerHost(p)
+      }));
+
+      // 仅当轮到该玩家自己挑物资时，才下发 draftPool 供其选择
+      const isMyDraftTurn = hostState.phase === 'PROVISIONS' &&
+        mePlayer &&
+        hostState.draftOrder[hostState.draftStep] === mePlayer.id;
+
+      // 仅当轮到该玩家自己做冲突站队投票时，才下发投票提示
+      const isMyVoteTurn = hostState.phase === 'CONFLICT_VOTE' &&
+        hostState.conflict &&
+        hostState.conflict.voters[hostState.conflict.voteStep] === (mePlayer ? mePlayer.id : '');
+
+      let conflictPublic = null;
+      if (hostState.conflict) {
+        const atk = hostState.players.find(p => p.id === hostState.conflict.attackerId);
+        const def = hostState.players.find(p => p.id === hostState.conflict.targetId);
+        conflictPublic = {
+          type: hostState.conflict.type,
+          attackerName: atk ? atk.char.name : '',
+          attackerPower: atk ? getCombatPowerHost(atk) : 0,
+          defenderName: def ? def.char.name : '',
+          defenderPower: def ? getCombatPowerHost(def) : 0,
+          votedCount: hostState.conflict.voteStep,
+          totalVoters: hostState.conflict.voters.length,
+          isMyVoteTurn
+        };
+      }
+
+      let challengePublic = null;
+      if (hostState.pendingChallenge) {
+        const atk = hostState.players.find(p => p.id === hostState.pendingChallenge.attackerId);
+        const def = hostState.players.find(p => p.id === hostState.pendingChallenge.targetId);
+        challengePublic = {
+          actionType: hostState.pendingChallenge.actionType,
+          attackerName: atk ? atk.char.name : '',
+          attackerPower: atk ? getCombatPowerHost(atk) : 0,
+          targetId: hostState.pendingChallenge.targetId,
+          targetName: def ? def.char.name : '',
+          isMeTarget: !!(mePlayer && mePlayer.id === hostState.pendingChallenge.targetId)
+        };
+      }
+
+      const currentTurnPlayerId = hostState.phase === 'ACTION'
+        ? hostState.actionOrder[hostState.actionStep]
+        : null;
+
+      return {
+        isHostView: targetClientId === net.myClientId,
+        screen: hostState.screen,
+        roomCode: hostState.roomCode,
+        lobbySlots: hostState.lobbySlots,
+        lobbyLogs: hostState.lobbyLogs,
+        round: hostState.round,
+        phase: hostState.phase,
+        seagulls: hostState.seagulls,
+        bowId: bow ? bow.id : null,
+        sternId: stern ? stern.id : null,
+        players: publicPlayers,
+        logs: hostState.logs,
+        currentTurnPlayerId,
+        draftInfo: {
+          remainingCount: hostState.draftPool.length,
+          currentPickerName: (() => {
+            const pid = hostState.draftOrder[hostState.draftStep];
+            const pl = hostState.players.find(x => x.id === pid);
+            return pl ? pl.char.name : '';
+          })(),
+          isMyDraftTurn,
+          myDraftChoices: isMyDraftTurn ? hostState.draftPool : []
+        },
+        challengePublic,
+        conflictPublic,
+        lastNavResult: hostState.lastNavResult,
+        gameOverData: hostState.gameOverData,
+        // 仅属于当前查看者本人的私密数据
+        ownPrivate: mePlayer ? {
+          id: mePlayer.id,
+          char: mePlayer.char,
+          loveChar: mePlayer.loveChar,
+          hateChar: mePlayer.hateChar,
+          hand: mePlayer.hand,
+          pendingRowChoices: mePlayer.pendingRowChoices || null
+        } : null
+      };
+    }
+
+    /**
+     * 6. 客户端渲染引擎
+     */
+    function handleMessageFromHost(msg) {
+      if (msg.type === 'STATE_SYNC') {
+        clientView = msg.view;
+        renderClientView();
+      }
+    }
+
+    function switchScreen(name) {
+      ['connect', 'lobby', 'game', 'gameover'].forEach(s => {
+        const el = document.getElementById('screen-' + s);
+        if (s === name) {
+          el.classList.remove('hidden');
+          if (s !== 'connect') el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      const topBar = document.getElementById('top-bar');
+      if (name === 'game' || name === 'gameover') {
+        topBar.classList.remove('hidden');
+      } else {
+        topBar.classList.add('hidden');
+      }
+    }
+
+    function renderClientView() {
+      if (!clientView) return;
+      switchScreen(clientView.screen);
+
+      if (clientView.screen === 'lobby') {
+        renderLobbyScreen();
+      } else if (clientView.screen === 'game') {
+        renderGameScreen();
+      } else if (clientView.screen === 'gameover') {
+        renderGameOverScreen();
+      }
+    }
+
+    function renderLobbyScreen() {
+      document.getElementById('lobby-room-code').textContent = clientView.roomCode;
+      const seated = clientView.lobbySlots.filter(s => s.clientId);
+      document.getElementById('lobby-player-count').textContent = seated.length;
+      document.getElementById('lobby-role-badge').textContent = clientView.isHostView ? '👑 你是房主' : '🙋 房客玩家';
+
+      const mySlot = clientView.lobbySlots.find(s => s.clientId === net.myClientId);
+      const readyBtn = document.getElementById('btn-toggle-ready');
+      if (mySlot) {
+        readyBtn.disabled = false;
+        readyBtn.textContent = mySlot.ready ? '⏳ 已准备（点击取消）' : '✅ 准备就绪';
+      } else {
+        readyBtn.disabled = true;
+        readyBtn.textContent = '请先选择一个座位';
+      }
+
+      const startBtn = document.getElementById('btn-host-start');
+      if (clientView.isHostView) {
+        startBtn.classList.remove('hidden');
+        const allReady = seated.length >= 3 && seated.every(s => s.ready);
+        startBtn.disabled = !allReady;
+        startBtn.textContent = seated.length < 3
+          ? '🚀 至少 3 人坐下可开局'
+          : (!allReady ? '⏳ 等待全员准备...' : '🚀 房主开始游戏');
+      } else {
+        startBtn.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('lobby-seats-grid');
+      grid.innerHTML = clientView.lobbySlots.map(slot => {
+        const ch = getChar(slot.charId);
+        const isMine = slot.clientId === net.myClientId;
+        const isTakenByOther = slot.clientId && !isMine;
+        const canClick = !isTakenByOther;
+
+        return `
+          <div onclick="${canClick ? `selectLobbySlot('${ch.id}')` : ''}"
+            class="boat-card ${isMine ? 'boat-card-active' : ''} rounded-xl p-3.5 flex flex-col justify-between ${canClick ? 'cursor-pointer hover:border-amber-300' : 'opacity-85'} transition">
+            <div>
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-white">${ch.avatar} ${ch.name}</span>
+                <span class="text-[11px] text-amber-300">⚔️${ch.strength} · ❤️${ch.maxHp}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">【${ch.skillName}】${ch.skillDesc}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              ${slot.clientId
+                ? `<span class="font-bold ${isMine ? 'text-sky-300' : 'text-emerald-300'}">${slot.nickname}${isMine ? '（你）' : ''} ${slot.online ? '' : '(离线)'}</span>
+                   <span class="px-2 py-0.5 rounded text-[10px] font-bold ${slot.ready ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${slot.ready ? '已准备' : '未准备'}</span>`
+                : `<span class="text-sky-400 font-semibold">➕ 点击坐下选择此角色</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lobby-log').innerHTML = clientView.lobbyLogs
+        .map(line => `<div class="border-b border-slate-800/50 pb-1">${line}</div>`).join('');
+    }
+
+    function selectLobbySlot(charId) {
+      if (net.isHost) {
+        handleClientActionAtHost(net.myClientId, { type: 'SELECT_SLOT', charId, nickname: net.myNickname });
+      } else {
+        sendToHost({ type: 'SELECT_SLOT', charId, nickname: net.myNickname });
+      }
+    }
+
+    function toggleReadyState() {
+      if (net.isHost) {
+        handleClientActionAtHost(net.myClientId, { type: 'TOGGLE_READY' });
+      } else {
+        sendToHost({ type: 'TOGGLE_READY' });
+      }
+    }
+
+    function hostStartGame() {
+      if (net.isHost) {
+        handleClientActionAtHost(net.myClientId, { type: 'HOST_START_GAME' });
+      }
+    }
+
+    function hostBackToLobby() {
+      if (net.isHost) {
+        handleClientActionAtHost(net.myClientId, { type: 'HOST_BACK_LOBBY' });
+      }
+    }
+
+    function copyRoomCode() {
+      const code = clientView ? clientView.roomCode : net.roomCode;
+      if (!code) return;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showEventModal('📋', '已复制房间号', `房间号 <strong class="text-amber-300 font-mono text-lg">${code}</strong> 已复制到剪贴板，快发给朋友吧！`);
+    }
+
+    function renderGameScreen() {
+      // 顶部栏
+      document.getElementById('ui-round').textContent = clientView.round;
+      document.getElementById('ui-room-code').textContent = clientView.roomCode;
+      const phaseMap = {
+        PROVISIONS: '① 分物资阶段',
+        ACTION: '② 行动阶段',
+        CONFLICT_VOTE: '⚔️ 全船站队投票',
+        NAVIGATION: '③ 航海结算',
+        GAMEOVER: '终局'
+      };
+      document.getElementById('ui-phase-badge').textContent = phaseMap[clientView.phase] || '';
+
+      const bow = clientView.players.find(p => p.id === clientView.bowId);
+      const stern = clientView.players.find(p => p.id === clientView.sternId);
+      document.getElementById('ui-bow-name').textContent = bow ? `${bow.char.name}(${bow.playerName})` : '-';
+      document.getElementById('ui-stern-name').textContent = stern ? `${stern.char.name}(${stern.playerName})` : '-';
+
+      let birds = '';
+      for (let i = 0; i < 4; i++) {
+        birds += i < clientView.seagulls ? '<span>🕊️</span>' : '<span class="opacity-25">🕊️</span>';
+      }
+      document.getElementById('ui-seagulls').innerHTML = birds;
+      document.getElementById('ui-seagull-count').textContent = `${clientView.seagulls}/4`;
+
+      // 救生艇座位列表
+      const seatsGrid = document.getElementById('boat-seats-grid');
+      seatsGrid.innerHTML = clientView.players.map((p, idx) => {
+        const isBow = p.alive && p.id === clientView.bowId;
+        const isStern = p.alive && p.id === clientView.sternId;
+        const isTurn = clientView.currentTurnPlayerId === p.id;
+        const isMe = p.clientId === net.myClientId;
+
+        let badge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">#${idx + 1}</span>`;
+        if (isBow) badge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300 font-bold">🚩 船头</span>`;
+        else if (isStern) badge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/25 text-cyan-300 font-bold">🧭 船尾</span>`;
+
+        const cls = !p.alive ? 'boat-card boat-card-dead'
+          : isTurn ? 'boat-card boat-card-active'
+          : isMe ? 'boat-card boat-card-me' : 'boat-card';
+
+        const equips = p.equipped.length
+          ? p.equipped.map(e => `<span class="px-1.5 py-0.5 rounded bg-sky-950 border border-sky-700/50 text-[10px] text-sky-200">${e.icon}${e.name}</span>`).join(' ')
+          : '<span class="text-[10px] text-slate-500">无装备</span>';
+
+        return `
+          <div onclick="inspectPublicPlayer('${p.id}')" class="${cls} rounded-xl p-2.5 cursor-pointer transition">
+            <div class="flex items-center justify-between gap-1">
+              ${badge}
+              ${p.alive
+                ? `<span class="text-[10px] font-bold text-amber-300">⚔️${p.combatPower} · 🃏${p.handCount}</span>`
+                : `<span class="text-[10px] font-bold text-rose-400">💀 阵亡</span>`}
+            </div>
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <span class="text-xl">${p.char.avatar}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${p.char.name} ${isMe ? '<span class="text-sky-400">(你)</span>' : ''}</div>
+                <div class="text-[11px] text-slate-400 truncate">${p.playerName} ${p.online ? '' : '· 离线'}</div>
+              </div>
+            </div>
+            <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+              <span class="text-rose-300 font-semibold">❤️ ${p.hp}/${p.maxHp}</span>
+              <div class="flex flex-wrap gap-1 justify-end">${equips}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 个人私密视角区（仅自己能看到自己的爱恨卡与手牌）
+      renderMyPrivateZone();
+
+      // 当前阶段主操作区
+      renderStageActionPanel();
+
+      // 日志
+      if (clientView.logs.length > 0) {
+        document.getElementById('log-latest-preview').textContent = clientView.logs[0].text;
+        document.getElementById('log-content').innerHTML = clientView.logs.map(l => `
+          <div class="flex items-start gap-2 border-b border-slate-800/60 pb-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 font-mono text-[10px] shrink-0">R${l.round}</span>
+            <span class="text-slate-300">${l.text}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function inspectPublicPlayer(pid) {
+      const p = clientView.players.find(x => x.id === pid);
+      if (!p) return;
+      showEventModal(
+        p.char.avatar,
+        `${p.char.name}（${p.playerName}）`,
+        `<p class="text-xs text-slate-300">武力：<strong>${p.combatPower}</strong> · 生命：<strong>${p.hp}/${p.maxHp}</strong> · 终局生存分：<strong>${p.char.survivalPts}</strong></p>
+         <p class="text-xs text-sky-300 font-bold mt-2">【${p.char.skillName}】</p>
+         <p class="text-xs text-slate-300">${p.char.skillDesc}</p>`
+      );
+    }
+
+    function renderMyPrivateZone() {
+      const box = document.getElementById('my-private-zone');
+      const priv = clientView.ownPrivate;
+      if (!priv) {
+        box.innerHTML = `<div class="text-xs text-slate-400">你当前处于观战视角（本局未入座）。</div>`;
+        return;
+      }
+
+      const selfLove = priv.loveChar.id === priv.char.id;
+      const selfHate = priv.hateChar.id === priv.char.id;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">${priv.char.avatar}</span>
+            <div>
+              <div class="text-xs text-sky-400 font-bold">你的专属私密视角（他人不可见）</div>
+              <div class="text-sm font-bold text-white">${priv.char.name} · 技能【${priv.char.skillName}】</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200">
+              ❤️ 爱慕：<strong>${priv.loveChar.name}</strong>${selfLove ? '(自恋双倍)' : `(${priv.loveChar.survivalPts}分)`}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-950/60 border border-purple-500/40 text-purple-200">
+              🗡️ 憎恨：<strong>${priv.hateChar.name}</strong>${selfHate ? '(求死双倍)' : `(${priv.hateChar.survivalPts}分)`}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <div class="text-xs font-bold text-slate-300 mb-2">你的手牌（${priv.hand.length} 张 · 点击消耗品或装备即可使用）：</div>
+          ${priv.hand.length === 0
+            ? `<div class="text-xs text-slate-500">暂无手牌</div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${priv.hand.map(c => `
+                  <button type="button" onclick="clientUseCard('${c.uid}')"
+                    class="text-left p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-400 transition flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-lg">${c.icon}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-amber-200 truncate">${c.name}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${c.desc}</div>
+                      </div>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-sky-300 shrink-0">
+                      ${c.category === 'equip' ? '装备' : c.category === 'consumable' ? '使用' : '终局宝物'}
+                    </span>
+                  </button>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    function clientUseCard(cardUid) {
+      const payload = { type: 'USE_CARD', cardUid };
+      if (net.isHost) handleClientActionAtHost(net.myClientId, payload);
+      else sendToHost(payload);
+    }
+
+    function renderStageActionPanel() {
+      const panel = document.getElementById('action-panel');
+      const navBanner = clientView.lastNavResult
+        ? `<div class="mb-3 p-2.5 rounded-xl bg-sky-950/50 border border-sky-700/40 text-xs text-sky-200">
+             🧭 <strong>上轮航海结算（${clientView.lastNavResult.sourceText}）：</strong>
+             ${clientView.lastNavResult.card.icon} <strong>${clientView.lastNavResult.card.name}</strong> — ${clientView.lastNavResult.details.join('；')}
+           </div>`
+        : '';
+
+      // 阶段 1：分物资
+      if (clientView.phase === 'PROVISIONS') {
+        if (clientView.draftInfo.isMyDraftTurn) {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="space-y-3">
+              <div class="text-xs font-bold text-amber-400">① 分物资阶段 · 轮到你秘密挑选 1 张物资</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${clientView.draftInfo.myDraftChoices.map(c => `
+                  <button type="button" onclick="clientDraftPick('${c.uid}')"
+                    class="text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/40 hover:border-amber-300 transition flex items-start gap-2.5">
+                    <span class="text-2xl">${c.icon}</span>
+                    <div>
+                      <div class="font-bold text-sm text-amber-200">${c.name}</div>
+                      <p class="text-xs text-slate-400 mt-0.5">${c.desc}</p>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="text-center py-4 text-sm text-slate-300">
+              ⏳ 正在分物资中，当前由 <strong class="text-amber-300">${clientView.draftInfo.currentPickerName}</strong> 秘密挑选（剩余 ${clientView.draftInfo.remainingCount} 张）...
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // 阶段 3：全船站队投票
+      if (clientView.phase === 'CONFLICT_VOTE' && clientView.conflictPublic) {
+        const cp = clientView.conflictPublic;
+        const label = cp.type === 'mug' ? '抢夺' : '换位';
+        if (cp.isMyVoteTurn) {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="space-y-3">
+              <div class="text-xs font-bold text-rose-400">⚔️ 全船冲突站队投票（${label}）· 轮到你秘密表态</div>
+              <div class="p-3 rounded-xl bg-slate-900 text-xs flex justify-between">
+                <span class="text-rose-300 font-bold">进攻：${cp.attackerName} (武力 ${cp.attackerPower})</span>
+                <span class="text-sky-300 font-bold">防守：${cp.defenderName} (武力 ${cp.defenderPower})</span>
+              </div>
+              <p class="text-xs text-slate-400">进攻方武力须严格大于防守方才算胜，败者扣 1 血。</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="clientSubmitVote('attacker')" class="p-3 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-xs font-bold text-rose-200">
+                  🗡️ 帮进攻方
+                </button>
+                <button type="button" onclick="clientSubmitVote('defender')" class="p-3 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-500/50 text-xs font-bold text-sky-200">
+                  🛡️ 帮防守方
+                </button>
+                <button type="button" onclick="clientSubmitVote('neutral')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+                  🍿 中立旁观
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="text-center py-4 text-sm text-slate-300">
+              ⚔️ <strong>${cp.attackerName}</strong> 与 <strong>${cp.defenderName}</strong> 发生【${label}】冲突，全船站队投票进行中（${cp.votedCount}/${cp.totalVoters}）...
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // 阶段 2：行动阶段
+      if (clientView.challengePublic) {
+        const ch = clientView.challengePublic;
+        const label = ch.actionType === 'mug' ? '强行抢夺' : '交换座位';
+        if (ch.isMeTarget) {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="space-y-3">
+              <div class="text-xs font-bold text-rose-400">🚨 遭遇挑衅 · 请回应</div>
+              <p class="text-sm text-white font-bold">
+                ${ch.attackerName}（武力 ${ch.attackerPower}）要求对你【${label}】！
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="clientRespondChallenge(true)" class="p-3.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-left">
+                  <div class="text-sm font-bold text-emerald-300">🏳️ 妥协退让</div>
+                  <div class="text-xs text-slate-300 mt-0.5">${ch.actionType === 'mug' ? '交出 1 件物品，不受伤' : '同意换座，不受伤'}</div>
+                </button>
+                <button type="button" onclick="clientRespondChallenge(false)" class="p-3.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-left">
+                  <div class="text-sm font-bold text-rose-300">⚔️ 拒绝并开战！</div>
+                  <div class="text-xs text-slate-300 mt-0.5">触发全船站队投票比拼武力</div>
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          panel.innerHTML = `
+            ${navBanner}
+            <div class="text-center py-4 text-sm text-slate-300">
+              ⏳ <strong>${ch.attackerName}</strong> 向 <strong>${ch.targetName}</strong> 发起了【${label}】，正在等待 ${ch.targetName} 回应...
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const myId = clientView.ownPrivate ? clientView.ownPrivate.id : null;
+      const isMyTurn = myId && clientView.currentTurnPlayerId === myId;
+      const activePlayer = clientView.players.find(p => p.id === clientView.currentTurnPlayerId);
+
+      if (!isMyTurn) {
+        panel.innerHTML = `
+          ${navBanner}
+          <div class="text-center py-4 text-sm text-slate-300">
+            ⏳ 行动阶段：当前由 <strong class="text-amber-300">${activePlayer ? `${activePlayer.char.name}（${activePlayer.playerName}）` : '-'}</strong> 行动...
+          </div>
+        `;
+        return;
+      }
+
+      // 若玩家已开始划船选牌
+      if (clientView.ownPrivate.pendingRowChoices && clientView.ownPrivate.pendingRowChoices.length > 0) {
+        panel.innerHTML = `
+          ${navBanner}
+          <div class="space-y-3">
+            <div class="text-xs font-bold text-sky-400">🚣 划船选牌 · 仅你可见</div>
+            <p class="text-xs text-slate-400">挑选 1 张放入本轮航海牌堆，其余弃置：</p>
+            <div class="grid grid-cols-1 gap-2">
+              ${clientView.ownPrivate.pendingRowChoices.map(c => `
+                <button type="button" onclick="clientPickRowCard('${c.uid}')"
+                  class="text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 hover:border-amber-400 transition flex items-start gap-3">
+                  <span class="text-2xl">${c.icon}</span>
+                  <div>
+                    <div class="text-sm font-bold text-amber-300">${c.name} ${c.seagull ? '<span class="text-xs text-sky-300">(🕊️海鸥+1)</span>' : ''}</div>
+                    <div class="text-xs text-slate-300 mt-0.5">${c.desc}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const targets = clientView.players.filter(p => p.alive && p.id !== myId);
+      panel.innerHTML = `
+        ${navBanner}
+        <div class="space-y-3">
+          <div class="text-xs font-bold text-amber-400">🎯 轮到你行动了！请选择本回合主行动：</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" onclick="clientStartRow()" class="p-3 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-left">
+              <div class="text-lg">🚣</div>
+              <div class="text-xs font-bold text-sky-200 mt-1">划船推进</div>
+              <div class="text-[10px] text-slate-400">暗看航海卡选 1</div>
+            </button>
+            <button type="button" onclick="clientShowTargets('mug')" class="p-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-left">
+              <div class="text-lg">🖐️</div>
+              <div class="text-xs font-bold text-rose-200 mt-1">抢夺</div>
+              <div class="text-[10px] text-slate-400">夺取目标物品</div>
+            </button>
+            <button type="button" onclick="clientShowTargets('swap')" class="p-3 rounded-xl bg-amber-950/70 hover:bg-amber-900 border border-amber-500/40 text-left">
+              <div class="text-lg">🔄</div>
+              <div class="text-xs font-bold text-amber-200 mt-1">换位</div>
+              <div class="text-[10px] text-slate-400">交换座位顺序</div>
+            </button>
+            <button type="button" onclick="clientPassTurn()" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left">
+              <div class="text-lg">💤</div>
+              <div class="text-xs font-bold text-slate-200 mt-1">按兵不动</div>
+              <div class="text-[10px] text-slate-400">跳过主行动</div>
+            </button>
+          </div>
+          <div id="client-target-picker"></div>
+        </div>
+      `;
+    }
+
+    function dispatchAction(payload) {
+      if (net.isHost) handleClientActionAtHost(net.myClientId, payload);
+      else sendToHost(payload);
+    }
+
+    function clientDraftPick(cardUid) {
+      dispatchAction({ type: 'DRAFT_PICK', cardUid });
+    }
+
+    function clientStartRow() {
+      dispatchAction({ type: 'ACTION_ROW_START' });
+    }
+
+    function clientPickRowCard(cardUid) {
+      dispatchAction({ type: 'ACTION_ROW_PICK', cardUid });
+    }
+
+    function clientShowTargets(actionType) {
+      selectedActionTargetType = actionType;
+      const myId = clientView.ownPrivate ? clientView.ownPrivate.id : null;
+      const targets = clientView.players.filter(p => p.alive && p.id !== myId);
+      const box = document.getElementById('client-target-picker');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
+          <div class="text-xs font-bold text-amber-300">选择${actionType === 'mug' ? '抢夺' : '换位'}目标：</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${targets.map(t => `
+              <button type="button" onclick="clientPickTarget('${t.id}')"
+                class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left flex justify-between items-center">
+                <span class="text-xs font-bold text-white">${t.char.avatar} ${t.char.name}（${t.playerName}）</span>
+                <span class="text-[11px] text-amber-300">⚔️${t.combatPower} · 🃏${t.handCount}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function clientPickTarget(targetId) {
+      dispatchAction({ type: 'ACTION_TARGET', targetId, actionType: selectedActionTargetType });
+    }
+
+    function clientRespondChallenge(yieldToAttacker) {
+      dispatchAction({ type: 'CHALLENGE_RESPOND', yieldToAttacker });
+    }
+
+    function clientSubmitVote(side) {
+      dispatchAction({ type: 'SUBMIT_VOTE', side });
+    }
+
+    function clientPassTurn() {
+      dispatchAction({ type: 'ACTION_PASS' });
+    }
+
+    function renderGameOverScreen() {
+      const data = clientView.gameOverData;
+      if (!data) return;
+
+      if (data.reason === 'seagulls') {
+        document.getElementById('gameover-icon').textContent = '🏝️';
+        document.getElementById('gameover-title').textContent = '救生艇成功靠岸！';
+        document.getElementById('gameover-subtitle').textContent = '集齐 4 只海鸥信号，全员秘密爱恨身份公开！';
+      } else {
+        document.getElementById('gameover-icon').textContent = '⚰️';
+        document.getElementById('gameover-title').textContent = '救生艇仅剩最后一人！';
+        document.getElementById('gameover-subtitle').textContent = '残酷的漂流结束，全员秘密爱恨身份公开！';
+      }
+
+      const topScore = data.scores.length ? data.scores[0].total : 0;
+      document.getElementById('scoreboard-list').innerHTML = data.scores.map((r, idx) => {
+        const win = r.total === topScore;
+        return `
+          <div class="boat-card ${win ? 'boat-card-active' : ''} rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-black ${win ? 'text-amber-300' : 'text-slate-500'}">#${idx + 1}</span>
+                <span class="text-2xl">${r.char.avatar}</span>
+                <div>
+                  <div class="text-sm font-bold text-white">${r.char.name}（${r.playerName}）${win ? '👑' : ''}</div>
+                  <div class="text-[11px] ${r.alive ? 'text-emerald-400' : 'text-rose-400'}">${r.alive ? '存活' : '已阵亡'}</div>
+                </div>
+              </div>
+              <div class="text-2xl font-black text-amber-300">${r.total} <span class="text-xs text-slate-400 font-normal">分</span></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-slate-950/70 rounded-xl p-2">生存分：<strong>+${r.selfPts}</strong></div>
+              <div class="bg-rose-950/30 rounded-xl p-2">❤️爱${r.loveChar.name}：<strong>${r.loveAlive ? `+${r.lovePts}` : '0'}</strong></div>
+              <div class="bg-purple-950/30 rounded-xl p-2">🗡️恨${r.hateChar.name}：<strong>${r.hateDead ? `+${r.hatePts}` : '0'}</strong></div>
+              <div class="bg-emerald-950/30 rounded-xl p-2">💎财宝：<strong>+${r.treasurePts}</strong></div>
+            </div>
+            ${r.treasureList.length ? `<div class="text-[11px] text-amber-200/80">宝物：${r.treasureList.join('、')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const hostBox = document.getElementById('gameover-host-actions');
+      if (clientView.isHostView) hostBox.classList.remove('hidden');
+      else hostBox.classList.add('hidden');
+    }
+
+    function toggleLogPanel() {
+      logExpanded = !logExpanded;
+      const el = document.getElementById('log-content');
+      const icon = document.getElementById('log-toggle-icon');
+      if (logExpanded) {
+        el.classList.remove('hidden');
+        icon.textContent = '收起 ▼';
+      } else {
+        el.classList.add('hidden');
+        icon.textContent = '展开 ▲';
+      }
+    }
+
+    window.onload = function () {
+      net.myClientId = getOrCreateClientId();
+      renderRulesCharacters();
+    };
+  </script>
+</body>
+</html>
