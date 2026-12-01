@@ -751,11 +751,11 @@
 
   function escapeHtml(str) {
     return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+      .split("&").join("&amp;")
+      .split("<").join("&lt;")
+      .split(">").join("&gt;")
+      .split('"').join("&quot;")
+      .split("'").join("&#39;");
   }
 
   function addLog(tag, text) {
@@ -1612,7 +1612,7 @@
       return (
         '<div class="card">' +
           '<div class="card-title"><span>' + p.charName + "（" + escapeHtml(p.playerName) + "）正在秘密查看航海牌</span></div>" +
-          '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">选择 1 张暗置放入船尾航海结算堆，其余放回牌堆底：</p>" +
+          '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">选择 1 张暗置放入船尾航海结算堆，其余放回牌堆底：</p>' +
           '<div class="card-grid">' + peekHtml + "</div>" +
         "</div>"
       );
