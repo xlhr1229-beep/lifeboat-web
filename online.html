@@ -2139,7 +2139,7 @@
             '<label style="display:block;font-weight:800;font-size:14px;margin-bottom:6px;">输入你的昵称：</label>' +
             '<input type="text" value="' + escapeHtml(localUI.inputName) + '" placeholder="例如：船长老王" oninput="updateInputName(this.value)" />' +
           "</div>" +
-          '<button class="btn btn-success" type="button" style="width:100%;padding:13px;font-size:16px;" ' + btnDisabled + ' onclick="joinRoom('' + escapeHtml(localUI.inviteRoomCode) + '')">🚢 立即加入房间 ' + escapeHtml(localUI.inviteRoomCode) + "</button>" +
+          '<button class="btn btn-success" type="button" style="width:100%;padding:13px;font-size:16px;" ' + btnDisabled + ' onclick="joinRoom(\'' + escapeHtml(localUI.inviteRoomCode) + '\')">🚢 立即加入房间 ' + escapeHtml(localUI.inviteRoomCode) + "</button>" +
           '<div style="text-align:center;margin-top:14px;">' +
             '<button class="btn btn-sm" type="button" onclick="toggleShowFullEntry()">不是这个房间？点此切换建房或输入其他房号</button>' +
           "</div>" +
@@ -2191,7 +2191,7 @@
           '<div style="display:flex;align-items:center;gap:8px;">' +
             (isMe ? ('<select style="width:170px;" onchange="lobbySelectChar(this.value)">' + charOpts + "</select>") : ('<span class="mini-tag equip">' + getCharNameById(lp.charId) + "</span>")) +
             '<span class="mini-tag ' + (lp.ready ? "water-ok" : "") + '">' + (lp.ready ? "✅ 已准备" : "⏳ 准备中") + "</span>" +
-            (isHost() && !isMe ? '<button class="btn btn-sm btn-danger" type="button" onclick="hostKickLobbyPlayer('' + lp.clientId + '')">踢出</button>' : "") +
+            (isHost() && !isMe ? '<button class="btn btn-sm btn-danger" type="button" onclick="hostKickLobbyPlayer(\'' + lp.clientId + '\')">踢出</button>' : "") +
           "</div>" +
         "</div>"
       );
