@@ -27,9 +27,6 @@
     --emerald: #266b52;
     --emerald-bg: #e7f4ee;
     --amber-bg: #fcf3d9;
-    --wood-dark: #4a2e1b;
-    --wood-mid: #6b4423;
-    --wood-light: #8c5c34;
     --shadow: 0 6px 20px rgba(4, 14, 22, 0.35);
     --radius: 12px;
   }
@@ -50,8 +47,8 @@
         transparent 18px
       );
     color: var(--ink);
-    line-height: 1.55;
-    padding-bottom: 56px;
+    line-height: 1.5;
+    padding-bottom: 48px;
     min-height: 100vh;
   }
 
@@ -60,7 +57,7 @@
     letter-spacing: 0.03em;
   }
 
-  /* 顶部常驻：深海金边航海日志 + 右上角规则菜单 */
+  /* 顶部常驻：深海金边航海日志 + 右上角全屏与规则按钮 */
   .top-bar {
     position: sticky;
     top: 0;
@@ -68,20 +65,21 @@
     background: linear-gradient(180deg, #07131c 0%, #0d2130 100%);
     color: #f4ebd8;
     border-bottom: 2px solid var(--brass);
-    padding: 10px 16px;
+    padding: 10px 14px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   }
   .top-bar-inner {
-    max-width: 1280px;
+    max-width: 1320px;
     margin: 0 auto;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
   .log-strip {
     flex: 1;
-    min-width: 0;
+    min-width: 220px;
   }
   .log-strip-header {
     display: flex;
@@ -90,7 +88,7 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--brass-light);
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
   .log-latest {
     font-size: 13px;
@@ -101,9 +99,9 @@
   }
   .log-drawer {
     margin-top: 8px;
-    max-height: 230px;
+    max-height: 220px;
     overflow-y: auto;
-    background: rgba(8, 20, 30, 0.92);
+    background: rgba(8, 20, 30, 0.94);
     border: 1px solid rgba(197, 155, 71, 0.45);
     border-radius: 8px;
     padding: 8px 12px;
@@ -141,7 +139,7 @@
     border: 1.5px solid var(--brass-dark);
     background: var(--parchment-soft);
     color: var(--ink);
-    padding: 7px 14px;
+    padding: 7px 13px;
     border-radius: 7px;
     font-size: 13.5px;
     font-weight: 700;
@@ -169,51 +167,47 @@
     color: #f3fbf8;
     border-color: #164433;
   }
-  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
   .btn-rules {
     background: linear-gradient(180deg, #e5be69 0%, #c49539 100%);
     color: #1c130a;
     border-color: #8c661f;
   }
   .btn-rules:hover { background: linear-gradient(180deg, #efd084 0%, #cfa144 100%); }
-  .btn-dark-ghost {
-    background: rgba(255, 255, 255, 0.08);
-    color: #f1e6d0;
-    border-color: rgba(197, 155, 71, 0.55);
+  .btn-fullscreen {
+    background: linear-gradient(180deg, #2b8a8c 0%, #1b6365 100%);
+    color: #ffffff;
+    border-color: #7ee3e5;
   }
-  .btn-dark-ghost:hover { background: rgba(197, 155, 71, 0.2); }
+  .btn-fullscreen:hover { background: linear-gradient(180deg, #34a2a5 0%, #227679 100%); }
+  .btn-dark-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    color: #f6edd9;
+    border-color: rgba(231, 203, 133, 0.65);
+  }
+  .btn-dark-ghost:hover { background: rgba(197, 155, 71, 0.25); }
 
   .container {
-    max-width: 1280px;
-    margin: 16px auto 0;
-    padding: 0 16px;
+    max-width: 1320px;
+    margin: 14px auto 0;
+    padding: 0 12px;
   }
 
-  /* 左右分栏工作区：左侧纵列船员，右侧独立操作面板 */
+  /* 常态左右分布（不切换竖屏上下列） */
   .workspace-split {
     display: grid;
-    grid-template-columns: 390px minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: clamp(235px, 34%, 380px) minmax(0, 1fr);
+    gap: 14px;
     align-items: start;
   }
   .left-boat-pane {
     position: sticky;
-    top: 76px;
-    max-height: calc(100vh - 94px);
+    top: 72px;
+    max-height: calc(100vh - 86px);
     overflow-y: auto;
   }
   .right-action-pane {
     min-width: 0;
-  }
-  @media (max-width: 900px) {
-    .workspace-split {
-      grid-template-columns: 1fr;
-    }
-    .left-boat-pane {
-      position: static;
-      max-height: none;
-      overflow-y: visible;
-    }
   }
 
   /* 羊皮纸主卡片 */
@@ -221,12 +215,12 @@
     background: linear-gradient(180deg, var(--parchment-soft) 0%, var(--parchment) 100%);
     border: 2px solid var(--brass);
     border-radius: var(--radius);
-    padding: 18px 20px;
+    padding: 16px 18px;
     box-shadow: var(--shadow), inset 0 0 0 1px rgba(197, 155, 71, 0.25);
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
   .card-title {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     margin: 0 0 12px;
     padding-bottom: 8px;
@@ -243,24 +237,24 @@
   .status-banner {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
     background: rgba(19, 44, 61, 0.92);
     color: #f5ecda;
     border: 1.5px solid var(--brass);
     border-radius: var(--radius);
-    padding: 11px 16px;
-    margin-bottom: 16px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
     box-shadow: var(--shadow);
   }
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 11px;
+    gap: 4px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(231, 203, 133, 0.35);
@@ -271,60 +265,59 @@
   .pill-red { background: rgba(168, 42, 44, 0.65); border-color: #f09595; }
   .pill-green { background: rgba(38, 107, 82, 0.65); border-color: #7cd4b3; }
 
-  /* 纵向单列木质救生艇船身容器 */
+  /* 左侧纵向单列木质救生艇船身 */
   .boat-hull {
     position: relative;
     width: 100%;
     margin: 0 auto;
     background: linear-gradient(90deg, #56351e 0%, #7a4f2d 12%, #8e5f38 50%, #7a4f2d 88%, #56351e 100%);
     border: 3px solid #3c2312;
-    border-radius: 70px 70px 28px 28px / 34px 34px 18px 18px;
-    padding: 12px 12px 14px;
-    box-shadow: inset 0 0 18px rgba(25, 12, 4, 0.55), 0 8px 22px rgba(0, 0, 0, 0.35);
+    border-radius: 56px 56px 24px 24px / 28px 28px 16px 16px;
+    padding: 10px 10px 12px;
+    box-shadow: inset 0 0 16px rgba(25, 12, 4, 0.55), 0 6px 18px rgba(0, 0, 0, 0.35);
   }
   .boat-end-label {
     text-align: center;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #fcebc8;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
-    padding: 4px 10px;
-    letter-spacing: 0.08em;
+    padding: 3px 6px;
+    letter-spacing: 0.06em;
   }
   .boat-column {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin: 8px 0;
+    gap: 8px;
+    margin: 6px 0;
   }
   .seat-row {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     background: linear-gradient(180deg, #fcf8ef 0%, #f3e8d2 100%);
     border: 2px solid #b89044;
-    border-radius: 10px;
-    padding: 10px 14px;
-    box-shadow: 0 3px 8px rgba(32, 16, 6, 0.28);
-    transition: transform 0.12s ease;
+    border-radius: 9px;
+    padding: 8px 10px;
+    box-shadow: 0 2px 6px rgba(32, 16, 6, 0.25);
   }
   .seat-row.active-turn {
     border: 2.5px solid #e0a626;
     background: linear-gradient(180deg, #fffdf5 0%, #fdf2d4 100%);
-    box-shadow: 0 0 0 3px rgba(231, 203, 133, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 3px rgba(231, 203, 133, 0.6), 0 4px 10px rgba(0, 0, 0, 0.28);
   }
   .seat-row.dead {
-    opacity: 0.62;
+    opacity: 0.58;
     filter: grayscale(0.55);
     background: #e5ded2;
   }
   .seat-row.overboard {
-    border-left: 6px solid #1d70a2;
+    border-left: 5px solid #1d70a2;
     background: linear-gradient(90deg, #e7f4fb 0%, #f7f0e1 35%);
   }
   .seat-rank-badge {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: var(--sea-mid);
     color: var(--brass-light);
@@ -333,7 +326,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 12px;
     flex-shrink: 0;
   }
   .seat-main {
@@ -342,47 +335,47 @@
   }
   .seat-top-line {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 4px;
+    gap: 4px;
+    margin-bottom: 5px;
   }
   .seat-name {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
     color: #1b2836;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .seat-status-pill {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 1px 6px;
     border-radius: 999px;
     background: #e9dec7;
     color: #3d3125;
+    flex-shrink: 0;
   }
   .seat-status-pill.water { background: #d4ecfa; color: #0e537d; }
   .seat-status-pill.dead { background: #d8d2ca; color: #5c534a; }
-  .seat-meta {
-    font-size: 12.5px;
-    color: var(--ink-muted);
+
+  .hp-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
+    gap: 6px;
+    margin-bottom: 5px;
   }
   .hp-bar {
     display: inline-flex;
-    gap: 4px;
-    vertical-align: middle;
+    gap: 3px;
   }
   .hp-dot {
-    width: 13px;
-    height: 13px;
+    width: 12px;
+    height: 12px;
     border-radius: 3px;
     background: var(--emerald);
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(0, 0, 0, 0.22);
   }
   .hp-dot.lost { background: #cfc5b4; }
   .hp-dot.crit { background: var(--crimson); }
@@ -390,12 +383,12 @@
   .tag-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
   }
   .mini-tag {
-    font-size: 12px;
-    padding: 2px 7px;
-    border-radius: 5px;
+    font-size: 11.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
     background: #e8decb;
     color: #3f3326;
     border: 1px solid rgba(150, 112, 40, 0.3);
@@ -406,23 +399,23 @@
 
   /* 角色圆形复古头像 */
   .avatar-wrap {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: 2.5px solid var(--brass);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    border: 2px solid var(--brass);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
     overflow: hidden;
     flex-shrink: 0;
     background: #efe5cf;
   }
   .avatar-wrap.sm {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-width: 2px;
   }
   .avatar-wrap.lg {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
     border-width: 3px;
   }
   .avatar-wrap svg {
@@ -431,10 +424,55 @@
     display: block;
   }
 
+  /* 秘密身份醒目揭示卡片 */
+  .secret-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .secret-box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+  .secret-box.love {
+    background: linear-gradient(135deg, #e7f7ef 0%, #d5f0e2 100%);
+    border: 2.5px solid #266b52;
+  }
+  .secret-box.hate {
+    background: linear-gradient(135deg, #fdecec 0%, #f8d7d7 100%);
+    border: 2.5px solid #9e2a2b;
+  }
+  .secret-box.supply {
+    background: linear-gradient(135deg, #fff8e6 0%, #f9e8bc 100%);
+    border: 2.5px solid #c59b47;
+    margin-bottom: 16px;
+  }
+  .secret-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .secret-target-name {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+  .secret-note {
+    font-size: 12.5px;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+
   /* 行动与卡牌选择区 */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 10px;
     margin-top: 10px;
   }
@@ -521,18 +559,14 @@
   }
   .modal-panel th { background: #efe4ce; }
 
-  /* 开局设置表单 */
+  /* 开局设置表单（无角色下方小字） */
   .setup-row {
     display: grid;
-    grid-template-columns: 44px 70px 1fr 195px 1fr;
+    grid-template-columns: 42px 64px minmax(110px, 1fr) minmax(180px, 1.3fr);
     gap: 10px;
     align-items: center;
-    padding: 9px 0;
+    padding: 8px 0;
     border-bottom: 1px dashed rgba(150, 112, 40, 0.35);
-  }
-  @media (max-width: 760px) {
-    .setup-row { grid-template-columns: 44px 1fr; gap: 6px; }
-    .seat-row { flex-wrap: wrap; }
   }
   input[type="text"], select {
     width: 100%;
@@ -590,7 +624,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-sm btn-dark-ghost" id="toggleLogBtn" type="button" onclick="toggleLogDrawer()">展开完整日志</button>
-      <button class="btn btn-sm btn-dark-ghost" id="fullscreenBtn" type="button" onclick="toggleFullscreen()">⛶ 全屏</button>
+      <button class="btn btn-sm btn-fullscreen" id="fullscreenBtn" type="button" onclick="toggleFullscreen()">⛶ 全屏模式</button>
       <button class="btn btn-sm btn-rules" type="button" onclick="openRulesModal()">📖 规则菜单</button>
     </div>
   </div>
@@ -865,7 +899,7 @@
     { id: "squall", name: "⛈️ 雷暴暗流", weight: 0.9, desc: "本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。" }
   ];
 
-  // ==================== 4. 物资与航海牌库构建（带小表情） ====================
+  // ==================== 4. 物资与航海牌库构建 ====================
   function buildSupplyDeck() {
     const base = [
       { code: "oar",       icon: "🛶", name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
@@ -1034,7 +1068,7 @@
         Promise.resolve(req.call(el)).then(function() {
           if (btn) btn.textContent = "⛶ 退出全屏";
         }).catch(function() {
-          alert("当前浏览器限制网页直接全屏：请点击右上角分享图标 -> 添加到主屏幕，从桌面图标打开即可永久全屏！");
+          alert("当前浏览器限制网页直接全屏：请点击浏览器右上角分享图标 -> 添加到主屏幕，从桌面图标打开即可永久全屏！");
         });
       } else {
         alert("iPad 浏览器请点击右上角分享图标 -> 添加到主屏幕，从桌面图标打开即可像 App 一样全屏运行！");
@@ -1043,7 +1077,7 @@
       const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
       if (typeof exit === "function") {
         Promise.resolve(exit.call(doc)).then(function() {
-          if (btn) btn.textContent = "⛶ 全屏";
+          if (btn) btn.textContent = "⛶ 全屏模式";
         }).catch(function() {});
       }
     }
@@ -1051,7 +1085,7 @@
 
   document.addEventListener("fullscreenchange", function() {
     const btn = document.getElementById("fullscreenBtn");
-    if (btn) btn.textContent = document.fullscreenElement ? "⛶ 退出全屏" : "⛶ 全屏";
+    if (btn) btn.textContent = document.fullscreenElement ? "⛶ 退出全屏" : "⛶ 全屏模式";
   });
 
   function escapeHtml(str) {
@@ -1205,7 +1239,7 @@
     render();
     showCurtain(
       "请交给：" + state.players[0].playerName + "（" + state.players[0].charName + "）",
-      "查看你的秘密爱慕对象、秘密憎恨对象与初始物资牌。"
+      "查看你的秘密爱人、秘密仇人与初始物资牌。"
     );
   }
 
@@ -1217,7 +1251,7 @@
     } else {
       const p = state.players[state.revealIndex];
       render();
-      showCurtain("请交给：" + p.playerName + "（" + p.charName + "）", "查看你的秘密爱慕与憎恨对象。");
+      showCurtain("请交给：" + p.playerName + "（" + p.charName + "）", "查看你的秘密爱人、秘密仇人与初始物资。");
     }
   }
 
@@ -1776,14 +1810,12 @@
           c.seatOrder + "号位 · " + c.name + "（体" + c.hp + "/武" + c.power + "/分" + c.score + "）" + (usedElsewhere ? " [已选]" : "") +
         "</option>";
       }).join("");
-      const chosenChar = CHARACTERS.find(c => c.id === row.charId);
       return (
         '<div class="setup-row">' +
           avatarHtml(row.charId, "sm") +
           '<div style="font-weight:800;color:#1b3b52;">船员 ' + (idx + 1) + "</div>" +
           '<input type="text" value="' + escapeHtml(row.playerName) + '" placeholder="输入昵称" onchange="updateSetupName(' + idx + ', this.value)" />' +
           '<select onchange="updateSetupChar(' + idx + ', this.value)">' + options + "</select>" +
-          '<div style="font-size:12px;color:var(--ink-muted);">' + (chosenChar ? chosenChar.skill : "") + "</div>" +
         "</div>"
       );
     }).join("");
@@ -1794,7 +1826,7 @@
           "<span>⛵ 《骇浪惊涛》复古航海版 · 开局船员配置</span>" +
           '<button class="btn btn-sm" type="button" onclick="randomizeSetupChars()">🎲 随机分配角色</button>' +
         "</div>" +
-        '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px;padding:10px 12px;background:#efe4ce;border-radius:8px;border:1px solid #d5c199;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#efe4ce;border-radius:8px;border:1px solid #d5c199;">' +
           '<div><label style="font-weight:700;font-size:13.5px;margin-right:6px;">参与人数（4～8人）：</label>' +
           '<select style="width:auto;" onchange="changePlayerCount(this.value)">' +
           [4, 5, 6, 7, 8].map(n => '<option value="' + n + '" ' + (state.setupCount === n ? "selected" : "") + ">" + n + " 人局</option>").join("") +
@@ -1802,7 +1834,6 @@
           '<div><label style="font-weight:700;font-size:13.5px;cursor:pointer;">' +
           '<input type="checkbox" ' + (state.weatherEnabled ? "checked" : "") + ' onchange="state.weatherEnabled = this.checked" /> 启用进阶天气系统（☀️烈日/🌊巨浪/🌫️浓雾/🍃顺风/⛈️雷暴）</label></div>' +
         "</div>" +
-        '<div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">提示：人数不满 8 人时可自由挑选在场角色，起航后将按原版 1 号船头 ➔ 8 号船尾纵列登船。</div>' +
         rowsHtml +
         '<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" type="button" style="padding:10px 26px;font-size:15px;" onclick="startGame()">⚓ 起航发牌（进入秘密身份确认）</button></div>' +
       "</div>"
@@ -1822,12 +1853,11 @@
           '<span class="pill">🧭 已选航海牌：' + state.chosenNavPile.length + " 张</span>" +
           weatherPill +
         "</div>" +
-        '<div style="font-size:12px;color:#cbd7e0;">▲ 船头优先分物资与行动 ｜ ▼ 船尾掌舵选航海牌</div>' +
       "</div>"
     );
   }
 
-  // 纵向单列救生艇船身排布
+  // 左侧纵向单列救生艇（简洁无下方小字行）
   function renderBoatSeats() {
     const rows = state.players.map((p, idx) => {
       const isActionTurn = state.screen === "action" && idx === state.actionTurnIndex;
@@ -1838,12 +1868,11 @@
         dots += '<span class="' + cls + '"></span>';
       }
       const equipsHtml = p.equips.length
-        ? p.equips.map(e => '<span class="mini-tag equip">' + e.icon + " " + e.name + (e.power ? ("(+" + e.power + ")") : "") + "</span>").join("")
-        : '<span class="mini-tag">无明置装备</span>';
+        ? p.equips.map(e => '<span class="mini-tag equip">' + e.icon + " " + e.name + (e.power ? ("+" + e.power) : "") + "</span>").join("")
+        : "";
 
       const statusText = !p.alive ? "💀 阵亡" : (p.overboard ? "🌊 落水" : "⛵ 在船");
       const statusCls = !p.alive ? "dead" : (p.overboard ? "water" : "");
-      const posNote = idx === 0 ? " · 船头" : (idx === state.players.length - 1 ? " · 船尾" : "");
 
       return (
         '<div class="seat-row ' + (isActionTurn ? "active-turn " : "") + (!p.alive ? "dead " : "") + (p.overboard ? "overboard" : "") + '">' +
@@ -1851,19 +1880,17 @@
           avatarHtml(p.charId, "") +
           '<div class="seat-main">' +
             '<div class="seat-top-line">' +
-              '<div class="seat-name">' + p.charName + "（" + escapeHtml(p.playerName) + "）" + '<span style="font-size:12px;color:var(--brass-dark);font-weight:700;">' + posNote + "</span></div>" +
+              '<div class="seat-name">' + p.charName + " · " + escapeHtml(p.playerName) + "</div>" +
               '<span class="seat-status-pill ' + statusCls + '">' + statusText + "</span>" +
             "</div>" +
-            '<div class="seat-meta">' +
-              '<span>体力 <span class="hp-bar">' + dots + "</span> (" + remainHp + "/" + p.maxHp + ")</span>" +
-              "<span>⚔️ 武力 " + p.basePower + "</span>" +
-              "<span>🏆 生存分 " + p.baseScore + "</span>" +
-              "<span>🃏 暗牌 " + p.hand.length + " 张</span>" +
+            '<div class="hp-row">' +
+              '<span class="hp-bar">' + dots + "</span>" +
+              '<span class="mini-tag">🃏 ' + p.hand.length + "</span>" +
             "</div>" +
             '<div class="tag-list">' +
               equipsHtml +
-              (p.rowedThisRound ? '<span class="mini-tag fatigue">🛶 已划船(疲劳)</span>' : "") +
-              (p.foughtThisRound ? '<span class="mini-tag fatigue">⚔️ 已打架(疲劳)</span>' : "") +
+              (p.rowedThisRound ? '<span class="mini-tag fatigue">🛶 疲劳</span>' : "") +
+              (p.foughtThisRound ? '<span class="mini-tag fatigue">⚔️ 疲劳</span>' : "") +
               (p.drankThisRound ? '<span class="mini-tag water-ok">💧 已喝水</span>' : "") +
             "</div>" +
           "</div>" +
@@ -1872,38 +1899,68 @@
     }).join("");
 
     return (
-      '<div class="card">' +
-        '<div class="card-title serif"><span>🚣 救生艇纵列席位图（公开信息）</span></div>' +
+      '<div class="card" style="padding:12px;">' +
         '<div class="boat-hull">' +
-          '<div class="boat-end-label serif">▲ 船头（1号位 · 优先分物资 / 率先行动） ▲</div>' +
+          '<div class="boat-end-label serif">▲ 船头（1号位） ▲</div>' +
           '<div class="boat-column">' + rows + "</div>" +
-          '<div class="boat-end-label serif">▼ 船尾（末位 · 掌舵查看并决定航海结果） ▼</div>' +
+          '<div class="boat-end-label serif">▼ 船尾（末位） ▼</div>' +
         "</div>" +
       "</div>"
     );
   }
 
+  // 公布爱人、仇人与初始物资（高对比度大卡片展示）
   function renderDealRevealPhase() {
     const p = state.players[state.revealIndex];
     if (!p) return "";
     const loveName = getCharNameById(p.loveCharId);
     const hateName = getCharNameById(p.hateCharId);
-    const handList = p.equips.concat(p.hand).map(c => "<strong>【" + c.icon + " " + c.name + "】</strong>（" + c.desc + "）").join("；");
+    const initCards = p.equips.concat(p.hand);
+    const firstCard = initCards[0];
+
+    const loveHint = p.loveCharId === p.charId
+      ? "自恋：你自己存活时，个人生存分翻倍！"
+      : "保护目标：对方终局存活将为你加分";
+    const hateHint = p.hateCharId === p.charId
+      ? "求死：你自己阵亡反而获得个人生存分！"
+      : "清除目标：对方终局存活将扣你的分";
+
+    const supplyHtml = firstCard
+      ? '<div class="secret-box supply">' +
+          '<div style="font-size:40px;line-height:1;">' + firstCard.icon + "</div>" +
+          '<div>' +
+            '<div class="secret-label" style="color:#8c661f;">🎒 你的初始物资</div>' +
+            '<div class="secret-target-name" style="color:#1a2d3d;">' + firstCard.name + "</div>" +
+            '<div class="secret-note" style="color:#5c4b37;">' + firstCard.desc + "</div>" +
+          "</div>" +
+        "</div>"
+      : "";
 
     return (
       '<div class="card">' +
-        '<div class="card-title serif"><span>🔒 私密身份与初始手牌确认（' + (state.revealIndex + 1) + " / " + state.players.length + "）</span></div>" +
-        '<div class="highlight-box" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
-          avatarHtml(p.charId, "lg") +
-          '<div style="flex:1;min-width:220px;">' +
-            '<p style="margin:0 0 8px;font-size:15.5px;">当前查看人：<strong>' + escapeHtml(p.playerName) + "（扮演：" + p.charName + "）</strong></p>" +
-            '<p style="margin:0 0 6px;">❤️ <strong>你的秘密爱慕对象：</strong><span style="color:var(--emerald);font-weight:800;">' + loveName + "</span> " + (p.loveCharId === p.charId ? "（自恋：自己存活额外双倍分！）" : "（终局存活可为你加分）") + "</p>" +
-            '<p style="margin:0 0 6px;">🗡️ <strong>你的秘密憎恨对象：</strong><span style="color:var(--crimson);font-weight:800;">' + hateName + "</span> " + (p.hateCharId === p.charId ? "（求死：自己阵亡反而得分！）" : "（终局存活会扣你的分）") + "</p>" +
-            '<p style="margin:0 0 6px;">✨ <strong>你的角色技能：</strong>' + p.skill + "</p>" +
-            '<p style="margin:0;">🎒 <strong>你的初始物资：</strong>' + (handList || "无") + "</p>" +
+        '<div class="card-title serif">' +
+          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(p.charId, "sm") + "🔒 秘密底牌确认（" + (state.revealIndex + 1) + " / " + state.players.length + "）：" + escapeHtml(p.playerName) + " · " + p.charName + "</span>" +
+        "</div>" +
+        '<div class="secret-grid">' +
+          '<div class="secret-box love">' +
+            avatarHtml(p.loveCharId, "lg") +
+            '<div>' +
+              '<div class="secret-label" style="color:var(--emerald);">❤️ 你的秘密爱人</div>' +
+              '<div class="secret-target-name" style="color:#154c38;">' + loveName + "</div>" +
+              '<div class="secret-note" style="color:#1e6149;">' + loveHint + "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="secret-box hate">' +
+            avatarHtml(p.hateCharId, "lg") +
+            '<div>' +
+              '<div class="secret-label" style="color:var(--crimson);">🗡️ 你的秘密仇人</div>' +
+              '<div class="secret-target-name" style="color:#781819;">' + hateName + "</div>" +
+              '<div class="secret-note" style="color:#8f2224;">' + hateHint + "</div>" +
+            "</div>" +
           "</div>" +
         "</div>" +
-        '<button class="btn btn-primary" type="button" onclick="nextRevealPlayer()">我已牢记底牌，隐藏并传给下一位</button>' +
+        supplyHtml +
+        '<button class="btn btn-primary" type="button" style="width:100%;padding:12px;font-size:15.5px;" onclick="nextRevealPlayer()">✅ 我已牢记底牌，隐藏并传给下一位</button>' +
       "</div>"
     );
   }
@@ -1923,9 +1980,9 @@
     return (
       '<div class="card">' +
         '<div class="card-title serif">' +
-          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(picker.charId, "sm") + "📦 阶段一：分物资 — 当前挑选者：" + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span>" +
+          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(picker.charId, "sm") + "📦 阶段一：分物资 — " + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span>" +
         "</div>" +
-        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">请从下方剩余的 ' + state.supplyPool.length + " 张物资中秘密挑选 1 张，其余将按船头到船尾顺序传给后续船员：</p>" +
+        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">请从下方剩余的 ' + state.supplyPool.length + " 张物资中秘密挑选 1 张，其余按船头到船尾顺位传递：</p>" +
         '<div class="card-grid">' + cardsHtml + "</div>" +
       "</div>"
     );
@@ -1998,7 +2055,7 @@
       '<div class="card">' +
         '<div class="card-title serif">' +
           '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(p.charId, "sm") + "🎯 阶段二：行动回合 — " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
-          '<span style="font-size:12.5px;color:var(--ink-muted);font-family:sans-serif;">❤️ 爱慕：' + getCharNameById(p.loveCharId) + " ｜ 🗡️ 憎恨：" + getCharNameById(p.hateCharId) + "</span>" +
+          '<span style="font-size:12.5px;color:var(--ink-muted);font-family:sans-serif;">❤️ 爱人：' + getCharNameById(p.loveCharId) + " ｜ 🗡️ 仇人：" + getCharNameById(p.hateCharId) + "</span>" +
         "</div>" +
         '<div style="margin-bottom:12px;">' +
           '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">🃏 你的暗置手牌（仅你可见，随时可使用消耗品）：</div>' +
@@ -2058,7 +2115,7 @@
         '<div class="card-title serif"><span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(voter.charId, "sm") + "🗳️ 打架秘密站队投票 — " + voter.charName + "（" + escapeHtml(voter.playerName) + "）</span></div>" +
         '<div class="highlight-box">' +
           "交战双方：<strong>⚔️ 进攻方 " + attacker.charName + "</strong> vs <strong>🛡️ 防守方 " + defender.charName + "</strong>" +
-          "<br/>提示：你的秘密爱慕是 ❤️ <strong>" + getCharNameById(voter.loveCharId) + "</strong>，秘密憎恨是 🗡️ <strong>" + getCharNameById(voter.hateCharId) + "</strong>。" +
+          "<br/>提示：你的秘密爱人是 ❤️ <strong>" + getCharNameById(voter.loveCharId) + "</strong>，秘密仇人是 🗡️ <strong>" + getCharNameById(voter.hateCharId) + "</strong>。" +
           "<br/>⚠️ 若你选择参战并所在阵营战败，你将受到 <strong>1 点伤害</strong>，且本轮后续不可再帮他人站队。" +
         "</div>" +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
@@ -2105,7 +2162,7 @@
             "<div><strong>#" + r.finalSeat + " " + p.charName + "</strong>（" + escapeHtml(p.playerName) + "）<br/>" +
             '<span style="font-size:12px;color:' + (p.alive ? "var(--emerald)" : "var(--crimson)") + ';">' +
             (p.alive ? ("⛵ 存活（伤" + p.damage + "/" + p.maxHp + "）") : "💀 已阵亡") + "</span></div></div></td>" +
-          "<td>❤️ 爱慕：<strong>" + getCharNameById(p.loveCharId) + "</strong><br/>🗡️ 憎恨：<strong>" + getCharNameById(p.hateCharId) + "</strong></td>" +
+          "<td>❤️ 爱人：<strong>" + getCharNameById(p.loveCharId) + "</strong><br/>🗡️ 仇人：<strong>" + getCharNameById(p.hateCharId) + "</strong></td>" +
           "<td><div>生存分：+" + r.selfSurvival + "</div><div>" + r.loveNote + "</div><div>" + r.hateNote + "</div>" +
             "<div>宝物分：+" + r.treasurePoints + (r.treasureDetails.length ? (" [" + r.treasureDetails.join(", ") + "]") : "") + "</div></td>" +
           '<td style="font-size:18px;font-weight:800;color:#1b4d6e;">' + r.total + " 分</td>" +
@@ -2122,7 +2179,7 @@
         "</div>" +
         '<div class="highlight-box">本局共航行 <strong>' + state.round + "</strong> 天，累计集齐 <strong>" + state.gulls + "</strong> 只海鸥 🕊️。顶部【📜 航海日志】已自动展开完整时间轴供全员复盘！</div>" +
         '<div style="overflow-x:auto;"><table class="review-table"><thead><tr>' +
-          "<th>名次</th><th>最终座位与船员状态</th><th>秘密爱慕与憎恨底牌</th><th>官方原版计分拆解</th><th>最终总分</th><th>终局装备与手牌全景</th>" +
+          "<th>名次</th><th>最终座位与船员状态</th><th>秘密爱人与仇人底牌</th><th>官方原版计分拆解</th><th>最终总分</th><th>终局装备与手牌全景</th>" +
         "</tr></thead><tbody>" + rankRows + "</tbody></table></div>" +
       "</div>"
     );
