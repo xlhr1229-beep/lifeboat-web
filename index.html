@@ -3,50 +3,71 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>骇浪惊涛 · 原版规则本地传玩复盘版</title>
+<title>骇浪惊涛 · 复古航海日志本地版</title>
 <style>
   :root {
-    --bg: #f3f6f9;
-    --surface: #ffffff;
-    --surface-soft: #f8fafc;
-    --border: #dce3ec;
-    --text: #1e293b;
-    --muted: #64748b;
-    --primary: #0f4c81;
-    --primary-hover: #0a365c;
-    --accent: #0284c7;
-    --danger: #dc2626;
-    --danger-bg: #fef2f2;
-    --success: #059669;
-    --success-bg: #ecfdf5;
-    --warn: #d97706;
-    --warn-bg: #fffbeb;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-    --radius: 10px;
+    --sea-deep: #0b1c28;
+    --sea-mid: #132c3d;
+    --sea-light: #1e4258;
+    --parchment: #f7f0e1;
+    --parchment-soft: #fbf7ee;
+    --parchment-dark: #eadcc3;
+    --brass: #c59b47;
+    --brass-dark: #967028;
+    --brass-light: #e7cb85;
+    --ink: #241c15;
+    --ink-muted: #625344;
+    --crimson: #9e2a2b;
+    --crimson-bg: #fae9e9;
+    --emerald: #266b52;
+    --emerald-bg: #e7f4ee;
+    --amber-bg: #fcf3d9;
+    --wood-dark: #4a2e1b;
+    --wood-mid: #6b4423;
+    --wood-light: #8c5c34;
+    --shadow: 0 6px 20px rgba(4, 14, 22, 0.35);
+    --radius: 12px;
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding-bottom: 48px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--sea-deep);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(36, 84, 114, 0.32) 0%, transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(28, 69, 94, 0.28) 0%, transparent 50%),
+      repeating-linear-gradient(
+        -12deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 2px,
+        transparent 2px,
+        transparent 18px
+      );
+    color: var(--ink);
+    line-height: 1.55;
+    padding-bottom: 56px;
+    min-height: 100vh;
   }
 
+  .serif {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif;
+    letter-spacing: 0.03em;
+  }
+
+  /* 顶部常驻：深海金边航海日志 + 右上角规则菜单 */
   .top-bar {
     position: sticky;
     top: 0;
     z-index: 90;
-    background: #0f172a;
-    color: #f8fafc;
-    border-bottom: 1px solid #334155;
+    background: linear-gradient(180deg, #07131c 0%, #0d2130 100%);
+    color: #f4ebd8;
+    border-bottom: 2px solid var(--brass);
     padding: 10px 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   }
   .top-bar-inner {
-    max-width: 1120px;
+    max-width: 1040px;
     margin: 0 auto;
     display: flex;
     align-items: flex-start;
@@ -62,44 +83,45 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    font-weight: 600;
-    color: #38bdf8;
-    margin-bottom: 4px;
+    font-weight: 700;
+    color: var(--brass-light);
+    margin-bottom: 3px;
   }
   .log-latest {
     font-size: 13px;
-    color: #e2e8f0;
+    color: #e6dcc8;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .log-drawer {
     margin-top: 8px;
-    max-height: 220px;
+    max-height: 230px;
     overflow-y: auto;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 6px;
+    background: rgba(8, 20, 30, 0.92);
+    border: 1px solid rgba(197, 155, 71, 0.45);
+    border-radius: 8px;
     padding: 8px 12px;
     font-size: 12.5px;
     display: none;
   }
   .log-drawer.open { display: block; }
   .log-entry {
-    padding: 4px 0;
-    border-bottom: 1px dashed #334155;
-    color: #cbd5e1;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(197, 155, 71, 0.25);
+    color: #ddd2be;
   }
   .log-entry:last-child { border-bottom: none; }
   .log-tag {
     display: inline-block;
-    padding: 1px 6px;
+    padding: 1px 7px;
     border-radius: 4px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     margin-right: 6px;
-    background: #334155;
-    color: #7dd3fc;
+    background: rgba(197, 155, 71, 0.22);
+    color: var(--brass-light);
+    border: 1px solid rgba(197, 155, 71, 0.4);
   }
 
   .top-actions {
@@ -109,84 +131,94 @@
     flex-shrink: 0;
   }
 
+  /* 复古按键 */
   .btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border: 1.5px solid var(--brass-dark);
+    background: var(--parchment-soft);
+    color: var(--ink);
     padding: 7px 14px;
-    border-radius: 6px;
+    border-radius: 7px;
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s ease;
+    box-shadow: 0 2px 0 rgba(74, 46, 27, 0.25);
+    transition: transform 0.1s ease, background 0.15s ease;
   }
-  .btn:hover:not(:disabled) { background: #f1f5f9; }
+  .btn:hover:not(:disabled) { background: var(--parchment-dark); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-primary {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
+    background: linear-gradient(180deg, #1b4d6e 0%, #10354e 100%);
+    color: #fdf6e7;
+    border-color: var(--brass);
   }
-  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #215c83 0%, #14415f 100%); }
   .btn-danger {
-    background: var(--danger);
-    color: #fff;
-    border-color: var(--danger);
+    background: linear-gradient(180deg, #b53436 0%, #8f2224 100%);
+    color: #fff6f4;
+    border-color: #6b1618;
   }
+  .btn-danger:hover:not(:disabled) { background: linear-gradient(180deg, #c63d3f 0%, #a02729 100%); }
   .btn-success {
-    background: var(--success);
-    color: #fff;
-    border-color: var(--success);
+    background: linear-gradient(180deg, #2d7d60 0%, #1f5e47 100%);
+    color: #f3fbf8;
+    border-color: #164433;
   }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
   .btn-rules {
-    background: #f59e0b;
-    color: #0f172a;
-    border-color: #f59e0b;
-    font-weight: 700;
+    background: linear-gradient(180deg, #e5be69 0%, #c49539 100%);
+    color: #1c130a;
+    border-color: #8c661f;
   }
-  .btn-rules:hover { background: #fbbf24; }
+  .btn-rules:hover { background: linear-gradient(180deg, #efd084 0%, #cfa144 100%); }
   .btn-dark-ghost {
-    background: #1e293b;
-    color: #e2e8f0;
-    border-color: #475569;
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1e6d0;
+    border-color: rgba(197, 155, 71, 0.55);
   }
-  .btn-dark-ghost:hover { background: #334155; }
+  .btn-dark-ghost:hover { background: rgba(197, 155, 71, 0.2); }
 
   .container {
-    max-width: 1120px;
-    margin: 18px auto 0;
+    max-width: 1040px;
+    margin: 20px auto 0;
     padding: 0 16px;
   }
 
+  /* 羊皮纸主卡片 */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--parchment-soft) 0%, var(--parchment) 100%);
+    border: 2px solid var(--brass);
     border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(197, 155, 71, 0.25);
+    margin-bottom: 18px;
   }
   .card-title {
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 800;
     margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px double rgba(150, 112, 40, 0.45);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    color: #1a2d3d;
   }
 
+  /* 状态横幅 */
   .status-banner {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: rgba(19, 44, 61, 0.92);
+    color: #f5ecda;
+    border: 1.5px solid var(--brass);
     border-radius: var(--radius);
-    padding: 12px 16px;
+    padding: 11px 16px;
     margin-bottom: 16px;
     box-shadow: var(--shadow);
   }
@@ -194,112 +226,210 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
     font-size: 12.5px;
-    font-weight: 600;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-  }
-  .pill-blue { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-  .pill-amber { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-  .pill-red { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-  .pill-green { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
-
-  .boat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px;
-  }
-  .seat-card {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    background: var(--surface-soft);
-    position: relative;
-  }
-  .seat-card.active-turn {
-    border: 2px solid var(--accent);
-    background: #f0f9ff;
-  }
-  .seat-card.dead {
-    opacity: 0.62;
-    background: #f1f5f9;
-  }
-  .seat-card.overboard {
-    border-left: 4px solid #0284c7;
-  }
-  .seat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     font-weight: 700;
-    font-size: 14.5px;
-    margin-bottom: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(231, 203, 133, 0.35);
+    color: #f7efe0;
   }
-  .seat-meta {
+  .pill-blue { background: rgba(27, 94, 138, 0.65); border-color: #6ab0de; }
+  .pill-amber { background: rgba(197, 145, 45, 0.3); border-color: var(--brass-light); color: #ffe6a7; }
+  .pill-red { background: rgba(168, 42, 44, 0.65); border-color: #f09595; }
+  .pill-green { background: rgba(38, 107, 82, 0.65); border-color: #7cd4b3; }
+
+  /* 纵向单列木质救生艇船身容器 */
+  .boat-hull {
+    position: relative;
+    max-width: 780px;
+    margin: 0 auto;
+    background: linear-gradient(90deg, #56351e 0%, #7a4f2d 12%, #8e5f38 50%, #7a4f2d 88%, #56351e 100%);
+    border: 3px solid #3c2312;
+    border-radius: 90px 90px 32px 32px / 44px 44px 20px 20px;
+    padding: 16px 16px 18px;
+    box-shadow: inset 0 0 18px rgba(25, 12, 4, 0.55), 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+  .boat-end-label {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fcebc8;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    padding: 4px 10px;
+    letter-spacing: 0.08em;
+  }
+  .boat-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 8px 0;
+  }
+  .seat-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(180deg, #fcf8ef 0%, #f3e8d2 100%);
+    border: 2px solid #b89044;
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: 0 3px 8px rgba(32, 16, 6, 0.28);
+    transition: transform 0.12s ease;
+  }
+  .seat-row.active-turn {
+    border: 2.5px solid #e0a626;
+    background: linear-gradient(180deg, #fffdf5 0%, #fdf2d4 100%);
+    box-shadow: 0 0 0 3px rgba(231, 203, 133, 0.55), 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .seat-row.dead {
+    opacity: 0.62;
+    filter: grayscale(0.55);
+    background: #e5ded2;
+  }
+  .seat-row.overboard {
+    border-left: 6px solid #1d70a2;
+    background: linear-gradient(90deg, #e7f4fb 0%, #f7f0e1 35%);
+  }
+  .seat-rank-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--sea-mid);
+    color: var(--brass-light);
+    border: 1.5px solid var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .seat-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .seat-top-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .seat-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1b2836;
+  }
+  .seat-status-pill {
     font-size: 12px;
-    color: var(--muted);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e9dec7;
+    color: #3d3125;
+  }
+  .seat-status-pill.water { background: #d4ecfa; color: #0e537d; }
+  .seat-status-pill.dead { background: #d8d2ca; color: #5c534a; }
+  .seat-meta {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 6px;
   }
   .hp-bar {
-    display: flex;
+    display: inline-flex;
     gap: 4px;
-    margin: 6px 0;
+    vertical-align: middle;
   }
   .hp-dot {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
     border-radius: 3px;
-    background: var(--success);
+    background: var(--emerald);
+    border: 1px solid rgba(0, 0, 0, 0.2);
   }
-  .hp-dot.lost { background: #cbd5e1; }
-  .hp-dot.crit { background: var(--danger); }
+  .hp-dot.lost { background: #cfc5b4; }
+  .hp-dot.crit { background: var(--crimson); }
 
   .tag-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 6px;
+    gap: 5px;
   }
   .mini-tag {
-    font-size: 11.5px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: #e2e8f0;
-    color: #334155;
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #e8decb;
+    color: #3f3326;
+    border: 1px solid rgba(150, 112, 40, 0.3);
   }
-  .mini-tag.equip { background: #dbeafe; color: #1e40af; font-weight: 600; }
-  .mini-tag.fatigue { background: #ede9fe; color: #5b21b6; }
+  .mini-tag.equip { background: #e1eef7; color: #164466; border-color: #9ec0d9; font-weight: 700; }
+  .mini-tag.fatigue { background: #efe4f7; color: #5b2d7a; border-color: #cbb0e0; font-weight: 600; }
+  .mini-tag.water-ok { background: var(--emerald-bg); color: var(--emerald); border-color: #9cd1bc; font-weight: 600; }
 
+  /* 角色圆形复古头像 */
+  .avatar-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2.5px solid var(--brass);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #efe5cf;
+  }
+  .avatar-wrap.sm {
+    width: 38px;
+    height: 38px;
+    border-width: 2px;
+  }
+  .avatar-wrap.lg {
+    width: 68px;
+    height: 68px;
+    border-width: 3px;
+  }
+  .avatar-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 行动与卡牌选择区 */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
     gap: 10px;
     margin-top: 10px;
   }
   .play-card {
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    background: #fff;
+    border: 1.5px solid var(--brass);
+    border-radius: 9px;
+    padding: 11px 13px;
+    background: #fffdf8;
     cursor: pointer;
-    transition: all 0.12s ease;
+    box-shadow: 0 2px 6px rgba(68, 48, 22, 0.1);
+    transition: transform 0.12s ease, border-color 0.12s ease;
   }
   .play-card:hover {
-    border-color: var(--accent);
-    transform: translateY(-1px);
+    border-color: var(--sea-light);
+    transform: translateY(-2px);
+    background: #fffaf0;
   }
-  .play-card-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-  .play-card-desc { font-size: 12px; color: var(--muted); }
+  .play-card-title { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; color: #1d2d3a; }
+  .play-card-desc { font-size: 12px; color: var(--ink-muted); }
 
-  /* 防偷看遮罩：默认不显示，且仅在明确需要传递设备时才显示 */
+  /* 防偷看遮罩 */
   .curtain {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: #0f172a;
-    color: #f8fafc;
+    background: radial-gradient(circle at center, #132c3d 0%, #07131c 100%);
+    color: #f6edd9;
     display: none;
     align-items: center;
     justify-content: center;
@@ -310,20 +440,21 @@
   .curtain-box {
     max-width: 440px;
     width: 100%;
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 14px;
+    background: #0e2230;
+    border: 2px solid var(--brass);
+    border-radius: 16px;
     padding: 28px 24px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
   }
-  .curtain-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #38bdf8; }
-  .curtain-sub { font-size: 14px; color: #cbd5e1; margin-bottom: 20px; }
+  .curtain-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--brass-light); }
+  .curtain-sub { font-size: 14px; color: #dcd0bc; margin-bottom: 20px; }
 
+  /* 规则弹窗 */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 250;
-    background: rgba(15, 23, 42, 0.65);
+    background: rgba(7, 19, 28, 0.72);
     display: none;
     align-items: center;
     justify-content: center;
@@ -331,75 +462,81 @@
   }
   .modal-backdrop.show { display: flex; }
   .modal-panel {
-    background: #fff;
-    color: var(--text);
-    max-width: 820px;
+    background: var(--parchment-soft);
+    color: var(--ink);
+    border: 2px solid var(--brass);
+    max-width: 840px;
     width: 100%;
     max-height: 86vh;
     overflow-y: auto;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 22px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   }
-  .modal-panel h3 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-  .modal-panel h4 { margin: 14px 0 6px; color: var(--primary); }
+  .modal-panel h3 { margin-top: 0; color: #162b3b; }
+  .modal-panel h4 { margin: 14px 0 6px; color: #163b54; }
   .modal-panel table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     margin-bottom: 10px;
+    background: #fffdf8;
   }
   .modal-panel th, .modal-panel td {
-    border: 1px solid var(--border);
+    border: 1px solid #d5c3a1;
     padding: 6px 8px;
     text-align: left;
   }
-  .modal-panel th { background: var(--surface-soft); }
+  .modal-panel th { background: #efe4ce; }
 
+  /* 开局设置表单 */
   .setup-row {
     display: grid;
-    grid-template-columns: 70px 1fr 180px 1fr;
+    grid-template-columns: 44px 70px 1fr 195px 1fr;
     gap: 10px;
     align-items: center;
-    padding: 8px 0;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 9px 0;
+    border-bottom: 1px dashed rgba(150, 112, 40, 0.35);
   }
-  @media (max-width: 720px) {
-    .setup-row { grid-template-columns: 1fr; gap: 6px; }
+  @media (max-width: 760px) {
+    .setup-row { grid-template-columns: 44px 1fr; gap: 6px; }
+    .seat-row { flex-wrap: wrap; }
   }
   input[type="text"], select {
     width: 100%;
     padding: 7px 10px;
-    border: 1px solid var(--border);
+    border: 1.5px solid #c9b288;
     border-radius: 6px;
     font-size: 13.5px;
-    background: #fff;
+    background: #fffdf8;
+    color: var(--ink);
   }
 
   .review-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
+    background: #fffdf8;
   }
   .review-table th, .review-table td {
-    border: 1px solid var(--border);
-    padding: 8px 10px;
+    border: 1px solid #d5c3a1;
+    padding: 9px 10px;
     text-align: left;
     vertical-align: top;
   }
-  .review-table th { background: var(--surface-soft); }
+  .review-table th { background: #efe4ce; color: #1b2c3b; }
   .highlight-box {
-    background: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
+    background: #fffaf0;
+    border: 1.5px solid var(--brass);
+    border-radius: 9px;
     padding: 12px 14px;
     margin-bottom: 12px;
     font-size: 13.5px;
   }
   .error-box {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
+    background: #fae9e9;
+    border: 2px solid var(--crimson);
+    color: #7c191a;
     padding: 16px;
     border-radius: 8px;
     font-size: 13.5px;
@@ -412,16 +549,16 @@
 <header class="top-bar">
   <div class="top-bar-inner">
     <div class="log-strip">
-      <div class="log-strip-header">
-        <span>航海日志（实时记录）</span>
-        <span id="seedBadge" style="font-size:11px;color:#94a3b8;font-weight:400;"></span>
+      <div class="log-strip-header serif">
+        <span>📜 航海日志（实时记录）</span>
+        <span id="seedBadge" style="font-size:11px;color:#9eb3c2;font-weight:400;font-family:sans-serif;"></span>
       </div>
       <div class="log-latest" id="latestLogText">欢迎登船：请先配置 4～8 名船员并开始航行。</div>
       <div class="log-drawer" id="logDrawer"></div>
     </div>
     <div class="top-actions">
       <button class="btn btn-sm btn-dark-ghost" id="toggleLogBtn" type="button" onclick="toggleLogDrawer()">展开完整日志</button>
-      <button class="btn btn-sm btn-rules" type="button" onclick="openRulesModal()">规则菜单</button>
+      <button class="btn btn-sm btn-rules" type="button" onclick="openRulesModal()">📖 规则菜单</button>
     </div>
   </div>
 </header>
@@ -430,22 +567,22 @@
 
 <div class="curtain" id="privacyCurtain">
   <div class="curtain-box">
-    <div style="font-size:32px;margin-bottom:8px;font-weight:700;color:#38bdf8;">PASS &amp; PLAY</div>
-    <div class="curtain-title" id="curtainTitle">请传递设备</div>
+    <div style="font-size:36px;margin-bottom:6px;">⚓</div>
+    <div class="curtain-title serif" id="curtainTitle">请传递设备</div>
     <div class="curtain-sub" id="curtainSub">请将屏幕交给下一位操作船员，确认旁人未偷看后点击下方按钮。</div>
-    <button class="btn btn-primary" type="button" style="width:100%;padding:11px;font-size:15px;" onclick="dismissCurtain()">我已接过设备，查看我的视角</button>
+    <button class="btn btn-rules" type="button" style="width:100%;padding:11px;font-size:15px;" onclick="dismissCurtain()">我已接过设备，查看我的视角</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="rulesModal" onclick="if(event.target===this) closeRulesModal()">
   <div class="modal-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 style="border:none;margin:0;padding:0;">《骇浪惊涛》原版规则与本局设定速查</h3>
+      <h3 class="serif" style="border:none;margin:0;padding:0;">📖 《骇浪惊涛》原版规则与本局设定速查</h3>
       <button class="btn btn-sm" type="button" onclick="closeRulesModal()">关闭</button>
     </div>
-    <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+    <hr style="border:none;border-top:1.5px double rgba(150,112,40,0.45);margin:10px 0;" />
 
-    <h4>1. 角色列表（船头 1 号 ➔ 船尾 8 号）</h4>
+    <h4 class="serif">1. 角色列表（船头 1 号 ➔ 船尾 8 号）</h4>
     <table>
       <thead>
         <tr>
@@ -460,9 +597,9 @@
       <tbody id="rulesCharBody"></tbody>
     </table>
 
-    <h4>2. 胜利条件与计分公式</h4>
+    <h4 class="serif">2. 胜利条件与计分公式</h4>
     <ul>
-      <li><strong>游戏结束条件：</strong>航海结算累计集齐 <strong>4 只海鸥</strong>（救生艇靠岸），或全场存活船员 <strong>&le; 1 人</strong>。</li>
+      <li><strong>游戏结束条件：</strong>航海结算累计集齐 <strong>4 只海鸥 🕊️</strong>（救生艇靠岸），或全场存活船员 <strong>&le; 1 人</strong>。</li>
       <li><strong>官方计分公式：</strong>
         <br/>总分 = 个人生存基础分（若存活） + 爱慕对象生存基础分（若其存活） &minus; 憎恨对象生存基础分（若其存活） + 存活时手中宝物分（对应角色翻倍）。
       </li>
@@ -472,22 +609,22 @@
       </li>
     </ul>
 
-    <h4>3. 四阶段回合与“打架疲劳”硬核规则</h4>
+    <h4 class="serif">3. 四阶段回合与“打架疲劳”硬核规则</h4>
     <ul>
       <li><strong>阶段一 · 分物资：</strong>由最靠近船头的存活船员抽“存活人数”张物资牌，秘密留 1 张，其余按船头 ➔ 船尾顺位传给存活船员秘密各挑 1 张。</li>
-      <li><strong>阶段二 · 行动阶段：</strong>从船头到船尾依次执行 1 个主要行动（划船 / 抢夺 / 换座 / 跳过）；回合内可随时喝淡水或用急救包，小孩可发动偷暗牌技能。</li>
+      <li><strong>阶段二 · 行动阶段：</strong>从船头到船尾依次执行 1 个主要行动（划船 / 抢夺 / 换座 / 跳过）；回合内可随时喝 💧 淡水或用 🩹 急救包，小孩可发动偷暗牌技能。</li>
       <li><strong>打架与疲劳限制：</strong>抢夺或换座被拒绝时触发全船打架。<strong>本轮已划过船</strong>或<strong>本轮已参与过打架</strong>的旁观船员因疲劳<strong>不可再站队支持</strong>！进攻方武力必须<strong>严格大于</strong>防守方才算赢（平局判防守方胜），战败阵营所有参战者各受 1 点伤害。</li>
       <li><strong>阶段三 · 航海结算：</strong>若开启天气系统，先结算本轮天气；随后最靠近船尾的存活船员从本轮划船放入的航海牌中选 1 张公开结算（落水、口渴、海鸥）。</li>
       <li><strong>阶段四 · 伤亡判定：</strong>受伤达到或超过体型上限即阵亡，公开手牌与装备（爱恨卡保留至终局揭晓）。</li>
     </ul>
 
-    <h4>4. 天气系统（开局可选）</h4>
+    <h4 class="serif">4. 天气系统（开局可选）</h4>
     <ul>
-      <li><strong>烈日暴晒：</strong>本轮所有存活船员航海结算时额外面临 1 点口渴判定。</li>
-      <li><strong>狂风巨浪：</strong>本轮划船少看 1 张航海牌（最少 1 张）；航海结算时船头与船尾存活者额外面临落水。</li>
-      <li><strong>浓雾弥漫：</strong>本轮抢夺仅限明置装备（不可盲抽暗牌）；武器武力加成 &minus;1（最低 0）。</li>
-      <li><strong>顺风微醺：</strong>本轮划船多看 1 张航海牌；若本轮航海卡翻出海鸥，额外 +1 只海鸥。</li>
-      <li><strong>雷暴暗流：</strong>本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。</li>
+      <li><strong>☀️ 烈日暴晒：</strong>本轮所有存活船员航海结算时额外面临 1 点口渴判定。</li>
+      <li><strong>🌊 狂风巨浪：</strong>本轮划船少看 1 张航海牌（最少 1 张）；航海结算时船头与船尾存活者额外面临落水。</li>
+      <li><strong>🌫️ 浓雾弥漫：</strong>本轮抢夺仅限明置装备（不可盲抽暗牌）；武器武力加成 &minus;1（最低 0）。</li>
+      <li><strong>🍃 顺风微醺：</strong>本轮划船多看 1 张航海牌；若本轮航海卡翻出海鸥，额外 +1 只海鸥。</li>
+      <li><strong>⛈️ 雷暴暗流：</strong>本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。</li>
     </ul>
   </div>
 </div>
@@ -502,7 +639,7 @@
       if (curtain) curtain.classList.remove("show");
       const root = document.getElementById("appRoot");
       if (root) {
-        root.innerHTML = `<div class="error-box">页面脚本运行异常，请刷新重试：\n${String(err && (err.stack || err.message || err))}</div>`;
+        root.innerHTML = '<div class="error-box">页面脚本运行异常，请刷新重试：\n' + String(err && (err.stack || err.message || err)) + "</div>";
       }
     } catch (_) {}
   }
@@ -571,57 +708,161 @@
     }
   };
 
-  // ==================== 2. 8 位指定角色定义 ====================
+  // ==================== 2. 8 位指定角色复古内嵌矢量头像 ====================
+  const AVATAR_SVGS = {
+    lauren:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#f2e2c9"/>' +
+        '<path d="M18 78 C20 58 60 58 62 78 Z" fill="#a84332" stroke="#2a1d15" stroke-width="2.2"/>' +
+        '<path d="M33 58 L40 67 L47 58" fill="#f2c46d" stroke="#2a1d15" stroke-width="1.8"/>' +
+        '<circle cx="40" cy="40" r="13.5" fill="#f7d7be" stroke="#2a1d15" stroke-width="2"/>' +
+        '<ellipse cx="40" cy="25" rx="25" ry="7" fill="#b44b35" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M27 25 C28 13 52 13 53 25 Z" fill="#c95d42" stroke="#2a1d15" stroke-width="2"/>' +
+        '<circle cx="35" cy="39" r="1.6" fill="#2a1d15"/><circle cx="45" cy="39" r="1.6" fill="#2a1d15"/>' +
+        '<path d="M36 46 Q40 49 44 46" fill="none" stroke="#9e2a2b" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="27" cy="44" r="2.3" fill="#fff8e8" stroke="#c59b47" stroke-width="1"/>' +
+        '<circle cx="53" cy="44" r="2.3" fill="#fff8e8" stroke="#c59b47" stroke-width="1"/>' +
+      "</svg>",
+    stephen:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#dbe6ec"/>' +
+        '<path d="M16 78 C18 57 62 57 64 78 Z" fill="#21384b" stroke="#18222b" stroke-width="2.2"/>' +
+        '<path d="M34 56 L40 70 L46 56 Z" fill="#f7f2e8"/>' +
+        '<path d="M36 58 L44 58 L42 66 L38 66 Z" fill="#3a7d6c" stroke="#18222b" stroke-width="1.2"/>' +
+        '<circle cx="40" cy="38" r="14" fill="#f1cbb0" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M26 35 C26 20 54 20 54 35 C50 28 30 28 26 35 Z" fill="#9ea7ae" stroke="#2a1d15" stroke-width="2"/>' +
+        '<circle cx="35" cy="38" r="1.6" fill="#2a1d15"/>' +
+        '<circle cx="45" cy="38" r="4.2" fill="none" stroke="#c59b47" stroke-width="1.8"/>' +
+        '<circle cx="45" cy="38" r="1.5" fill="#2a1d15"/>' +
+        '<path d="M35 45 Q40 48 45 45" fill="none" stroke="#2a1d15" stroke-width="1.8" stroke-linecap="round"/>' +
+      "</svg>",
+    captain:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#e6decb"/>' +
+        '<path d="M14 78 C16 56 64 56 66 78 Z" fill="#182c40" stroke="#101820" stroke-width="2.2"/>' +
+        '<circle cx="32" cy="68" r="2.2" fill="#e0b85c"/><circle cx="48" cy="68" r="2.2" fill="#e0b85c"/>' +
+        '<circle cx="40" cy="39" r="14" fill="#f0c3a2" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M26 42 C26 56 54 56 54 42 C48 47 32 47 26 42 Z" fill="#7a6d62" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M23 26 C26 15 54 15 57 26 Z" fill="#1b344d" stroke="#101820" stroke-width="2"/>' +
+        '<rect x="24" y="25" width="32" height="4.5" rx="2" fill="#112233" stroke="#e0b85c" stroke-width="1.4"/>' +
+        '<circle cx="40" cy="21" r="2.5" fill="#e0b85c"/>' +
+        '<circle cx="35" cy="38" r="1.7" fill="#2a1d15"/><circle cx="45" cy="38" r="1.7" fill="#2a1d15"/>' +
+      "</svg>",
+    mate:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#efe2ca"/>' +
+        '<path d="M13 78 C15 56 65 56 67 78 Z" fill="#2f4d5e" stroke="#18222b" stroke-width="2.2"/>' +
+        '<path d="M30 60 L50 60 M28 66 L52 66 M26 72 L54 72" stroke="#628395" stroke-width="2"/>' +
+        '<circle cx="40" cy="39" r="14" fill="#eab896" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M26 41 C26 57 54 57 54 41 C49 46 31 46 26 41 Z" fill="#5e3d28" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M25 29 C26 16 54 16 55 29 Z" fill="#233b4d" stroke="#18222b" stroke-width="2"/>' +
+        '<rect x="24" y="26" width="32" height="5" rx="2.5" fill="#1b2f3e" stroke="#18222b" stroke-width="1.6"/>' +
+        '<circle cx="35" cy="37" r="1.7" fill="#2a1d15"/><circle cx="45" cy="37" r="1.7" fill="#2a1d15"/>' +
+      "</svg>",
+    wong:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#f3e6d6"/>' +
+        '<path d="M18 78 C20 58 60 58 62 78 Z" fill="#266454" stroke="#1a2c26" stroke-width="2.2"/>' +
+        '<path d="M35 58 L45 58 L45 64 L35 64 Z" fill="#1d4d40" stroke="#e0b85c" stroke-width="1.2"/>' +
+        '<circle cx="40" cy="18" r="8" fill="#252120" stroke="#151212" stroke-width="1.8"/>' +
+        '<line x1="27" y1="18" x2="54" y2="14" stroke="#d8a845" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<circle cx="40" cy="39" r="13.5" fill="#f6d8bd" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M26 37 C26 23 54 23 54 37 C48 30 32 30 26 37 Z" fill="#252120"/>' +
+        '<circle cx="35" cy="39" r="1.6" fill="#2a1d15"/><circle cx="45" cy="39" r="1.6" fill="#2a1d15"/>' +
+        '<path d="M36 46 Q40 48.5 44 46" fill="none" stroke="#a63434" stroke-width="1.8" stroke-linecap="round"/>' +
+      "</svg>",
+    frenchy:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#e1ebf0"/>' +
+        '<path d="M16 78 C18 58 62 58 64 78 Z" fill="#f8f5ee" stroke="#1c2a38" stroke-width="2.2"/>' +
+        '<path d="M22 64 L58 64 M19 70 L61 70 M17 76 L63 76" stroke="#214c78" stroke-width="2.6"/>' +
+        '<circle cx="40" cy="39" r="13.5" fill="#f4cca9" stroke="#2a1d15" stroke-width="2"/>' +
+        '<ellipse cx="42" cy="24" rx="18" ry="6.5" transform="rotate(-10 42 24)" fill="#20354a" stroke="#141e29" stroke-width="2"/>' +
+        '<circle cx="35" cy="38" r="1.6" fill="#2a1d15"/><circle cx="45" cy="38" r="1.6" fill="#2a1d15"/>' +
+        '<path d="M32 45 Q36 42 40 45 Q44 42 48 45" fill="none" stroke="#3b2619" stroke-width="2.4" stroke-linecap="round"/>' +
+      "</svg>",
+    doctor:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#e7efe9"/>' +
+        '<path d="M16 78 C18 57 62 57 64 78 Z" fill="#f5f3ed" stroke="#2a343b" stroke-width="2.2"/>' +
+        '<path d="M34 57 L40 72 L46 57" fill="#3a6073" stroke="#2a343b" stroke-width="1.5"/>' +
+        '<circle cx="40" cy="39" r="13.5" fill="#f5d2b5" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M26 35 C27 21 53 21 54 35 C48 28 32 28 26 35 Z" fill="#594638" stroke="#2a1d15" stroke-width="1.8"/>' +
+        '<circle cx="34.5" cy="39" r="4" fill="none" stroke="#2a343b" stroke-width="1.8"/>' +
+        '<circle cx="45.5" cy="39" r="4" fill="none" stroke="#2a343b" stroke-width="1.8"/>' +
+        '<line x1="38.5" y1="39" x2="41.5" y2="39" stroke="#2a343b" stroke-width="1.8"/>' +
+        '<path d="M36 46 Q40 48.5 44 46" fill="none" stroke="#2a1d15" stroke-width="1.8" stroke-linecap="round"/>' +
+      "</svg>",
+    kid:
+      '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect width="80" height="80" fill="#f6ead2"/>' +
+        '<path d="M20 78 C22 60 58 60 60 78 Z" fill="#d9a557" stroke="#2a1d15" stroke-width="2.2"/>' +
+        '<line x1="31" y1="60" x2="31" y2="78" stroke="#6b4423" stroke-width="3"/>' +
+        '<line x1="49" y1="60" x2="49" y2="78" stroke="#6b4423" stroke-width="3"/>' +
+        '<circle cx="40" cy="41" r="13" fill="#f8d4b4" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M25 32 C27 20 53 20 55 32 Z" fill="#7a5436" stroke="#2a1d15" stroke-width="2"/>' +
+        '<path d="M32 32 L58 31" stroke="#4a2e1b" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="35.5" cy="40" r="1.8" fill="#2a1d15"/><circle cx="44.5" cy="40" r="1.8" fill="#2a1d15"/>' +
+        '<path d="M35 46 Q40 50.5 45 46" fill="none" stroke="#2a1d15" stroke-width="2" stroke-linecap="round"/>' +
+      "</svg>"
+  };
+
+  function avatarHtml(charId, sizeClass) {
+    const svg = AVATAR_SVGS[charId] || AVATAR_SVGS.captain;
+    return '<div class="avatar-wrap ' + (sizeClass || "") + '">' + svg + "</div>";
+  }
+
+  // ==================== 3. 8 位指定角色与天气定义 ====================
   const CHARACTERS = [
-    { id: "lauren",  seatOrder: 1, name: "罗伦小姐",   hp: 3, power: 3, score: 8,  bonusTreasure: "jewelry",  skill: "珠宝（Jewelry）宝物结算得分翻倍" },
-    { id: "stephen", seatOrder: 2, name: "史蒂芬爵士", hp: 4, power: 4, score: 7,  bonusTreasure: "painting", skill: "名画（Paintings）宝物结算得分翻倍" },
-    { id: "captain", seatOrder: 3, name: "船长",       hp: 5, power: 5, score: 5,  bonusTreasure: "cash",     skill: "现金（Cash）宝物结算得分翻倍" },
-    { id: "mate",    seatOrder: 4, name: "大副",       hp: 4, power: 5, score: 6,  bonusTreasure: null,       skill: "肉搏悍将：基础武力高达 5，打架主力" },
-    { id: "wong",    seatOrder: 5, name: "黄夫人",     hp: 4, power: 4, score: 7,  bonusTreasure: null,       skill: "沉稳统筹：每局首次受口渴伤害时自动减免 1 点" },
-    { id: "frenchy", seatOrder: 6, name: "法国佬",     hp: 4, power: 4, score: 6,  bonusTreasure: null,       skill: "水性极佳：落水免疫溺水伤害，每轮结束自动回船" },
-    { id: "doctor",  seatOrder: 7, name: "医生",       hp: 3, power: 3, score: 9,  bonusTreasure: null,       skill: "妙手回春：使用急救包时额外多恢复 1 点体力（共 +2）" },
-    { id: "kid",     seatOrder: 8, name: "小孩",       hp: 3, power: 2, score: 10, bonusTreasure: null,       skill: "顺手牵羊：每轮行动阶段可秘密偷取 1 名船员 1 张暗置手牌（不触发打架）" }
+    { id: "lauren",  seatOrder: 1, name: "罗伦小姐",   hp: 3, power: 3, score: 8,  bonusTreasure: "jewelry",  skill: "💍 珠宝（Jewelry）宝物结算得分翻倍" },
+    { id: "stephen", seatOrder: 2, name: "史蒂芬爵士", hp: 4, power: 4, score: 7,  bonusTreasure: "painting", skill: "🖼️ 名画（Paintings）宝物结算得分翻倍" },
+    { id: "captain", seatOrder: 3, name: "船长",       hp: 5, power: 5, score: 5,  bonusTreasure: "cash",     skill: "💵 现金（Cash）宝物结算得分翻倍" },
+    { id: "mate",    seatOrder: 4, name: "大副",       hp: 4, power: 5, score: 6,  bonusTreasure: null,       skill: "💪 肉搏悍将：基础武力高达 5，打架主力" },
+    { id: "wong",    seatOrder: 5, name: "黄夫人",     hp: 4, power: 4, score: 7,  bonusTreasure: null,       skill: "🍵 沉稳统筹：每局首次受口渴伤害时自动减免 1 点" },
+    { id: "frenchy", seatOrder: 6, name: "法国佬",     hp: 4, power: 4, score: 6,  bonusTreasure: null,       skill: "🏊 水性极佳：落水免疫溺水伤害，每轮结束自动回船" },
+    { id: "doctor",  seatOrder: 7, name: "医生",       hp: 3, power: 3, score: 9,  bonusTreasure: null,       skill: "🩹 妙手回春：使用急救包时额外多恢复 1 点体力（共 +2）" },
+    { id: "kid",     seatOrder: 8, name: "小孩",       hp: 3, power: 2, score: 10, bonusTreasure: null,       skill: "🖐️ 顺手牵羊：每轮行动阶段可秘密偷取 1 名船员 1 张暗置手牌（不触发打架）" }
   ];
 
   const WEATHER_TYPES = [
-    { id: "sun",    name: "烈日暴晒", weight: 1.2, desc: "本轮航海结算时，所有存活船员额外面临 1 点口渴判定。" },
-    { id: "storm",  name: "狂风巨浪", weight: 1.1, desc: "本轮划船少看 1 张牌（最少 1 张）；航海结算时船头与船尾存活者额外面临落水。" },
-    { id: "fog",    name: "浓雾弥漫", weight: 1.0, desc: "本轮抢夺仅限明置装备（不可盲抽暗牌）；武器武力加成 -1（最低 0）。" },
-    { id: "breeze", name: "顺风微醺", weight: 1.1, desc: "本轮划船多看 1 张牌；若本轮航海卡翻出海鸥，额外 +1 只海鸥。" },
-    { id: "squall", name: "雷暴暗流", weight: 0.9, desc: "本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。" }
+    { id: "sun",    name: "☀️ 烈日暴晒", weight: 1.2, desc: "本轮航海结算时，所有存活船员额外面临 1 点口渴判定。" },
+    { id: "storm",  name: "🌊 狂风巨浪", weight: 1.1, desc: "本轮划船少看 1 张牌（最少 1 张）；航海结算时船头与船尾存活者额外面临落水。" },
+    { id: "fog",    name: "🌫️ 浓雾弥漫", weight: 1.0, desc: "本轮抢夺仅限明置装备（不可盲抽暗牌）；武器武力加成 -1（最低 0）。" },
+    { id: "breeze", name: "🍃 顺风微醺", weight: 1.1, desc: "本轮划船多看 1 张牌；若本轮航海卡翻出海鸥，额外 +1 只海鸥。" },
+    { id: "squall", name: "⛈️ 雷暴暗流", weight: 0.9, desc: "本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。" }
   ];
 
-  // ==================== 3. 牌库构建 ====================
+  // ==================== 4. 物资与航海牌库构建（带小表情） ====================
   function buildSupplyDeck() {
     const base = [
-      { code: "oar",       name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
-      { code: "oar",       name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
-      { code: "hook",      name: "船钩",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
-      { code: "club",      name: "短棍",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
-      { code: "knife",     name: "匕首",   type: "equip", power: 3, desc: "明置武器：打架 +3 武力" },
-      { code: "preserver", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
-      { code: "preserver", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
-      { code: "parasol",   name: "遮阳伞", type: "equip", power: 0, desc: "明置装备：航海阶段免疫口渴伤害" },
-      { code: "compass",   name: "指南针", type: "equip", power: 0, desc: "明置装备：船尾选航海牌时额外多看 1 张牌堆顶牌" },
-      { code: "flare",     name: "信号枪", type: "equip", power: 8, singleUse: true, desc: "一次性武器：打架提供 +8 武力后弃置，并使所有船员口渴" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "medkit",    name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "medkit",    name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "medkit",    name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "jewelry",   name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "jewelry",   name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "jewelry",   name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "painting",  name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "painting",  name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "painting",  name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "cash",      name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
-      { code: "cash",      name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
-      { code: "cash",      name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" }
+      { code: "oar",       icon: "🛶", name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
+      { code: "oar",       icon: "🛶", name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
+      { code: "hook",      icon: "🪝", name: "船钩",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
+      { code: "club",      icon: "🏏", name: "短棍",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
+      { code: "knife",     icon: "🗡️", name: "匕首",   type: "equip", power: 3, desc: "明置武器：打架 +3 武力" },
+      { code: "preserver", icon: "🛟", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
+      { code: "preserver", icon: "🛟", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
+      { code: "parasol",   icon: "⛱️", name: "遮阳伞", type: "equip", power: 0, desc: "明置装备：航海阶段免疫口渴伤害" },
+      { code: "compass",   icon: "🧭", name: "指南针", type: "equip", power: 0, desc: "明置装备：船尾选航海牌时额外多看 1 张牌堆顶牌" },
+      { code: "flare",     icon: "🧨", name: "信号枪", type: "equip", power: 8, singleUse: true, desc: "一次性武器：打架提供 +8 武力后弃置，并使所有船员口渴" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
+      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
+      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
+      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
+      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
+      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
+      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
+      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
+      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
+      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
+      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
+      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
+      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" }
     ];
     let uid = 1;
     return RNG.shuffle(base.map(c => Object.assign({}, c, { uid: "sup_" + (uid++) })));
@@ -636,7 +877,7 @@
       const targetB = charIds[(i + 1) % charIds.length];
       cards.push({
         uid: "nav_" + (uid++),
-        title: "浪涌颠簸 · 局部口渴",
+        title: "🌊 浪涌颠簸 · 局部口渴",
         gull: 0,
         overboardTargets: [targetA],
         thirstMode: "targets",
@@ -645,7 +886,7 @@
       });
       cards.push({
         uid: "nav_" + (uid++),
-        title: "海鸥掠影 · 烈日炙烤",
+        title: "🕊️ 海鸥掠影 · 烈日炙烤",
         gull: 1,
         overboardTargets: [],
         thirstMode: "rowers_and_fighters",
@@ -656,7 +897,7 @@
     for (let k = 0; k < 4; k++) {
       cards.push({
         uid: "nav_" + (uid++),
-        title: "海鸥盘旋 · 顺流前行",
+        title: "🕊️ 海鸥盘旋 · 顺流前行",
         gull: 1,
         overboardTargets: [],
         thirstMode: "none",
@@ -667,7 +908,7 @@
     for (let k = 0; k < 3; k++) {
       cards.push({
         uid: "nav_" + (uid++),
-        title: "恶浪拍舷 · 两人落水",
+        title: "🌊 恶浪拍舷 · 两人落水",
         gull: 0,
         overboardTargets: [charIds[k % charIds.length], charIds[(k + 2) % charIds.length]],
         thirstMode: "none",
@@ -678,7 +919,7 @@
     return RNG.shuffle(cards);
   }
 
-  // ==================== 4. 全局游戏状态 ====================
+  // ==================== 5. 全局游戏状态 ====================
   const state = {
     screen: "setup",
     setupCount: 6,
@@ -792,7 +1033,7 @@
     render();
   }
 
-  // ==================== 5. 开局设置逻辑 ====================
+  // ==================== 6. 开局设置逻辑 ====================
   function changePlayerCount(val) {
     const n = parseInt(val, 10);
     initSetupRows(isNaN(n) ? 6 : n);
@@ -904,7 +1145,7 @@
     );
   }
 
-  // ==================== 6. 阶段流转引擎 ====================
+  // ==================== 7. 阶段流转引擎 ====================
   function nextRevealPlayer() {
     state.revealIndex++;
     if (state.revealIndex >= state.players.length) {
@@ -943,7 +1184,7 @@
     if (idx === -1 || !picker) return;
     const chosen = state.supplyPool.splice(idx, 1)[0];
     giveCardToPlayer(picker, chosen);
-    addLog("分物资", picker.charName + "（" + picker.playerName + "）挑走了 1 张" + (chosen.type === "equip" ? ("明置装备【" + chosen.name + "】") : "暗置手牌") + "。");
+    addLog("分物资", picker.charName + "（" + picker.playerName + "）挑走了 1 张" + (chosen.type === "equip" ? ("明置装备【" + chosen.icon + " " + chosen.name + "】") : "暗置手牌") + "。");
 
     state.supplyPickerIndex++;
     if (state.supplyPool.length === 0 || state.supplyPickerIndex >= aliveOnBoat.length) {
@@ -988,12 +1229,12 @@
     const card = p.hand.splice(idx, 1)[0];
     if (card.code === "water") {
       p.drankThisRound = true;
-      addLog("消耗品", p.charName + "（" + p.playerName + "）喝下了【淡水】，本轮免疫口渴！");
+      addLog("消耗品", p.charName + "（" + p.playerName + "）喝下了【💧 淡水】，本轮免疫口渴！");
     } else if (card.code === "medkit") {
       const heal = p.charId === "doctor" ? 2 : 1;
       const before = p.damage;
       p.damage = Math.max(0, p.damage - heal);
-      addLog("消耗品", p.charName + "（" + p.playerName + "）使用了【急救包】，受伤从 " + before + " 降至 " + p.damage + "！");
+      addLog("消耗品", p.charName + "（" + p.playerName + "）使用了【🩹 急救包】，受伤从 " + before + " 降至 " + p.damage + "！");
     }
     render();
   }
@@ -1007,7 +1248,7 @@
     kid.hand.push(stolen);
     kid.kidStoleThisRound = true;
     addLog("角色技能", "小孩（" + kid.playerName + "）发动【顺手牵羊】，悄悄从 " + target.charName + " 手中摸走了 1 张暗置手牌（不触发打架）！");
-    alert("你成功从 " + target.charName + " 手中偷到了：【" + stolen.name + "】！");
+    alert("你成功从 " + target.charName + " 手中偷到了：【" + stolen.icon + " " + stolen.name + "】！");
     render();
   }
 
@@ -1059,7 +1300,7 @@
     if (kind === "mug") {
       const isFog = state.currentWeather && state.currentWeather.id === "fog";
       if (!equipUid && isFog) {
-        alert("当前天气【浓雾弥漫】：本轮抢夺仅限明置装备，不可盲抽暗牌！");
+        alert("当前天气【🌫️ 浓雾弥漫】：本轮抢夺仅限明置装备，不可盲抽暗牌！");
         return;
       }
       if (!equipUid && defender.hand.length === 0) {
@@ -1081,7 +1322,7 @@
     state.screen = "fight_response";
     const eqObj = equipUid ? defender.equips.find(e => e.uid === equipUid) : null;
     const desc = kind === "mug"
-      ? (eqObj ? ("抢夺明置装备【" + eqObj.name + "】") : "盲抽 1 张暗置手牌")
+      ? (eqObj ? ("抢夺明置装备【" + eqObj.icon + " " + eqObj.name + "】") : "盲抽 1 张暗置手牌")
       : "强制交换座位顺位";
     addLog("冲突发生", attacker.charName + "（" + attacker.playerName + "）向 " + defender.charName + "（" + defender.playerName + "）发起【" + desc + "】！");
     render();
@@ -1157,7 +1398,7 @@
         if (eq.singleUse && eq.code === "flare") {
           eqBonus += eq.power;
           state.players.forEach(allP => { if (allP.alive) allP.forcedThirstByFlare = true; });
-          addLog("信号枪发射", p.charName + " 在打架中击发【信号枪】获得 +8 武力！强光炙烤使全船船员本轮口渴！");
+          addLog("信号枪发射", p.charName + " 在打架中击发【🧨 信号枪】获得 +8 武力！强光炙烤使全船船员本轮口渴！");
         } else {
           const val = isFog && eq.power > 0 ? Math.max(0, eq.power - 1) : eq.power;
           eqBonus += val;
@@ -1216,7 +1457,7 @@
         if (idx !== -1) {
           const item = defender.equips.splice(idx, 1)[0];
           attacker.equips.push(item);
-          addLog("抢夺得手", attacker.charName + " 夺走了 " + defender.charName + " 的【" + item.name + "】！");
+          addLog("抢夺得手", attacker.charName + " 夺走了 " + defender.charName + " 的【" + item.icon + " " + item.name + "】！");
         }
       } else if (defender.hand.length > 0) {
         const rIdx = RNG.nextInt(defender.hand.length);
@@ -1294,7 +1535,7 @@
     let gullGain = card.gull || 0;
     if (gullGain > 0 && state.currentWeather && state.currentWeather.id === "breeze") {
       gullGain += 1;
-      addLog("顺风加成", "受【顺风微醺】影响，额外多发现 1 只海鸥！");
+      addLog("顺风加成", "受【🍃 顺风微醺】影响，额外多发现 1 只海鸥！");
     }
     if (gullGain > 0) {
       state.gulls += gullGain;
@@ -1318,7 +1559,7 @@
         addLog("落水判定", p.charName + " 落水，但凭借【水性极佳】毫发无伤！");
       } else if (preserverIdx !== -1) {
         p.equips.splice(preserverIdx, 1);
-        addLog("落水判定", p.charName + " 落水，消耗了【救生圈】免伤并立即回到船上！");
+        addLog("落水判定", p.charName + " 落水，消耗了【🛟 救生圈】免伤并立即回到船上！");
       } else {
         p.overboard = true;
         p.damage += 1;
@@ -1371,7 +1612,7 @@
       if (p.alive && p.damage >= p.maxHp) {
         p.alive = false;
         p.overboard = false;
-        addLog("船员阵亡", p.charName + "（" + p.playerName + "）伤势过重不幸阵亡！");
+        addLog("船员阵亡", "💀 " + p.charName + "（" + p.playerName + "）伤势过重不幸阵亡！");
       }
       if (p.alive && p.overboard) {
         p.overboard = false;
@@ -1400,7 +1641,7 @@
 
   function finishGame(reason) {
     state.screen = "gameover";
-    addLog("航程终局", "游戏结束：" + reason);
+    addLog("航程终局", "🏁 游戏结束：" + reason);
     const drawer = document.getElementById("logDrawer");
     const btn = document.getElementById("toggleLogBtn");
     if (drawer) drawer.classList.add("open");
@@ -1408,7 +1649,7 @@
     render();
   }
 
-  // ==================== 7. 官方原版计分与复盘计算 ====================
+  // ==================== 8. 官方原版计分与复盘计算 ====================
   function calculateFinalScores() {
     return state.players.map((p, seatIdx) => {
       const selfSurvival = p.alive ? p.baseScore : 0;
@@ -1418,10 +1659,10 @@
       let loveNote = "";
       if (p.loveCharId === p.charId) {
         lovePoints = p.alive ? p.baseScore : 0;
-        loveNote = "自恋（" + p.charName + "）：" + (p.alive ? ("存活额外 +" + lovePoints) : "已阵亡 +0");
+        loveNote = "❤️ 自恋（" + p.charName + "）：" + (p.alive ? ("存活额外 +" + lovePoints) : "已阵亡 +0");
       } else if (lovedTarget) {
         lovePoints = lovedTarget.alive ? lovedTarget.baseScore : 0;
-        loveNote = "爱慕 " + lovedTarget.charName + "：" + (lovedTarget.alive ? ("存活 +" + lovePoints) : "已阵亡 +0");
+        loveNote = "❤️ 爱慕 " + lovedTarget.charName + "：" + (lovedTarget.alive ? ("存活 +" + lovePoints) : "已阵亡 +0");
       }
 
       const hatedTarget = state.players.find(x => x.charId === p.hateCharId);
@@ -1429,10 +1670,10 @@
       let hateNote = "";
       if (p.hateCharId === p.charId) {
         hatePoints = !p.alive ? p.baseScore : 0;
-        hateNote = "求死（" + p.charName + "）：" + (!p.alive ? ("成功阵亡 +" + hatePoints) : "居然活下来了 +0");
+        hateNote = "🗡️ 求死（" + p.charName + "）：" + (!p.alive ? ("成功阵亡 +" + hatePoints) : "居然活下来了 +0");
       } else if (hatedTarget) {
         hatePoints = hatedTarget.alive ? -hatedTarget.baseScore : 0;
-        hateNote = "憎恨 " + hatedTarget.charName + "：" + (hatedTarget.alive ? ("对方存活 " + hatePoints) : "对方已亡 +0");
+        hateNote = "🗡️ 憎恨 " + hatedTarget.charName + "：" + (hatedTarget.alive ? ("对方存活 " + hatePoints) : "对方已亡 +0");
       }
 
       let treasurePoints = 0;
@@ -1442,7 +1683,7 @@
           const mult = (p.bonusTreasure && p.bonusTreasure === t.treasureKey) ? 2 : 1;
           const pts = t.points * mult;
           treasurePoints += pts;
-          treasureDetails.push(t.name + "(+" + pts + ")");
+          treasureDetails.push(t.icon + t.name + "(+" + pts + ")");
         });
       }
 
@@ -1462,67 +1703,69 @@
     }).sort((a, b) => b.total - a.total);
   }
 
-  // ==================== 8. 页面渲染 ====================
+  // ==================== 9. 页面渲染 ====================
   function renderSetupScreen() {
     const rowsHtml = state.setupRows.map((row, idx) => {
       const options = CHARACTERS.map(c => {
         const usedElsewhere = state.setupRows.some((r, i) => i !== idx && r.charId === c.id);
-        return '<option value="' + c.id + '" ' + (row.charId === c.id ? "selected" : "") + '>' +
+        return '<option value="' + c.id + '" ' + (row.charId === c.id ? "selected" : "") + ">" +
           c.seatOrder + "号位 · " + c.name + "（体" + c.hp + "/武" + c.power + "/分" + c.score + "）" + (usedElsewhere ? " [已选]" : "") +
         "</option>";
       }).join("");
       const chosenChar = CHARACTERS.find(c => c.id === row.charId);
       return (
         '<div class="setup-row">' +
-          '<div style="font-weight:700;color:var(--primary);">船员 ' + (idx + 1) + "</div>" +
+          avatarHtml(row.charId, "sm") +
+          '<div style="font-weight:800;color:#1b3b52;">船员 ' + (idx + 1) + "</div>" +
           '<input type="text" value="' + escapeHtml(row.playerName) + '" placeholder="输入昵称" onchange="updateSetupName(' + idx + ', this.value)" />' +
           '<select onchange="updateSetupChar(' + idx + ', this.value)">' + options + "</select>" +
-          '<div style="font-size:12px;color:var(--muted);">' + (chosenChar ? chosenChar.skill : "") + "</div>" +
+          '<div style="font-size:12px;color:var(--ink-muted);">' + (chosenChar ? chosenChar.skill : "") + "</div>" +
         "</div>"
       );
     }).join("");
 
     return (
       '<div class="card">' +
-        '<div class="card-title">' +
-          "<span>《骇浪惊涛》原版规则 · 本地传玩设置</span>" +
-          '<button class="btn btn-sm" type="button" onclick="randomizeSetupChars()">随机分配角色</button>' +
+        '<div class="card-title serif">' +
+          "<span>⛵ 《骇浪惊涛》复古航海版 · 开局船员配置</span>" +
+          '<button class="btn btn-sm" type="button" onclick="randomizeSetupChars()">🎲 随机分配角色</button>' +
         "</div>" +
-        '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px;padding:10px;background:var(--surface-soft);border-radius:8px;">' +
-          '<div><label style="font-weight:600;font-size:13.5px;margin-right:6px;">参与人数（4～8人）：</label>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:14px;padding:10px 12px;background:#efe4ce;border-radius:8px;border:1px solid #d5c199;">' +
+          '<div><label style="font-weight:700;font-size:13.5px;margin-right:6px;">参与人数（4～8人）：</label>' +
           '<select style="width:auto;" onchange="changePlayerCount(this.value)">' +
           [4, 5, 6, 7, 8].map(n => '<option value="' + n + '" ' + (state.setupCount === n ? "selected" : "") + ">" + n + " 人局</option>").join("") +
           "</select></div>" +
-          '<div><label style="font-weight:600;font-size:13.5px;cursor:pointer;">' +
-          '<input type="checkbox" ' + (state.weatherEnabled ? "checked" : "") + ' onchange="state.weatherEnabled = this.checked" /> 启用进阶天气系统（烈日/巨浪/浓雾/顺风/雷暴）</label></div>' +
+          '<div><label style="font-weight:700;font-size:13.5px;cursor:pointer;">' +
+          '<input type="checkbox" ' + (state.weatherEnabled ? "checked" : "") + ' onchange="state.weatherEnabled = this.checked" /> 启用进阶天气系统（☀️烈日/🌊巨浪/🌫️浓雾/🍃顺风/⛈️雷暴）</label></div>' +
         "</div>" +
-        '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">提示：人数不满 8 人时可自由挑选在场角色，开局后系统将自动按原版 1 号船头 ➔ 8 号船尾顺位排座。</div>' +
+        '<div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">提示：人数不满 8 人时可自由挑选在场角色，起航后将按原版 1 号船头 ➔ 8 号船尾纵列登船。</div>' +
         rowsHtml +
-        '<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" type="button" style="padding:10px 24px;font-size:15px;" onclick="startGame()">起航发牌（进入秘密身份确认）</button></div>' +
+        '<div style="margin-top:16px;text-align:right;"><button class="btn btn-primary" type="button" style="padding:10px 26px;font-size:15px;" onclick="startGame()">⚓ 起航发牌（进入秘密身份确认）</button></div>' +
       "</div>"
     );
   }
 
   function renderStatusBanner() {
     const weatherPill = state.weatherEnabled
-      ? '<span class="pill pill-amber">天气：' + (state.currentWeather ? state.currentWeather.name : "开局首轮风平浪静") + "</span>"
+      ? '<span class="pill pill-amber">天气：' + (state.currentWeather ? state.currentWeather.name : "⛵ 开局首轮风平浪静") + "</span>"
       : '<span class="pill">天气系统：关闭</span>';
     return (
       '<div class="status-banner">' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-          '<span class="pill pill-blue">第 ' + state.round + " 天</span>" +
-          '<span class="pill ' + (state.gulls >= 3 ? "pill-red" : "pill-green") + '">海鸥：' + state.gulls + " / 4</span>" +
-          '<span class="pill">剩余物资牌：' + state.supplyDeck.length + " 张</span>" +
-          '<span class="pill">已选航海牌：' + state.chosenNavPile.length + " 张</span>" +
+          '<span class="pill pill-blue">🗓️ 第 ' + state.round + " 天</span>" +
+          '<span class="pill ' + (state.gulls >= 3 ? "pill-red" : "pill-green") + '">🕊️ 海鸥：' + state.gulls + " / 4</span>" +
+          '<span class="pill">📦 剩余物资：' + state.supplyDeck.length + " 张</span>" +
+          '<span class="pill">🧭 已选航海牌：' + state.chosenNavPile.length + " 张</span>" +
           weatherPill +
         "</div>" +
-        '<div style="font-size:12.5px;color:var(--muted);">船头在左（1号位） ➔ 船尾在右（' + state.players.length + "号位）</div>" +
+        '<div style="font-size:12px;color:#cbd7e0;">▲ 船头优先分物资与行动 ｜ ▼ 船尾掌舵选航海牌</div>' +
       "</div>"
     );
   }
 
+  // 纵向单列救生艇船身排布
   function renderBoatSeats() {
-    const cards = state.players.map((p, idx) => {
+    const rows = state.players.map((p, idx) => {
       const isActionTurn = state.screen === "action" && idx === state.actionTurnIndex;
       const remainHp = Math.max(0, p.maxHp - p.damage);
       let dots = "";
@@ -1531,26 +1774,49 @@
         dots += '<span class="' + cls + '"></span>';
       }
       const equipsHtml = p.equips.length
-        ? p.equips.map(e => '<span class="mini-tag equip">' + e.name + (e.power ? ("(+" + e.power + ")") : "") + "</span>").join("")
+        ? p.equips.map(e => '<span class="mini-tag equip">' + e.icon + " " + e.name + (e.power ? ("(+" + e.power + ")") : "") + "</span>").join("")
         : '<span class="mini-tag">无明置装备</span>';
 
+      const statusText = !p.alive ? "💀 阵亡" : (p.overboard ? "🌊 落水" : "⛵ 在船");
+      const statusCls = !p.alive ? "dead" : (p.overboard ? "water" : "");
+      const posNote = idx === 0 ? " · 船头" : (idx === state.players.length - 1 ? " · 船尾" : "");
+
       return (
-        '<div class="seat-card ' + (isActionTurn ? "active-turn " : "") + (!p.alive ? "dead " : "") + (p.overboard ? "overboard" : "") + '">' +
-          '<div class="seat-header"><span>#' + (idx + 1) + " " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
-          "<span>" + (!p.alive ? "阵亡" : (p.overboard ? "落水" : "在船")) + "</span></div>" +
-          '<div class="seat-meta">基础武力 ' + p.basePower + " · 生存分 " + p.baseScore + " · 暗牌 " + p.hand.length + " 张</div>" +
-          '<div class="hp-bar">' + dots + "</div>" +
-          '<div class="tag-list">' +
-            equipsHtml +
-            (p.rowedThisRound ? '<span class="mini-tag fatigue">已划船(疲劳)</span>' : "") +
-            (p.foughtThisRound ? '<span class="mini-tag fatigue">已打架(疲劳)</span>' : "") +
-            (p.drankThisRound ? '<span class="mini-tag" style="background:#dcfce7;color:#166534;">已喝水</span>' : "") +
+        '<div class="seat-row ' + (isActionTurn ? "active-turn " : "") + (!p.alive ? "dead " : "") + (p.overboard ? "overboard" : "") + '">' +
+          '<div class="seat-rank-badge">' + (idx + 1) + "</div>" +
+          avatarHtml(p.charId, "") +
+          '<div class="seat-main">' +
+            '<div class="seat-top-line">' +
+              '<div class="seat-name">' + p.charName + "（" + escapeHtml(p.playerName) + "）" + '<span style="font-size:12px;color:var(--brass-dark);font-weight:700;">' + posNote + "</span></div>" +
+              '<span class="seat-status-pill ' + statusCls + '">' + statusText + "</span>" +
+            "</div>" +
+            '<div class="seat-meta">' +
+              '<span>体力 <span class="hp-bar">' + dots + "</span> (" + remainHp + "/" + p.maxHp + ")</span>" +
+              "<span>⚔️ 武力 " + p.basePower + "</span>" +
+              "<span>🏆 生存分 " + p.baseScore + "</span>" +
+              "<span>🃏 暗牌 " + p.hand.length + " 张</span>" +
+            "</div>" +
+            '<div class="tag-list">' +
+              equipsHtml +
+              (p.rowedThisRound ? '<span class="mini-tag fatigue">🛶 已划船(疲劳)</span>' : "") +
+              (p.foughtThisRound ? '<span class="mini-tag fatigue">⚔️ 已打架(疲劳)</span>' : "") +
+              (p.drankThisRound ? '<span class="mini-tag water-ok">💧 已喝水</span>' : "") +
+            "</div>" +
           "</div>" +
         "</div>"
       );
     }).join("");
 
-    return '<div class="card"><div class="card-title"><span>救生艇全船席位总览（公开信息）</span></div><div class="boat-grid">' + cards + "</div></div>";
+    return (
+      '<div class="card">' +
+        '<div class="card-title serif"><span>🚣 救生艇纵列席位图（公开信息）</span></div>' +
+        '<div class="boat-hull">' +
+          '<div class="boat-end-label serif">▲ 船头（1号位 · 优先分物资 / 率先行动） ▲</div>' +
+          '<div class="boat-column">' + rows + "</div>" +
+          '<div class="boat-end-label serif">▼ 船尾（末位 · 掌舵查看并决定航海结果） ▼</div>' +
+        "</div>" +
+      "</div>"
+    );
   }
 
   function renderDealRevealPhase() {
@@ -1558,17 +1824,20 @@
     if (!p) return "";
     const loveName = getCharNameById(p.loveCharId);
     const hateName = getCharNameById(p.hateCharId);
-    const handList = p.equips.concat(p.hand).map(c => "<strong>【" + c.name + "】</strong>（" + c.desc + "）").join("；");
+    const handList = p.equips.concat(p.hand).map(c => "<strong>【" + c.icon + " " + c.name + "】</strong>（" + c.desc + "）").join("；");
 
     return (
       '<div class="card">' +
-        '<div class="card-title"><span>私密身份与初始手牌确认（' + (state.revealIndex + 1) + " / " + state.players.length + "）</span></div>" +
-        '<div class="highlight-box">' +
-          '<p style="margin:0 0 8px;font-size:15px;">当前查看人：<strong>' + escapeHtml(p.playerName) + "（扮演：" + p.charName + "）</strong></p>" +
-          '<p style="margin:0 0 6px;"><strong>你的秘密爱慕对象：</strong><span style="color:var(--success);font-weight:700;">' + loveName + "</span> " + (p.loveCharId === p.charId ? "（自恋：自己存活额外双倍分！）" : "（终局存活可为你加分）") + "</p>" +
-          '<p style="margin:0 0 6px;"><strong>你的秘密憎恨对象：</strong><span style="color:var(--danger);font-weight:700;">' + hateName + "</span> " + (p.hateCharId === p.charId ? "（求死：自己阵亡反而得分！）" : "（终局存活会扣你的分）") + "</p>" +
-          '<p style="margin:0 0 6px;"><strong>你的角色技能：</strong>' + p.skill + "</p>" +
-          '<p style="margin:0;"><strong>你的初始物资：</strong>' + (handList || "无") + "</p>" +
+        '<div class="card-title serif"><span>🔒 私密身份与初始手牌确认（' + (state.revealIndex + 1) + " / " + state.players.length + "）</span></div>" +
+        '<div class="highlight-box" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
+          avatarHtml(p.charId, "lg") +
+          '<div style="flex:1;min-width:220px;">' +
+            '<p style="margin:0 0 8px;font-size:15.5px;">当前查看人：<strong>' + escapeHtml(p.playerName) + "（扮演：" + p.charName + "）</strong></p>" +
+            '<p style="margin:0 0 6px;">❤️ <strong>你的秘密爱慕对象：</strong><span style="color:var(--emerald);font-weight:800;">' + loveName + "</span> " + (p.loveCharId === p.charId ? "（自恋：自己存活额外双倍分！）" : "（终局存活可为你加分）") + "</p>" +
+            '<p style="margin:0 0 6px;">🗡️ <strong>你的秘密憎恨对象：</strong><span style="color:var(--crimson);font-weight:800;">' + hateName + "</span> " + (p.hateCharId === p.charId ? "（求死：自己阵亡反而得分！）" : "（终局存活会扣你的分）") + "</p>" +
+            '<p style="margin:0 0 6px;">✨ <strong>你的角色技能：</strong>' + p.skill + "</p>" +
+            '<p style="margin:0;">🎒 <strong>你的初始物资：</strong>' + (handList || "无") + "</p>" +
+          "</div>" +
         "</div>" +
         '<button class="btn btn-primary" type="button" onclick="nextRevealPlayer()">我已牢记底牌，隐藏并传给下一位</button>' +
       "</div>"
@@ -1581,16 +1850,18 @@
     if (!picker) return "";
     const cardsHtml = state.supplyPool.map(c => (
       '<div class="play-card" onclick="pickSupplyCard(\'' + c.uid + "')\">" +
-        '<div class="play-card-title">' + c.name + "</div>" +
+        '<div class="play-card-title">' + c.icon + " " + c.name + "</div>" +
         '<div class="play-card-desc">' + c.desc + "</div>" +
-        '<div style="margin-top:8px;font-size:12px;color:var(--primary);font-weight:600;">点击秘密拿走此牌 ➔</div>' +
+        '<div style="margin-top:8px;font-size:12px;color:#1b4d6e;font-weight:700;">点击秘密拿走此牌 ➔</div>' +
       "</div>"
     )).join("");
 
     return (
       '<div class="card">' +
-        '<div class="card-title"><span>阶段一：分物资 — 当前挑选者：' + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span></div>" +
-        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">请从下方剩余的 ' + state.supplyPool.length + " 张物资中秘密挑选 1 张，其余将按船头到船尾顺序传给后续船员：</p>" +
+        '<div class="card-title serif">' +
+          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(picker.charId, "sm") + "📦 阶段一：分物资 — 当前挑选者：" + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span>" +
+        "</div>" +
+        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">请从下方剩余的 ' + state.supplyPool.length + " 张物资中秘密挑选 1 张，其余将按船头到船尾顺序传给后续船员：</p>" +
         '<div class="card-grid">' + cardsHtml + "</div>" +
       "</div>"
     );
@@ -1606,13 +1877,13 @@
         '<div class="play-card" onclick="confirmRowPick(\'' + c.uid + "')\">" +
           '<div class="play-card-title">' + c.title + "</div>" +
           '<div class="play-card-desc">' + c.desc + "</div>" +
-          '<div style="margin-top:8px;font-size:12px;color:var(--primary);font-weight:600;">暗置放入本轮航海牌堆 ➔</div>' +
+          '<div style="margin-top:8px;font-size:12px;color:#1b4d6e;font-weight:700;">暗置放入本轮航海牌堆 ➔</div>' +
         "</div>"
       )).join("");
       return (
         '<div class="card">' +
-          '<div class="card-title"><span>' + p.charName + "（" + escapeHtml(p.playerName) + "）正在秘密查看航海牌</span></div>" +
-          '<p style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">选择 1 张暗置放入船尾航海结算堆，其余放回牌堆底：</p>' +
+          '<div class="card-title serif"><span>🛶 ' + p.charName + "（" + escapeHtml(p.playerName) + "）正在秘密查看航海牌</span></div>" +
+          '<p style="margin:0 0 8px;font-size:13.5px;color:var(--ink-muted);">选择 1 张暗置放入船尾航海结算堆，其余放回牌堆底：</p>' +
           '<div class="card-grid">' + peekHtml + "</div>" +
         "</div>"
       );
@@ -1621,20 +1892,20 @@
     const handHtml = p.hand.length
       ? p.hand.map(c => (
           '<div class="play-card" style="cursor:default;">' +
-            '<div class="play-card-title">' + c.name + "</div>" +
+            '<div class="play-card-title">' + c.icon + " " + c.name + "</div>" +
             '<div class="play-card-desc">' + c.desc + "</div>" +
             (c.type === "consumable" ? '<button class="btn btn-sm btn-success" type="button" style="margin-top:8px;" onclick="useConsumable(\'' + p.uid + "','" + c.uid + "')\">立即使用</button>" : "") +
           "</div>"
         )).join("")
-      : '<div style="font-size:13px;color:var(--muted);">当前无暗置手牌。</div>';
+      : '<div style="font-size:13px;color:var(--ink-muted);">当前无暗置手牌。</div>';
 
     let kidSkillHtml = "";
     if (p.charId === "kid" && !p.kidStoleThisRound) {
       const stealTargets = others.filter(o => o.hand.length > 0);
       if (stealTargets.length > 0) {
         kidSkillHtml =
-          '<div style="margin-top:12px;padding:10px;background:var(--warn-bg);border:1px solid #fde68a;border-radius:8px;">' +
-            '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">小孩专属技能（本轮可用 1 次，不触发打架）：</div>' +
+          '<div style="margin-top:12px;padding:10px;background:var(--amber-bg);border:1.5px solid var(--brass);border-radius:8px;">' +
+            '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">🖐️ 小孩专属技能（本轮可用 1 次，不触发打架）：</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
               stealTargets.map(t => '<button class="btn btn-sm" type="button" onclick="kidStealAction(\'' + t.uid + "')\">暗偷 " + t.charName + " 的手牌（" + t.hand.length + "张）</button>").join("") +
             "</div>" +
@@ -1645,15 +1916,15 @@
     const isFog = state.currentWeather && state.currentWeather.id === "fog";
     const targetActionsHtml = others.map(t => {
       const equipBtns = t.equips.map(eq =>
-        '<button class="btn btn-sm btn-danger" type="button" onclick="initiateConflict(\'mug\',\'' + t.uid + "','" + eq.uid + "')\">抢【" + eq.name + "】</button>"
+        '<button class="btn btn-sm btn-danger" type="button" onclick="initiateConflict(\'mug\',\'' + t.uid + "','" + eq.uid + "')\">抢【" + eq.icon + " " + eq.name + "】</button>"
       ).join("");
       const blindBtn = (!isFog && t.hand.length > 0)
-        ? '<button class="btn btn-sm btn-danger" type="button" onclick="initiateConflict(\'mug\',\'' + t.uid + "',null)\">盲抽暗牌(" + t.hand.length + "张)</button>"
+        ? '<button class="btn btn-sm btn-danger" type="button" onclick="initiateConflict(\'mug\',\'' + t.uid + "',null)\">🃏 盲抽暗牌(" + t.hand.length + "张)</button>"
         : "";
-      const swapBtn = '<button class="btn btn-sm" type="button" onclick="initiateConflict(\'swap\',\'' + t.uid + "',null)\">交换座位</button>";
+      const swapBtn = '<button class="btn btn-sm" type="button" onclick="initiateConflict(\'swap\',\'' + t.uid + "',null)\">🔄 交换座位</button>";
       return (
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #f1f5f9;">' +
-          "<div><strong>" + t.charName + "</strong>（" + escapeHtml(t.playerName) + "）</div>" +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(150,112,40,0.3);">' +
+          '<div style="display:flex;align-items:center;gap:8px;">' + avatarHtml(t.charId, "sm") + "<strong>" + t.charName + "</strong>（" + escapeHtml(t.playerName) + "）</div>" +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + equipBtns + blindBtn + swapBtn + "</div>" +
         "</div>"
       );
@@ -1661,23 +1932,23 @@
 
     return (
       '<div class="card">' +
-        '<div class="card-title">' +
-          "<span>阶段二：行动回合 — " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
-          '<span style="font-size:12.5px;color:var(--muted);">爱慕：' + getCharNameById(p.loveCharId) + " ｜ 憎恨：" + getCharNameById(p.hateCharId) + "</span>" +
+        '<div class="card-title serif">' +
+          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(p.charId, "sm") + "🎯 阶段二：行动回合 — " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
+          '<span style="font-size:12.5px;color:var(--ink-muted);font-family:sans-serif;">❤️ 爱慕：' + getCharNameById(p.loveCharId) + " ｜ 🗡️ 憎恨：" + getCharNameById(p.hateCharId) + "</span>" +
         "</div>" +
         '<div style="margin-bottom:12px;">' +
-          '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">你的暗置手牌（仅你可见，随时可使用消耗品）：</div>' +
+          '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">🃏 你的暗置手牌（仅你可见，随时可使用消耗品）：</div>' +
           '<div class="card-grid">' + handHtml + "</div>" +
           kidSkillHtml +
         "</div>" +
-        '<div style="border-top:1px solid var(--border);padding-top:12px;">' +
+        '<div style="border-top:1.5px dashed rgba(150,112,40,0.4);padding-top:12px;">' +
           '<div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">请选择本轮主要行动（4 选 1）：</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
-            '<button class="btn btn-primary" type="button" ' + (p.overboard ? "disabled" : "") + ' onclick="startRowAction()">划船（看航海牌并选 1 张）</button>' +
-            '<button class="btn" type="button" onclick="passAction()">什么都不做（保留打架站队资格）</button>' +
+            '<button class="btn btn-primary" type="button" ' + (p.overboard ? "disabled" : "") + ' onclick="startRowAction()">🛶 划船（看航海牌并选 1 张）</button>' +
+            '<button class="btn" type="button" onclick="passAction()">⏭️ 什么都不做（保留打架站队资格）</button>' +
           "</div>" +
-          '<div style="background:var(--surface-soft);padding:10px 12px;border-radius:8px;border:1px solid var(--border);">' +
-            '<div style="font-weight:600;font-size:13px;margin-bottom:4px;">或向其他船员发起抢夺 / 换座（对方拒绝将触发全船打架）：</div>' +
+          '<div style="background:#f3ead7;padding:10px 12px;border-radius:8px;border:1px solid #d5c199;">' +
+            '<div style="font-weight:700;font-size:13px;margin-bottom:4px;">⚔️ 或向其他船员发起抢夺 / 换座（对方拒绝将触发全船打架）：</div>' +
             targetActionsHtml +
           "</div>" +
         "</div>" +
@@ -1692,19 +1963,19 @@
     const defender = state.players.find(x => x.uid === f.defenderUid);
     const eqObj = f.equipUid ? defender.equips.find(e => e.uid === f.equipUid) : null;
     const targetDesc = f.kind === "mug"
-      ? (eqObj ? ("你的明置装备【" + eqObj.name + "】") : "你的 1 张暗置手牌")
+      ? (eqObj ? ("你的明置装备【" + eqObj.icon + " " + eqObj.name + "】") : "你的 1 张暗置手牌")
       : "与你交换座位顺位";
 
     return (
       '<div class="card">' +
-        '<div class="card-title"><span>冲突抉择 — ' + defender.charName + "（" + escapeHtml(defender.playerName) + "）</span></div>" +
-        '<div class="highlight-box" style="background:var(--danger-bg);border-color:#fecaca;">' +
+        '<div class="card-title serif"><span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(defender.charId, "sm") + "⚔️ 冲突抉择 — " + defender.charName + "（" + escapeHtml(defender.playerName) + "）</span></div>" +
+        '<div class="highlight-box" style="background:var(--crimson-bg);border-color:var(--crimson);">' +
           "<strong>" + attacker.charName + "（" + escapeHtml(attacker.playerName) + "）</strong> 正在向你索要：<strong>" + targetDesc + "</strong>！" +
           "<br/>如果你拒绝，将立即爆发全船打架，由本轮未疲劳的船员秘密站队比拼总武力（平局判你方防守成功）。" +
         "</div>" +
-        '<div style="display:flex;gap:12px;">' +
-          '<button class="btn btn-danger" type="button" onclick="respondConflict(false)">拒绝并迎战（触发全船打架）</button>' +
-          '<button class="btn" type="button" onclick="respondConflict(true)">妥协退让（直接交出/换座）</button>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:12px;">' +
+          '<button class="btn btn-danger" type="button" onclick="respondConflict(false)">✊ 拒绝并迎战（触发全船打架）</button>' +
+          '<button class="btn" type="button" onclick="respondConflict(true)">🏳️ 妥协退让（直接交出/换座）</button>' +
         "</div>" +
       "</div>"
     );
@@ -1720,16 +1991,16 @@
 
     return (
       '<div class="card">' +
-        '<div class="card-title"><span>打架秘密站队投票 — 当前表态者：' + voter.charName + "（" + escapeHtml(voter.playerName) + "）</span></div>" +
+        '<div class="card-title serif"><span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(voter.charId, "sm") + "🗳️ 打架秘密站队投票 — " + voter.charName + "（" + escapeHtml(voter.playerName) + "）</span></div>" +
         '<div class="highlight-box">' +
-          "交战双方：<strong>进攻方 " + attacker.charName + "</strong> vs <strong>防守方 " + defender.charName + "</strong>" +
-          "<br/>提示：你的秘密爱慕是 <strong>" + getCharNameById(voter.loveCharId) + "</strong>，秘密憎恨是 <strong>" + getCharNameById(voter.hateCharId) + "</strong>。" +
-          "<br/>若你选择参战并所在阵营战败，你将受到 <strong>1 点伤害</strong>，且本轮后续不可再帮他人站队。" +
+          "交战双方：<strong>⚔️ 进攻方 " + attacker.charName + "</strong> vs <strong>🛡️ 防守方 " + defender.charName + "</strong>" +
+          "<br/>提示：你的秘密爱慕是 ❤️ <strong>" + getCharNameById(voter.loveCharId) + "</strong>，秘密憎恨是 🗡️ <strong>" + getCharNameById(voter.hateCharId) + "</strong>。" +
+          "<br/>⚠️ 若你选择参战并所在阵营战败，你将受到 <strong>1 点伤害</strong>，且本轮后续不可再帮他人站队。" +
         "</div>" +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;">' +
-          '<button class="btn btn-danger" type="button" onclick="castFightVote(\'A\')">支持进攻方（' + attacker.charName + "）</button>" +
-          '<button class="btn btn-primary" type="button" onclick="castFightVote(\'D\')">支持防守方（' + defender.charName + "）</button>" +
-          '<button class="btn" type="button" onclick="castFightVote(\'N\')">保持中立（两不相帮）</button>' +
+          '<button class="btn btn-danger" type="button" onclick="castFightVote(\'A\')">⚔️ 支持进攻方（' + attacker.charName + "）</button>" +
+          '<button class="btn btn-primary" type="button" onclick="castFightVote(\'D\')">🛡️ 支持防守方（' + defender.charName + "）</button>" +
+          '<button class="btn" type="button" onclick="castFightVote(\'N\')">🙈 保持中立（两不相帮）</button>' +
         "</div>" +
       "</div>"
     );
@@ -1742,15 +2013,15 @@
       '<div class="play-card" onclick="resolveNavigationCard(\'' + c.uid + "')\">" +
         '<div class="play-card-title">' + c.title + "</div>" +
         '<div class="play-card-desc">' + c.desc + "</div>" +
-        '<div style="margin-top:8px;font-size:12px;color:var(--danger);font-weight:600;">选择并公开结算此海况 ➔</div>' +
+        '<div style="margin-top:8px;font-size:12px;color:var(--crimson);font-weight:700;">选择并公开结算此海况 ➔</div>' +
       "</div>"
     )).join("");
 
     return (
       '<div class="card">' +
-        '<div class="card-title"><span>阶段三：船尾航海结算 — 掌舵者：' + sternPlayer.charName + "（" + escapeHtml(sternPlayer.playerName) + "）</span></div>" +
-        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);">以下为本轮划船者暗置选入的航海牌' +
-        (sternPlayer.equips.some(e => e.code === "compass") ? "（含你指南针额外查看的 1 张）" : "") +
+        '<div class="card-title serif"><span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(sternPlayer.charId, "sm") + "🧭 阶段三：船尾航海结算 — 掌舵者：" + sternPlayer.charName + "（" + escapeHtml(sternPlayer.playerName) + "）</span></div>" +
+        '<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">以下为本轮划船者暗置选入的航海牌' +
+        (sternPlayer.equips.some(e => e.code === "compass") ? "（含你 🧭 指南针额外查看的 1 张）" : "") +
         "，请秘密挑选 1 张公开结算：</p>" +
         '<div class="card-grid">' + cardsHtml + "</div>" +
       "</div>"
@@ -1761,18 +2032,19 @@
     const rankings = calculateFinalScores();
     const rankRows = rankings.map((r, idx) => {
       const p = r.player;
-      const equipsText = p.equips.length ? p.equips.map(e => e.name).join("、") : "无";
-      const handText = p.hand.length ? p.hand.map(h => h.name).join("、") : "无";
+      const equipsText = p.equips.length ? p.equips.map(e => e.icon + e.name).join("、") : "无";
+      const handText = p.hand.length ? p.hand.map(h => h.icon + h.name).join("、") : "无";
       return (
-        '<tr style="' + (idx === 0 ? "background:#fefce8;" : "") + '">' +
+        '<tr style="' + (idx === 0 ? "background:#fcf3d9;" : "") + '">' +
           "<td><strong>第 " + (idx + 1) + " 名</strong></td>" +
-          "<td><strong>#" + r.finalSeat + " " + p.charName + "</strong>（" + escapeHtml(p.playerName) + "）<br/>" +
-            '<span style="font-size:12px;color:' + (p.alive ? "var(--success)" : "var(--danger)") + ';">' +
-            (p.alive ? ("存活（伤" + p.damage + "/" + p.maxHp + "）") : "已阵亡") + "</span></td>" +
-          "<td>爱慕：<strong>" + getCharNameById(p.loveCharId) + "</strong><br/>憎恨：<strong>" + getCharNameById(p.hateCharId) + "</strong></td>" +
+          '<td><div style="display:flex;align-items:center;gap:8px;">' + avatarHtml(p.charId, "sm") +
+            "<div><strong>#" + r.finalSeat + " " + p.charName + "</strong>（" + escapeHtml(p.playerName) + "）<br/>" +
+            '<span style="font-size:12px;color:' + (p.alive ? "var(--emerald)" : "var(--crimson)") + ';">' +
+            (p.alive ? ("⛵ 存活（伤" + p.damage + "/" + p.maxHp + "）") : "💀 已阵亡") + "</span></div></div></td>" +
+          "<td>❤️ 爱慕：<strong>" + getCharNameById(p.loveCharId) + "</strong><br/>🗡️ 憎恨：<strong>" + getCharNameById(p.hateCharId) + "</strong></td>" +
           "<td><div>生存分：+" + r.selfSurvival + "</div><div>" + r.loveNote + "</div><div>" + r.hateNote + "</div>" +
             "<div>宝物分：+" + r.treasurePoints + (r.treasureDetails.length ? (" [" + r.treasureDetails.join(", ") + "]") : "") + "</div></td>" +
-          '<td style="font-size:18px;font-weight:800;color:var(--primary);">' + r.total + " 分</td>" +
+          '<td style="font-size:18px;font-weight:800;color:#1b4d6e;">' + r.total + " 分</td>" +
           "<td><div><strong>装备：</strong>" + equipsText + "</div><div><strong>手牌：</strong>" + handText + "</div></td>" +
         "</tr>"
       );
@@ -1780,11 +2052,11 @@
 
     return (
       '<div class="card">' +
-        '<div class="card-title">' +
-          "<span>航程终局复盘与官方计分总表</span>" +
-          '<button class="btn btn-primary" type="button" onclick="state.screen=\'setup\';render();">再开一局</button>' +
+        '<div class="card-title serif">' +
+          "<span>🏆 航程终局复盘与官方计分总表</span>" +
+          '<button class="btn btn-primary" type="button" onclick="state.screen=\'setup\';render();">🔄 再开一局</button>' +
         "</div>" +
-        '<div class="highlight-box">本局共航行 <strong>' + state.round + "</strong> 天，累计集齐 <strong>" + state.gulls + "</strong> 只海鸥。顶部【航海日志】已自动展开完整时间轴供全员复盘！</div>" +
+        '<div class="highlight-box">本局共航行 <strong>' + state.round + "</strong> 天，累计集齐 <strong>" + state.gulls + "</strong> 只海鸥 🕊️。顶部【📜 航海日志】已自动展开完整时间轴供全员复盘！</div>" +
         '<div style="overflow-x:auto;"><table class="review-table"><thead><tr>' +
           "<th>名次</th><th>最终座位与船员状态</th><th>秘密爱慕与憎恨底牌</th><th>官方原版计分拆解</th><th>最终总分</th><th>终局装备与手牌全景</th>" +
         "</tr></thead><tbody>" + rankRows + "</tbody></table></div>" +
