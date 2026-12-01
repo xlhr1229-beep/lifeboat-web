@@ -9,7 +9,62 @@
 <meta name="apple-mobile-web-app-title" content="骇浪惊涛·联机" />
 <meta name="theme-color" content="#e7cb85" />
 <title>骇浪惊涛 · 异地联机版</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.__SB_READY__ = false;
+  window.__SB_ERROR__ = false;
+  window.__SB_CALLBACKS__ = [];
+  window.onSupabaseReady = function(cb) {
+    if (window.__SB_READY__) cb(true);
+    else if (window.__SB_ERROR__) cb(false);
+    else window.__SB_CALLBACKS__.push(cb);
+  };
+  (function loadSupabaseWithFallback() {
+    var urls = [
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+    ];
+    var idx = 0;
+    function finish(ok) {
+      window.__SB_READY__ = ok;
+      window.__SB_ERROR__ = !ok;
+      var cbs = window.__SB_CALLBACKS__.splice(0);
+      for (var i = 0; i < cbs.length; i++) { try { cbs[i](ok); } catch(_) {} }
+    }
+    function tryNext() {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        finish(true);
+        return;
+      }
+      if (idx >= urls.length) {
+        finish(false);
+        return;
+      }
+      var s = document.createElement("script");
+      s.src = urls[idx++];
+      s.async = true;
+      var done = false;
+      var timer = setTimeout(function() {
+        if (!done) { done = true; tryNext(); }
+      }, 7000);
+      s.onload = function() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (window.supabase && typeof window.supabase.createClient === "function") finish(true);
+        else tryNext();
+      };
+      s.onerror = function() {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        tryNext();
+      };
+      document.head.appendChild(s);
+    }
+    tryNext();
+  })();
+</script>
 <style>
   :root {
     --sea-deep: #0b1c28;
@@ -207,6 +262,21 @@
     overflow-y: auto;
   }
   .right-action-pane { min-width: 0; }
+
+  /* 仅针对窄屏手机竖屏自动上下排列，iPad 横竖屏（>= 681px）保持左右分栏 */
+  @media (max-width: 680px) {
+    .workspace-split {
+      grid-template-columns: 1fr;
+    }
+    .left-boat-pane {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
+    .secret-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
   .card {
     background: linear-gradient(180deg, var(--parchment-soft) 0%, var(--parchment) 100%);
@@ -541,8 +611,25 @@
   }
   const MY_CLIENT_ID = getOrCreateClientId();
 
-  // 初始化 Supabase 客户端
-  const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  // 初始化 Supabase 客户端（支持多线路容灾异步就绪）
+  let sb = (window.supabase && typeof window.supabase.createClient === "function")
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+  let sbLoadState = sb ? "ready" : "loading"; // loading | ready | failed
+  if (!sb && typeof window.onSupabaseReady === "function") {
+    setConnBadge("🟡 正在连接联机组件…", "#ffe6a7");
+    window.onSupabaseReady(function(ok) {
+      if (ok && window.supabase) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        sbLoadState = "ready";
+        setConnBadge("🟢 就绪", "#7cd4b3");
+      } else {
+        sbLoadState = "failed";
+        setConnBadge("🔴 联机组件加载失败", "#f09595");
+      }
+      render();
+    });
+  }
 
   // ==================== 1. 纯代码合成音效引擎 ====================
   const SFX = {
@@ -806,14 +893,20 @@
   }
 
   // ==================== 4. 本地 UI 状态与云端房间状态 ====================
+  const urlInviteRoom = (function() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get("room") || "").replace(/\D/g, "").slice(0, 4);
+    } catch (_) { return ""; }
+  })();
+
   const localUI = {
     roomCode: "",
+    inviteRoomCode: urlInviteRoom,
+    showFullEntry: !urlInviteRoom,
     inputName: (function() { try { return localStorage.getItem(LAST_NAME_KEY) || ""; } catch (_) { return ""; } })(),
-    inputRoom: (function() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        return (params.get("room") || localStorage.getItem(LAST_ROOM_KEY) || "").replace(/\D/g, "").slice(0, 4);
-      } catch (_) { return ""; }
+    inputRoom: urlInviteRoom || (function() {
+      try { return (localStorage.getItem(LAST_ROOM_KEY) || "").replace(/\D/g, "").slice(0, 4); } catch (_) { return ""; }
     })(),
     secretVisible: false,
     lastNudgeTs: 0,
@@ -884,9 +977,36 @@
     }
   }
 
+  function resetToEntryWithNotice(msg) {
+    if (localUI.channel && sb) { try { sb.removeChannel(localUI.channel); } catch(_) {} localUI.channel = null; }
+    clearInterval(localUI.pollTimer);
+    clearInterval(localUI.heartbeatTimer);
+    localUI.roomCode = "";
+    roomState = null;
+    setConnBadge("🟢 就绪", "#7cd4b3");
+    refreshLogUI();
+    render();
+    if (msg) {
+      showToast(msg);
+      setTimeout(function() { alert(msg); }, 100);
+    }
+  }
+
   function applyIncomingState(incoming) {
     if (!incoming) return;
+    if (incoming.roomClosed) {
+      resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
+      return;
+    }
     if (roomState && incoming.version && roomState.version && incoming.version < roomState.version) return;
+    // 检测是否在大厅被房主踢出
+    if (incoming.screen === "lobby" && localUI.roomCode && incoming.hostClientId !== MY_CLIENT_ID) {
+      const stillIn = (incoming.lobbyPlayers || []).some(x => x.clientId === MY_CLIENT_ID);
+      if (!stillIn) {
+        resetToEntryWithNotice("🚪 你已被房主移出该房间。");
+        return;
+      }
+    }
     const prevNudge = roomState ? (roomState.nudgeTs || 0) : 0;
     roomState = incoming;
     refreshLogUI();
@@ -953,16 +1073,23 @@
           applyIncomingState(payload.new.state);
         }
       })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: TABLE_NAME, filter: "room_code=eq." + code }, function() {
+        resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
+      })
       .subscribe(function(status) {
         if (status === "SUBSCRIBED") setConnBadge("🟢 实时在线 · 房号 " + code, "#7cd4b3");
       });
 
-    // 兜底轮询（每 3 秒拉一次，防止 iPad 切后台回来 WebSocket 断开漏消息）
+    // 兜底轮询（每 3 秒拉一次，防止切后台回来 WebSocket 断开漏消息；若房间被删则自动退回）
     localUI.pollTimer = setInterval(async function() {
       if (!localUI.roomCode || document.hidden) return;
       try {
-        const res = await sb.from(TABLE_NAME).select("state").eq("room_code", localUI.roomCode).single();
-        if (res.data && res.data.state) applyIncomingState(res.data.state);
+        const res = await sb.from(TABLE_NAME).select("state").eq("room_code", localUI.roomCode).maybeSingle();
+        if (!res.error && !res.data) {
+          resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
+        } else if (res.data && res.data.state) {
+          applyIncomingState(res.data.state);
+        }
       } catch (_) {}
     }, 3000);
 
@@ -1120,6 +1247,37 @@
     roomState = null;
     setConnBadge("🟢 就绪", "#7cd4b3");
     refreshLogUI();
+    render();
+  }
+
+  async function hostCloseRoom() {
+    if (!roomState || !isHost() || !sb) return;
+    if (!confirm("确定解散当前房间吗？\n解散后所有船员将被移出并清空本局进度，云端房间记录也将同步删除。")) return;
+    const code = localUI.roomCode;
+    try {
+      roomState.roomClosed = true;
+      roomState.version = (roomState.version || 0) + 1;
+      await sb.from(TABLE_NAME).update({ state: roomState, updated_at: new Date().toISOString() }).eq("room_code", code);
+      setTimeout(function() {
+        sb.from(TABLE_NAME).delete().eq("room_code", code).then(function(){}).catch(function(){});
+      }, 800);
+    } catch (_) {}
+    resetToEntryWithNotice("🗑️ 房间 " + code + " 已成功解散并清理。");
+  }
+
+  function hostKickLobbyPlayer(targetClientId) {
+    if (!roomState || !isHost() || roomState.screen !== "lobby") return;
+    const target = (roomState.lobbyPlayers || []).find(x => x.clientId === targetClientId);
+    if (!target || target.clientId === MY_CLIENT_ID) return;
+    if (!confirm("确定将「" + target.name + "」移出备战大厅吗？")) return;
+    roomState.lobbyPlayers = roomState.lobbyPlayers.filter(x => x.clientId !== targetClientId);
+    SFX.play("click");
+    showToast("🚪 已移出 " + target.name);
+    pushState(roomState);
+  }
+
+  function toggleShowFullEntry() {
+    localUI.showFullEntry = !localUI.showFullEntry;
     render();
   }
 
@@ -1956,9 +2114,43 @@
   // ==================== 10. 页面渲染 ====================
   function renderEntryScreen() {
     const lastRoom = localUI.inputRoom;
+    const netWarn = sbLoadState === "failed"
+      ? '<div class="highlight-box" style="background:var(--crimson-bg);border-color:var(--crimson);color:#7c191a;">' +
+          '<strong>⚠️ 联机组件加载失败：</strong>当前网络或内置浏览器可能拦截了联机脚本。<br/>' +
+          '👉 如在微信内打开，请点击右上角 <strong>「…」➔ 在默认浏览器中打开</strong>（推荐 Chrome / Edge），或切换 5G/Wi-Fi 后刷新页面。' +
+        "</div>"
+      : (sbLoadState === "loading"
+        ? '<div class="highlight-box" style="background:var(--amber-bg);">⏳ 正在连接云端联机线路，请稍候 1～2 秒…</div>'
+        : "");
+
+    const btnDisabled = (localUI.busy || sbLoadState !== "ready") ? "disabled" : "";
+
+    // 受邀链接防误触模式
+    if (localUI.inviteRoomCode && !localUI.showFullEntry) {
+      return (
+        '<div class="card" style="max-width:540px;margin:20px auto;">' +
+          '<div class="card-title serif"><span>💌 你正在受邀加入联机房间</span></div>' +
+          netWarn +
+          '<div style="text-align:center;margin-bottom:16px;">' +
+            '<div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">受邀房间号</div>' +
+            '<div class="room-code-display">' + escapeHtml(localUI.inviteRoomCode) + "</div>" +
+          "</div>" +
+          '<div style="margin-bottom:14px;">' +
+            '<label style="display:block;font-weight:800;font-size:14px;margin-bottom:6px;">输入你的昵称：</label>' +
+            '<input type="text" value="' + escapeHtml(localUI.inputName) + '" placeholder="例如：船长老王" oninput="updateInputName(this.value)" />' +
+          "</div>" +
+          '<button class="btn btn-success" type="button" style="width:100%;padding:13px;font-size:16px;" ' + btnDisabled + ' onclick="joinRoom('' + escapeHtml(localUI.inviteRoomCode) + '')">🚢 立即加入房间 ' + escapeHtml(localUI.inviteRoomCode) + "</button>" +
+          '<div style="text-align:center;margin-top:14px;">' +
+            '<button class="btn btn-sm" type="button" onclick="toggleShowFullEntry()">不是这个房间？点此切换建房或输入其他房号</button>' +
+          "</div>" +
+        "</div>"
+      );
+    }
+
     return (
       '<div class="card" style="max-width:780px;margin:20px auto;">' +
         '<div class="card-title serif"><span>⛵ 《骇浪惊涛》异地联机版 · 登船大厅</span></div>' +
+        netWarn +
         '<div style="margin-bottom:16px;">' +
           '<label style="display:block;font-weight:800;font-size:14px;margin-bottom:6px;">第一步：输入你的昵称</label>' +
           '<input type="text" value="' + escapeHtml(localUI.inputName) + '" placeholder="例如：船长老王" oninput="updateInputName(this.value)" />' +
@@ -1967,12 +2159,12 @@
           '<div class="highlight-box" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">' +
             '<div><div class="serif" style="font-size:18px;font-weight:900;margin-bottom:6px;">🏠 我当房主（创建新房间）</div>' +
             '<p style="margin:0 0 12px;font-size:13px;color:var(--ink-muted);">生成 4 位房间号和微信邀请链接，发给 3～7 位好友一起开黑。</p></div>' +
-            '<button class="btn btn-primary" type="button" style="width:100%;padding:11px;font-size:15px;" ' + (localUI.busy ? "disabled" : "") + ' onclick="createRoom()">⚓ 创建联机房间</button>' +
+            '<button class="btn btn-primary" type="button" style="width:100%;padding:11px;font-size:15px;" ' + btnDisabled + ' onclick="createRoom()">⚓ 创建联机房间</button>' +
           "</div>" +
           '<div class="highlight-box" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">' +
             '<div><div class="serif" style="font-size:18px;font-weight:900;margin-bottom:6px;">🔑 加入好友房间 / 断线重连</div>' +
             '<input type="text" maxlength="4" value="' + escapeHtml(lastRoom) + '" placeholder="输入 4 位房间号" oninput="updateInputRoom(this.value)" style="margin-bottom:10px;font-size:18px;font-weight:800;letter-spacing:0.2em;text-align:center;" /></div>' +
-            '<button class="btn btn-success" type="button" style="width:100%;padding:11px;font-size:15px;" ' + (localUI.busy ? "disabled" : "") + ' onclick="joinRoom()">🚢 进入房间</button>' +
+            '<button class="btn btn-success" type="button" style="width:100%;padding:11px;font-size:15px;" ' + btnDisabled + ' onclick="joinRoom()">🚢 进入房间</button>' +
           "</div>" +
         "</div>" +
       "</div>"
@@ -1999,6 +2191,7 @@
           '<div style="display:flex;align-items:center;gap:8px;">' +
             (isMe ? ('<select style="width:170px;" onchange="lobbySelectChar(this.value)">' + charOpts + "</select>") : ('<span class="mini-tag equip">' + getCharNameById(lp.charId) + "</span>")) +
             '<span class="mini-tag ' + (lp.ready ? "water-ok" : "") + '">' + (lp.ready ? "✅ 已准备" : "⏳ 准备中") + "</span>" +
+            (isHost() && !isMe ? '<button class="btn btn-sm btn-danger" type="button" onclick="hostKickLobbyPlayer('' + lp.clientId + '')">踢出</button>' : "") +
           "</div>" +
         "</div>"
       );
@@ -2008,7 +2201,10 @@
       '<div class="card" style="max-width:860px;margin:14px auto;">' +
         '<div class="card-title serif">' +
           "<span>⛵ 联机备战大厅（" + lps.length + " / 8 人）</span>" +
-          '<button class="btn btn-sm" type="button" onclick="leaveRoom()">退出房间</button>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            (isHost() ? '<button class="btn btn-sm btn-danger" type="button" onclick="hostCloseRoom()">🗑️ 解散房间</button>' : "") +
+            '<button class="btn btn-sm" type="button" onclick="leaveRoom()">退出房间</button>' +
+          "</div>" +
         "</div>" +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px;background:#efe4ce;border-radius:10px;border:1px solid #d5c199;">' +
           '<div><div style="font-size:12px;color:var(--ink-muted);margin-bottom:4px;">房间号（发给好友输入或点右侧复制链接）：</div><div class="room-code-display">' + roomState.roomCode + "</div></div>" +
@@ -2041,8 +2237,9 @@
           '<span class="pill">🧭 已选航海：' + roomState.chosenNavPile.length + "</span>" +
           weatherPill +
         "</div>" +
-        '<div style="display:flex;gap:6px;align-items:center;">' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
           (isHost() && roomState.screen !== "gameover" && roomState.screen !== "public_report" ? '<button class="btn btn-sm btn-dark-ghost" type="button" onclick="hostForceAdvance()" title="若有人掉线挂机可强制推进">⏩ 房主防卡死跳过</button>' : "") +
+          (isHost() ? '<button class="btn btn-sm btn-danger" type="button" onclick="hostCloseRoom()">🗑️ 解散房间</button>' : "") +
           '<button class="btn btn-sm btn-dark-ghost" type="button" onclick="copyInviteLink()">📋 邀请</button>' +
         "</div>" +
       "</div>"
@@ -2415,6 +2612,9 @@
   window.sendNudge = sendNudge;
   window.hostForceAdvance = hostForceAdvance;
   window.hostRematch = hostRematch;
+  window.hostCloseRoom = hostCloseRoom;
+  window.hostKickLobbyPlayer = hostKickLobbyPlayer;
+  window.toggleShowFullEntry = toggleShowFullEntry;
 
   render();
 })();
