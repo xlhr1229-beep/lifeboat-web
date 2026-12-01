@@ -9,62 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="骇浪惊涛·联机" />
 <meta name="theme-color" content="#e7cb85" />
 <title>骇浪惊涛 · 异地联机版</title>
-<script>
-  window.__SB_READY__ = false;
-  window.__SB_ERROR__ = false;
-  window.__SB_CALLBACKS__ = [];
-  window.onSupabaseReady = function(cb) {
-    if (window.__SB_READY__) cb(true);
-    else if (window.__SB_ERROR__) cb(false);
-    else window.__SB_CALLBACKS__.push(cb);
-  };
-  (function loadSupabaseWithFallback() {
-    var urls = [
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-      "https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2",
-      "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
-    ];
-    var idx = 0;
-    function finish(ok) {
-      window.__SB_READY__ = ok;
-      window.__SB_ERROR__ = !ok;
-      var cbs = window.__SB_CALLBACKS__.splice(0);
-      for (var i = 0; i < cbs.length; i++) { try { cbs[i](ok); } catch(_) {} }
-    }
-    function tryNext() {
-      if (window.supabase && typeof window.supabase.createClient === "function") {
-        finish(true);
-        return;
-      }
-      if (idx >= urls.length) {
-        finish(false);
-        return;
-      }
-      var s = document.createElement("script");
-      s.src = urls[idx++];
-      s.async = true;
-      var done = false;
-      var timer = setTimeout(function() {
-        if (!done) { done = true; tryNext(); }
-      }, 7000);
-      s.onload = function() {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        if (window.supabase && typeof window.supabase.createClient === "function") finish(true);
-        else tryNext();
-      };
-      s.onerror = function() {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        tryNext();
-      };
-      document.head.appendChild(s);
-    }
-    tryNext();
-  })();
-</script>
 <style>
   :root {
     --sea-deep: #0b1c28;
@@ -513,7 +457,7 @@
     <div class="log-strip">
       <div class="log-strip-header serif">
         <span>📜 航海日志（云端实时同步）</span>
-        <span id="connBadge" style="font-size:11px;color:#7cd4b3;font-weight:700;font-family:sans-serif;">🟢 就绪</span>
+        <span id="connBadge" style="font-size:11px;color:#7cd4b3;font-weight:700;font-family:sans-serif;">🟢 直连就绪</span>
       </div>
       <div class="log-latest" id="latestLogText">欢迎登船：创建或加入 4～8 人联机房间开始航行。</div>
       <div class="log-drawer" id="logDrawer"></div>
@@ -611,25 +555,118 @@
   }
   const MY_CLIENT_ID = getOrCreateClientId();
 
-  // 初始化 Supabase 客户端（支持多线路容灾异步就绪）
-  let sb = (window.supabase && typeof window.supabase.createClient === "function")
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-    : null;
-  let sbLoadState = sb ? "ready" : "loading"; // loading | ready | failed
-  if (!sb && typeof window.onSupabaseReady === "function") {
-    setConnBadge("🟡 正在连接联机组件…", "#ffe6a7");
-    window.onSupabaseReady(function(ok) {
-      if (ok && window.supabase) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        sbLoadState = "ready";
-        setConnBadge("🟢 就绪", "#7cd4b3");
-      } else {
-        sbLoadState = "failed";
-        setConnBadge("🔴 联机组件加载失败", "#f09595");
+  // ==================== 0.5 零外部依赖原生 fetch 云端直连引擎（全安卓兼容） ====================
+  const REST_BASE = SUPABASE_URL + "/rest/v1/" + TABLE_NAME;
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    const ms = timeoutMs || 10000;
+    return new Promise(function(resolve, reject) {
+      let settled = false;
+      let ctrl = null;
+      const opts = Object.assign({ cache: "no-store" }, options || {});
+      if (typeof AbortController === "function") {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
       }
-      render();
+      const timer = setTimeout(function() {
+        if (!settled) {
+          settled = true;
+          if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+          reject(new Error("连接超时（" + (ms / 1000) + "秒），请切换 5G/Wi-Fi 或在系统浏览器打开重试"));
+        }
+      }, ms);
+      fetch(url, opts).then(function(res) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(res);
+        }
+      }).catch(function(err) {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
     });
   }
+
+  function restHeaders(extra) {
+    return Object.assign({
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json"
+    }, extra || {});
+  }
+
+  async function parseRestError(res) {
+    let detail = "HTTP " + res.status;
+    try {
+      const txt = await res.text();
+      if (txt) {
+        try {
+          const j = JSON.parse(txt);
+          detail = j.message || j.error || j.hint || txt;
+        } catch (_) {
+          detail = txt.slice(0, 160);
+        }
+      }
+    } catch (_) {}
+    return new Error(detail);
+  }
+
+  const db = {
+    async insertRoom(code, st) {
+      const res = await fetchWithTimeout(REST_BASE, {
+        method: "POST",
+        headers: restHeaders({ "Prefer": "return=minimal" }),
+        body: JSON.stringify({ room_code: code, state: st, updated_at: new Date().toISOString() })
+      }, 10000);
+      if (!res.ok) throw await parseRestError(res);
+      return true;
+    },
+    async getRoom(code) {
+      const url = REST_BASE + "?room_code=eq." + encodeURIComponent(code) + "&select=state";
+      const res = await fetchWithTimeout(url, {
+        method: "GET",
+        headers: restHeaders()
+      }, 8000);
+      if (!res.ok) throw await parseRestError(res);
+      const rows = await res.json();
+      if (!Array.isArray(rows) || rows.length === 0) return null;
+      return rows[0].state || null;
+    },
+    async updateRoom(code, st) {
+      const url = REST_BASE + "?room_code=eq." + encodeURIComponent(code);
+      const res = await fetchWithTimeout(url, {
+        method: "PATCH",
+        headers: restHeaders({ "Prefer": "return=minimal" }),
+        body: JSON.stringify({ state: st, updated_at: new Date().toISOString() })
+      }, 10000);
+      if (!res.ok) throw await parseRestError(res);
+      return true;
+    },
+    async deleteRoom(code) {
+      const url = REST_BASE + "?room_code=eq." + encodeURIComponent(code);
+      const res = await fetchWithTimeout(url, {
+        method: "DELETE",
+        headers: restHeaders({ "Prefer": "return=minimal" })
+      }, 8000);
+      if (!res.ok) throw await parseRestError(res);
+      return true;
+    },
+    async ping() {
+      const t0 = Date.now();
+      const url = REST_BASE + "?select=room_code&limit=1";
+      const res = await fetchWithTimeout(url, {
+        method: "GET",
+        headers: restHeaders()
+      }, 8000);
+      const ms = Date.now() - t0;
+      if (!res.ok) throw await parseRestError(res);
+      return ms;
+    }
+  };
 
   // ==================== 1. 纯代码合成音效引擎 ====================
   const SFX = {
@@ -912,7 +949,10 @@
     lastNudgeTs: 0,
     lastMyTurnFlag: false,
     busy: false,
-    channel: null,
+    diagLoading: false,
+    diagMsg: "",
+    diagOk: null,
+    pollInFlight: false,
     pollTimer: null,
     heartbeatTimer: null
   };
@@ -960,16 +1000,15 @@
     return roomState.players.find(p => p.clientId === MY_CLIENT_ID) || null;
   }
 
-  // ==================== 5. 云端同步与实时监听 ====================
+  // ==================== 5. 云端同步与高频轻量轮询 ====================
   async function pushState(newState) {
-    if (!sb || !localUI.roomCode) return;
+    if (!localUI.roomCode) return;
     newState.version = (newState.version || 0) + 1;
     roomState = newState;
     refreshLogUI();
     render();
     try {
-      const res = await sb.from(TABLE_NAME).update({ state: newState, updated_at: new Date().toISOString() }).eq("room_code", localUI.roomCode);
-      if (res.error) throw res.error;
+      await db.updateRoom(localUI.roomCode, newState);
       setConnBadge("🟢 已同步 · 房号 " + localUI.roomCode, "#7cd4b3");
     } catch (err) {
       setConnBadge("🟡 同步重试中", "#ffe6a7");
@@ -978,12 +1017,14 @@
   }
 
   function resetToEntryWithNotice(msg) {
-    if (localUI.channel && sb) { try { sb.removeChannel(localUI.channel); } catch(_) {} localUI.channel = null; }
     clearInterval(localUI.pollTimer);
     clearInterval(localUI.heartbeatTimer);
+    localUI.pollTimer = null;
+    localUI.heartbeatTimer = null;
+    localUI.pollInFlight = false;
     localUI.roomCode = "";
     roomState = null;
-    setConnBadge("🟢 就绪", "#7cd4b3");
+    setConnBadge("🟢 直连就绪", "#7cd4b3");
     refreshLogUI();
     render();
     if (msg) {
@@ -1057,43 +1098,35 @@
     return false;
   }
 
-  function subscribeRoom(code) {
-    if (!sb) return;
-    if (localUI.channel) {
-      sb.removeChannel(localUI.channel);
-      localUI.channel = null;
+  async function pollOnce() {
+    if (!localUI.roomCode || localUI.pollInFlight) return;
+    localUI.pollInFlight = true;
+    try {
+      const latest = await db.getRoom(localUI.roomCode);
+      if (!latest) {
+        resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
+      } else {
+        setConnBadge("🟢 实时同步 · 房号 " + localUI.roomCode, "#7cd4b3");
+        applyIncomingState(latest);
+      }
+    } catch (_) {
+      setConnBadge("🟡 网络波动重连中…", "#ffe6a7");
+    } finally {
+      localUI.pollInFlight = false;
     }
+  }
+
+  function subscribeRoom(code) {
     clearInterval(localUI.pollTimer);
     clearInterval(localUI.heartbeatTimer);
+    setConnBadge("🟢 实时同步 · 房号 " + code, "#7cd4b3");
 
-    localUI.channel = sb.channel("room_" + code)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: TABLE_NAME, filter: "room_code=eq." + code }, function(payload) {
-        if (payload && payload.new && payload.new.state) {
-          setConnBadge("🟢 实时在线 · 房号 " + code, "#7cd4b3");
-          applyIncomingState(payload.new.state);
-        }
-      })
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: TABLE_NAME, filter: "room_code=eq." + code }, function() {
-        resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
-      })
-      .subscribe(function(status) {
-        if (status === "SUBSCRIBED") setConnBadge("🟢 实时在线 · 房号 " + code, "#7cd4b3");
-      });
+    // 每 2 秒高频轻量轮询（纯 HTTP 直连，彻底免疫安卓 WebSocket 拦截与后台断连）
+    localUI.pollTimer = setInterval(function() {
+      if (!document.hidden) pollOnce();
+    }, 2000);
 
-    // 兜底轮询（每 3 秒拉一次，防止切后台回来 WebSocket 断开漏消息；若房间被删则自动退回）
-    localUI.pollTimer = setInterval(async function() {
-      if (!localUI.roomCode || document.hidden) return;
-      try {
-        const res = await sb.from(TABLE_NAME).select("state").eq("room_code", localUI.roomCode).maybeSingle();
-        if (!res.error && !res.data) {
-          resetToEntryWithNotice("🏠 房主已解散该房间，所有船员已返回大厅首页。");
-        } else if (res.data && res.data.state) {
-          applyIncomingState(res.data.state);
-        }
-      } catch (_) {}
-    }, 3000);
-
-    // 在线心跳（每 12 秒更新一次我的 lastSeen，仅在大厅或游戏中更新）
+    // 在线心跳（每 15 秒更新一次我的 lastSeen）
     localUI.heartbeatTimer = setInterval(function() {
       if (!roomState || document.hidden) return;
       if (roomState.screen === "lobby") {
@@ -1103,15 +1136,12 @@
         const meP = getMyPlayer();
         if (meP) { meP.lastSeen = Date.now(); pushState(roomState); }
       }
-    }, 12000);
+    }, 15000);
   }
 
-  document.addEventListener("visibilitychange", async function() {
-    if (!document.hidden && localUI.roomCode && sb) {
-      try {
-        const res = await sb.from(TABLE_NAME).select("state").eq("room_code", localUI.roomCode).single();
-        if (res.data && res.data.state) applyIncomingState(res.data.state);
-      } catch (_) {}
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && localUI.roomCode) {
+      pollOnce();
     }
   });
 
@@ -1125,7 +1155,6 @@
   }
 
   async function createRoom() {
-    if (!sb) { alert("Supabase SDK 未加载，请检查网络后刷新。"); return; }
     const name = (localUI.inputName || "").trim();
     if (!name) { alert("请先输入你的昵称！"); return; }
     localUI.busy = true;
@@ -1167,8 +1196,7 @@
         nudgeTs: 0,
         nudgeTargetClientId: null
       };
-      const res = await sb.from(TABLE_NAME).insert({ room_code: code, state: initSt });
-      if (res.error) throw res.error;
+      await db.insertRoom(code, initSt);
       localUI.roomCode = code;
       try { localStorage.setItem(LAST_ROOM_KEY, code); } catch (_) {}
       roomState = initSt;
@@ -1184,19 +1212,17 @@
   }
 
   async function joinRoom(forceCode) {
-    if (!sb) { alert("Supabase SDK 未加载，请检查网络后刷新。"); return; }
     const name = (localUI.inputName || "").trim() || ("船员" + (10 + RNG.nextInt(89)));
     const code = (forceCode || localUI.inputRoom || "").trim();
     if (code.length !== 4) { alert("请输入 4 位数字房间号！"); return; }
     localUI.busy = true;
     render();
     try {
-      const res = await sb.from(TABLE_NAME).select("state").eq("room_code", code).single();
-      if (res.error || !res.data || !res.data.state) {
-        alert("未找到房间号 " + code + "，请确认房主已建房。");
+      const st = await db.getRoom(code);
+      if (!st) {
+        alert("未找到房间号 " + code + "，请确认房主已建房且未解散。");
         return;
       }
-      const st = res.data.state;
       localUI.roomCode = code;
       try { localStorage.setItem(LAST_ROOM_KEY, code); localStorage.setItem(LAST_NAME_KEY, name); } catch (_) {}
 
@@ -1240,29 +1266,41 @@
 
   function leaveRoom() {
     if (!confirm("确定退出当前房间返回大厅首页吗？")) return;
-    if (localUI.channel && sb) sb.removeChannel(localUI.channel);
-    clearInterval(localUI.pollTimer);
-    clearInterval(localUI.heartbeatTimer);
-    localUI.roomCode = "";
-    roomState = null;
-    setConnBadge("🟢 就绪", "#7cd4b3");
-    refreshLogUI();
-    render();
+    resetToEntryWithNotice("");
   }
 
   async function hostCloseRoom() {
-    if (!roomState || !isHost() || !sb) return;
+    if (!roomState || !isHost()) return;
     if (!confirm("确定解散当前房间吗？\n解散后所有船员将被移出并清空本局进度，云端房间记录也将同步删除。")) return;
     const code = localUI.roomCode;
     try {
       roomState.roomClosed = true;
       roomState.version = (roomState.version || 0) + 1;
-      await sb.from(TABLE_NAME).update({ state: roomState, updated_at: new Date().toISOString() }).eq("room_code", code);
+      await db.updateRoom(code, roomState);
       setTimeout(function() {
-        sb.from(TABLE_NAME).delete().eq("room_code", code).then(function(){}).catch(function(){});
-      }, 800);
+        db.deleteRoom(code).catch(function() {});
+      }, 1500);
     } catch (_) {}
     resetToEntryWithNotice("🗑️ 房间 " + code + " 已成功解散并清理。");
+  }
+
+  async function runNetworkDiag() {
+    if (localUI.diagLoading) return;
+    localUI.diagLoading = true;
+    localUI.diagMsg = "⏳ 正在测试与云端服务器的直连速度…";
+    localUI.diagOk = null;
+    render();
+    try {
+      const ms = await db.ping();
+      localUI.diagOk = true;
+      localUI.diagMsg = "✅ 云端直连畅通（延迟 " + ms + " ms），当前设备可以正常建房与联机！";
+    } catch (err) {
+      localUI.diagOk = false;
+      localUI.diagMsg = "❌ 无法连接云端服务器（" + (err.message || err) + "）。建议：1) 如在微信内打开，请点右上角「…」选择「在默认浏览器打开」；2) 切换 5G 流量或更换 Wi-Fi 后重试。";
+    } finally {
+      localUI.diagLoading = false;
+      render();
+    }
   }
 
   function hostKickLobbyPlayer(targetClientId) {
@@ -2112,25 +2150,27 @@
   }
 
   // ==================== 10. 页面渲染 ====================
+  function renderDiagPanel() {
+    const boxStyle = localUI.diagOk === true
+      ? "background:var(--emerald-bg);border-color:var(--emerald);color:#154c38;"
+      : (localUI.diagOk === false ? "background:var(--crimson-bg);border-color:var(--crimson);color:#7c191a;" : "background:var(--amber-bg);");
+    return (
+      '<div style="margin-top:16px;padding-top:12px;border-top:1px dashed rgba(150,112,40,0.35);text-align:center;">' +
+        '<button class="btn btn-sm" type="button" ' + (localUI.diagLoading ? "disabled" : "") + ' onclick="runNetworkDiag()">' + (localUI.diagLoading ? "⏳ 正在检测网络…" : "🔧 进不去？点此一键检测网络") + "</button>" +
+        (localUI.diagMsg ? '<div class="highlight-box" style="margin:10px 0 0;text-align:left;font-size:13px;' + boxStyle + '">' + escapeHtml(localUI.diagMsg) + "</div>" : "") +
+      "</div>"
+    );
+  }
+
   function renderEntryScreen() {
     const lastRoom = localUI.inputRoom;
-    const netWarn = sbLoadState === "failed"
-      ? '<div class="highlight-box" style="background:var(--crimson-bg);border-color:var(--crimson);color:#7c191a;">' +
-          '<strong>⚠️ 联机组件加载失败：</strong>当前网络或内置浏览器可能拦截了联机脚本。<br/>' +
-          '👉 如在微信内打开，请点击右上角 <strong>「…」➔ 在默认浏览器中打开</strong>（推荐 Chrome / Edge），或切换 5G/Wi-Fi 后刷新页面。' +
-        "</div>"
-      : (sbLoadState === "loading"
-        ? '<div class="highlight-box" style="background:var(--amber-bg);">⏳ 正在连接云端联机线路，请稍候 1～2 秒…</div>'
-        : "");
-
-    const btnDisabled = (localUI.busy || sbLoadState !== "ready") ? "disabled" : "";
+    const btnDisabled = localUI.busy ? "disabled" : "";
 
     // 受邀链接防误触模式
     if (localUI.inviteRoomCode && !localUI.showFullEntry) {
       return (
         '<div class="card" style="max-width:540px;margin:20px auto;">' +
           '<div class="card-title serif"><span>💌 你正在受邀加入联机房间</span></div>' +
-          netWarn +
           '<div style="text-align:center;margin-bottom:16px;">' +
             '<div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">受邀房间号</div>' +
             '<div class="room-code-display">' + escapeHtml(localUI.inviteRoomCode) + "</div>" +
@@ -2140,9 +2180,10 @@
             '<input type="text" value="' + escapeHtml(localUI.inputName) + '" placeholder="例如：船长老王" oninput="updateInputName(this.value)" />' +
           "</div>" +
           '<button class="btn btn-success" type="button" style="width:100%;padding:13px;font-size:16px;" ' + btnDisabled + ' onclick="joinRoom(\'' + escapeHtml(localUI.inviteRoomCode) + '\')">🚢 立即加入房间 ' + escapeHtml(localUI.inviteRoomCode) + "</button>" +
-          '<div style="text-align:center;margin-top:14px;">' +
+          '<div style="text-align:center;margin-top:12px;">' +
             '<button class="btn btn-sm" type="button" onclick="toggleShowFullEntry()">不是这个房间？点此切换建房或输入其他房号</button>' +
           "</div>" +
+          renderDiagPanel() +
         "</div>"
       );
     }
@@ -2150,7 +2191,6 @@
     return (
       '<div class="card" style="max-width:780px;margin:20px auto;">' +
         '<div class="card-title serif"><span>⛵ 《骇浪惊涛》异地联机版 · 登船大厅</span></div>' +
-        netWarn +
         '<div style="margin-bottom:16px;">' +
           '<label style="display:block;font-weight:800;font-size:14px;margin-bottom:6px;">第一步：输入你的昵称</label>' +
           '<input type="text" value="' + escapeHtml(localUI.inputName) + '" placeholder="例如：船长老王" oninput="updateInputName(this.value)" />' +
@@ -2167,6 +2207,7 @@
             '<button class="btn btn-success" type="button" style="width:100%;padding:11px;font-size:15px;" ' + btnDisabled + ' onclick="joinRoom()">🚢 进入房间</button>' +
           "</div>" +
         "</div>" +
+        renderDiagPanel() +
       "</div>"
     );
   }
@@ -2615,6 +2656,7 @@
   window.hostCloseRoom = hostCloseRoom;
   window.hostKickLobbyPlayer = hostKickLobbyPlayer;
   window.toggleShowFullEntry = toggleShowFullEntry;
+  window.runNetworkDiag = runNetworkDiag;
 
   render();
 })();
