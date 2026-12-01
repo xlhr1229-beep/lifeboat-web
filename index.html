@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="骇浪惊涛" />
+<meta name="theme-color" content="#0b1c28" />
 <title>骇浪惊涛 · 复古航海日志本地版</title>
 <style>
   :root {
@@ -67,7 +72,7 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   }
   .top-bar-inner {
-    max-width: 1040px;
+    max-width: 1280px;
     margin: 0 auto;
     display: flex;
     align-items: flex-start;
@@ -179,9 +184,36 @@
   .btn-dark-ghost:hover { background: rgba(197, 155, 71, 0.2); }
 
   .container {
-    max-width: 1040px;
-    margin: 20px auto 0;
+    max-width: 1280px;
+    margin: 16px auto 0;
     padding: 0 16px;
+  }
+
+  /* 左右分栏工作区：左侧纵列船员，右侧独立操作面板 */
+  .workspace-split {
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .left-boat-pane {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100vh - 94px);
+    overflow-y: auto;
+  }
+  .right-action-pane {
+    min-width: 0;
+  }
+  @media (max-width: 900px) {
+    .workspace-split {
+      grid-template-columns: 1fr;
+    }
+    .left-boat-pane {
+      position: static;
+      max-height: none;
+      overflow-y: visible;
+    }
   }
 
   /* 羊皮纸主卡片 */
@@ -242,12 +274,12 @@
   /* 纵向单列木质救生艇船身容器 */
   .boat-hull {
     position: relative;
-    max-width: 780px;
+    width: 100%;
     margin: 0 auto;
     background: linear-gradient(90deg, #56351e 0%, #7a4f2d 12%, #8e5f38 50%, #7a4f2d 88%, #56351e 100%);
     border: 3px solid #3c2312;
-    border-radius: 90px 90px 32px 32px / 44px 44px 20px 20px;
-    padding: 16px 16px 18px;
+    border-radius: 70px 70px 28px 28px / 34px 34px 18px 18px;
+    padding: 12px 12px 14px;
     box-shadow: inset 0 0 18px rgba(25, 12, 4, 0.55), 0 8px 22px rgba(0, 0, 0, 0.35);
   }
   .boat-end-label {
@@ -558,6 +590,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-sm btn-dark-ghost" id="toggleLogBtn" type="button" onclick="toggleLogDrawer()">展开完整日志</button>
+      <button class="btn btn-sm btn-dark-ghost" id="fullscreenBtn" type="button" onclick="toggleFullscreen()">⛶ 全屏</button>
       <button class="btn btn-sm btn-rules" type="button" onclick="openRulesModal()">📖 规则菜单</button>
     </div>
   </div>
@@ -989,6 +1022,37 @@
     drawer.classList.toggle("open");
     btn.textContent = drawer.classList.contains("open") ? "收起完整日志" : "展开完整日志";
   }
+
+  function toggleFullscreen() {
+    const doc = document;
+    const el = doc.documentElement;
+    const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+    const btn = doc.getElementById("fullscreenBtn");
+    if (!isFs) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (typeof req === "function") {
+        Promise.resolve(req.call(el)).then(function() {
+          if (btn) btn.textContent = "⛶ 退出全屏";
+        }).catch(function() {
+          alert("当前浏览器限制网页直接全屏：请点击右上角分享图标 -> 添加到主屏幕，从桌面图标打开即可永久全屏！");
+        });
+      } else {
+        alert("iPad 浏览器请点击右上角分享图标 -> 添加到主屏幕，从桌面图标打开即可像 App 一样全屏运行！");
+      }
+    } else {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (typeof exit === "function") {
+        Promise.resolve(exit.call(doc)).then(function() {
+          if (btn) btn.textContent = "⛶ 全屏";
+        }).catch(function() {});
+      }
+    }
+  }
+
+  document.addEventListener("fullscreenchange", function() {
+    const btn = document.getElementById("fullscreenBtn");
+    if (btn) btn.textContent = document.fullscreenElement ? "⛶ 退出全屏" : "⛶ 全屏";
+  });
 
   function escapeHtml(str) {
     return String(str)
@@ -2084,7 +2148,11 @@
       else if (state.screen === "fight_vote") phaseHtml = renderFightVotePhase();
       else if (state.screen === "nav") phaseHtml = renderNavPhase();
 
-      root.innerHTML = renderStatusBanner() + phaseHtml + renderBoatSeats();
+      root.innerHTML = renderStatusBanner() +
+        '<div class="workspace-split">' +
+          '<aside class="left-boat-pane">' + renderBoatSeats() + "</aside>" +
+          '<section class="right-action-pane">' + phaseHtml + "</section>" +
+        "</div>";
     } catch (err) {
       showFatalError(err);
     }
@@ -2092,6 +2160,7 @@
 
   // 暴露内联事件处理函数到全局
   window.toggleLogDrawer = toggleLogDrawer;
+  window.toggleFullscreen = toggleFullscreen;
   window.openRulesModal = openRulesModal;
   window.closeRulesModal = closeRulesModal;
   window.dismissCurtain = dismissCurtain;
