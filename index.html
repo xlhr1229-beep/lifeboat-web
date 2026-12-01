@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="骇浪惊涛" />
 <meta name="theme-color" content="#0b1c28" />
-<title>骇浪惊涛 · 复古航海日志本地版</title>
+<title>骇浪惊涛 · 复古航海日志终极版</title>
 <style>
   :root {
     --sea-deep: #0b1c28;
@@ -57,7 +57,7 @@
     letter-spacing: 0.03em;
   }
 
-  /* 顶部常驻：深海金边航海日志 + 右上角全屏与规则按钮 */
+  /* 顶部常驻：深海金边航海日志 + 音效/全屏/规则 */
   .top-bar {
     position: sticky;
     top: 0;
@@ -65,11 +65,11 @@
     background: linear-gradient(180deg, #07131c 0%, #0d2130 100%);
     color: #f4ebd8;
     border-bottom: 2px solid var(--brass);
-    padding: 10px 14px;
+    padding: 9px 14px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   }
   .top-bar-inner {
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -79,7 +79,7 @@
   }
   .log-strip {
     flex: 1;
-    min-width: 220px;
+    min-width: 210px;
   }
   .log-strip-header {
     display: flex;
@@ -130,7 +130,8 @@
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    flex-wrap: wrap;
     flex-shrink: 0;
   }
 
@@ -167,7 +168,7 @@
     color: #f3fbf8;
     border-color: #164433;
   }
-  .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
   .btn-rules {
     background: linear-gradient(180deg, #e5be69 0%, #c49539 100%);
     color: #1c130a;
@@ -188,7 +189,7 @@
   .btn-dark-ghost:hover { background: rgba(197, 155, 71, 0.25); }
 
   .container {
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 14px auto 0;
     padding: 0 12px;
   }
@@ -196,7 +197,7 @@
   /* 常态左右分布（不切换竖屏上下列） */
   .workspace-split {
     display: grid;
-    grid-template-columns: clamp(235px, 34%, 380px) minmax(0, 1fr);
+    grid-template-columns: clamp(235px, 34%, 385px) minmax(0, 1fr);
     gap: 14px;
     align-items: start;
   }
@@ -297,14 +298,22 @@
     gap: 10px;
     background: linear-gradient(180deg, #fcf8ef 0%, #f3e8d2 100%);
     border: 2px solid #b89044;
+    border-left: 5px solid var(--char-theme, #b89044);
     border-radius: 9px;
     padding: 8px 10px;
     box-shadow: 0 2px 6px rgba(32, 16, 6, 0.25);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .seat-row:hover {
+    transform: translateX(2px);
+    box-shadow: 0 4px 10px rgba(32, 16, 6, 0.32);
   }
   .seat-row.active-turn {
-    border: 2.5px solid #e0a626;
+    border: 2.5px solid var(--char-theme, #e0a626);
+    border-left-width: 6px;
     background: linear-gradient(180deg, #fffdf5 0%, #fdf2d4 100%);
-    box-shadow: 0 0 0 3px rgba(231, 203, 133, 0.6), 0 4px 10px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 0 0 3px rgba(231, 203, 133, 0.65), 0 4px 10px rgba(0, 0, 0, 0.28);
   }
   .seat-row.dead {
     opacity: 0.58;
@@ -312,16 +321,15 @@
     background: #e5ded2;
   }
   .seat-row.overboard {
-    border-left: 5px solid #1d70a2;
-    background: linear-gradient(90deg, #e7f4fb 0%, #f7f0e1 35%);
+    background: linear-gradient(90deg, #dff1fb 0%, #f7f0e1 40%);
   }
   .seat-rank-badge {
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: var(--sea-mid);
-    color: var(--brass-light);
-    border: 1.5px solid var(--brass);
+    background: var(--char-theme, var(--sea-mid));
+    color: #fffdf6;
+    border: 1.5px solid var(--brass-light);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -396,6 +404,7 @@
   .mini-tag.equip { background: #e1eef7; color: #164466; border-color: #9ec0d9; font-weight: 700; }
   .mini-tag.fatigue { background: #efe4f7; color: #5b2d7a; border-color: #cbb0e0; font-weight: 600; }
   .mini-tag.water-ok { background: var(--emerald-bg); color: var(--emerald); border-color: #9cd1bc; font-weight: 600; }
+  .mini-tag.swapped { background: #fef3c7; color: #92400e; border-color: #f59e0b; font-weight: 700; }
 
   /* 角色圆形复古头像 */
   .avatar-wrap {
@@ -408,21 +417,10 @@
     flex-shrink: 0;
     background: #efe5cf;
   }
-  .avatar-wrap.sm {
-    width: 36px;
-    height: 36px;
-    border-width: 2px;
-  }
-  .avatar-wrap.lg {
-    width: 66px;
-    height: 66px;
-    border-width: 3px;
-  }
-  .avatar-wrap svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+  .avatar-wrap.sm { width: 36px; height: 36px; border-width: 2px; }
+  .avatar-wrap.lg { width: 66px; height: 66px; border-width: 3px; }
+  .avatar-wrap.xl { width: 92px; height: 92px; border-width: 4px; }
+  .avatar-wrap svg { width: 100%; height: 100%; display: block; }
 
   /* 秘密身份醒目揭示卡片 */
   .secret-grid {
@@ -452,34 +450,21 @@
     border: 2.5px solid #c59b47;
     margin-bottom: 16px;
   }
-  .secret-label {
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    margin-bottom: 2px;
-  }
-  .secret-target-name {
-    font-size: 22px;
-    font-weight: 900;
-    line-height: 1.25;
-  }
-  .secret-note {
-    font-size: 12.5px;
-    margin-top: 3px;
-    font-weight: 600;
-  }
+  .secret-label { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .secret-target-name { font-size: 22px; font-weight: 900; line-height: 1.25; }
+  .secret-note { font-size: 12.5px; margin-top: 3px; font-weight: 600; }
 
   /* 行动与卡牌选择区 */
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
     gap: 10px;
     margin-top: 10px;
   }
   .play-card {
     border: 1.5px solid var(--brass);
     border-radius: 9px;
-    padding: 11px 13px;
+    padding: 10px 12px;
     background: #fffdf8;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(68, 48, 22, 0.1);
@@ -490,10 +475,10 @@
     transform: translateY(-2px);
     background: #fffaf0;
   }
-  .play-card-title { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; color: #1d2d3a; }
+  .play-card-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; color: #1d2d3a; }
   .play-card-desc { font-size: 12px; color: var(--ink-muted); }
 
-  /* 防偷看遮罩 */
+  /* 防偷看大号彩色换人遮罩 */
   .curtain {
     position: fixed;
     inset: 0;
@@ -508,23 +493,61 @@
   }
   .curtain.show { display: flex; }
   .curtain-box {
-    max-width: 440px;
+    max-width: 500px;
     width: 100%;
     background: #0e2230;
-    border: 2px solid var(--brass);
-    border-radius: 16px;
-    padding: 28px 24px;
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    border: 3.5px solid var(--curtain-theme, var(--brass));
+    border-radius: 20px;
+    padding: 32px 26px 26px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255,255,255,0.06);
   }
-  .curtain-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--brass-light); }
-  .curtain-sub { font-size: 14px; color: #dcd0bc; margin-bottom: 20px; }
+  .curtain-phase-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--brass-light);
+    border: 1px solid rgba(231, 203, 133, 0.4);
+    margin-bottom: 16px;
+  }
+  .curtain-avatar-holder {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .curtain-big-name {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    color: var(--curtain-bright, #ffd166);
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+  }
+  .curtain-char-tag {
+    display: inline-block;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 4px 16px;
+    border-radius: 999px;
+    background: var(--curtain-theme, #1b4d6e);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    margin-bottom: 14px;
+  }
+  .curtain-sub {
+    font-size: 14.5px;
+    color: #dcd0bc;
+    margin-bottom: 34px;
+  }
 
-  /* 规则弹窗 */
+  /* 通用弹窗（规则 / 船员详情 / 赠送与交换） */
   .modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 250;
-    background: rgba(7, 19, 28, 0.72);
+    background: rgba(7, 19, 28, 0.74);
     display: none;
     align-items: center;
     justify-content: center;
@@ -534,15 +557,16 @@
   .modal-panel {
     background: var(--parchment-soft);
     color: var(--ink);
-    border: 2px solid var(--brass);
+    border: 2.5px solid var(--brass);
     max-width: 840px;
     width: 100%;
     max-height: 86vh;
     overflow-y: auto;
     border-radius: 14px;
-    padding: 22px;
+    padding: 20px 22px;
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
   }
+  .modal-panel.narrow { max-width: 520px; }
   .modal-panel h3 { margin-top: 0; color: #162b3b; }
   .modal-panel h4 { margin: 14px 0 6px; color: #163b54; }
   .modal-panel table {
@@ -559,7 +583,7 @@
   }
   .modal-panel th { background: #efe4ce; }
 
-  /* 开局设置表单（无角色下方小字） */
+  /* 开局设置表单 */
   .setup-row {
     display: grid;
     grid-template-columns: 42px 64px minmax(110px, 1fr) minmax(180px, 1.3fr);
@@ -599,6 +623,27 @@
     margin-bottom: 12px;
     font-size: 13.5px;
   }
+  .award-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #92400e;
+    border: 1px solid #d97706;
+    margin: 2px 4px 2px 0;
+  }
+  .report-item {
+    padding: 8px 12px;
+    background: #fffdf8;
+    border-left: 4px solid var(--brass);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .report-item.danger { border-left-color: var(--crimson); background: #fff5f5; }
+  .report-item.success { border-left-color: var(--emerald); background: #f2fbf6; }
   .error-box {
     background: #fae9e9;
     border: 2px solid var(--crimson);
@@ -624,6 +669,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-sm btn-dark-ghost" id="toggleLogBtn" type="button" onclick="toggleLogDrawer()">展开完整日志</button>
+      <button class="btn btn-sm btn-dark-ghost" id="soundBtn" type="button" onclick="toggleSound()">🔊 音效开</button>
       <button class="btn btn-sm btn-fullscreen" id="fullscreenBtn" type="button" onclick="toggleFullscreen()">⛶ 全屏模式</button>
       <button class="btn btn-sm btn-rules" type="button" onclick="openRulesModal()">📖 规则菜单</button>
     </div>
@@ -632,19 +678,28 @@
 
 <main class="container" id="appRoot"></main>
 
+<!-- 大号彩色换人防误触遮罩 -->
 <div class="curtain" id="privacyCurtain">
-  <div class="curtain-box">
-    <div style="font-size:36px;margin-bottom:6px;">⚓</div>
-    <div class="curtain-title serif" id="curtainTitle">请传递设备</div>
-    <div class="curtain-sub" id="curtainSub">请将屏幕交给下一位操作船员，确认旁人未偷看后点击下方按钮。</div>
-    <button class="btn btn-rules" type="button" style="width:100%;padding:11px;font-size:15px;" onclick="dismissCurtain()">我已接过设备，查看我的视角</button>
+  <div class="curtain-box" id="curtainBox">
+    <div class="curtain-phase-badge" id="curtainPhase">传递设备</div>
+    <div class="curtain-avatar-holder" id="curtainAvatar"></div>
+    <div class="curtain-big-name" id="curtainPlayerName">玩家</div>
+    <div class="curtain-char-tag" id="curtainCharName">角色</div>
+    <div class="curtain-sub" id="curtainSub">请将屏幕交给上述船员，确认旁人未偷看后点击下方按钮。</div>
+    <button class="btn btn-rules" type="button" style="width:100%;padding:13px;font-size:16px;" onclick="dismissCurtain()">✅ 我是本人，已接过设备</button>
   </div>
 </div>
 
+<!-- 船员详细状态弹窗（点击左侧船员卡片弹出） -->
+<div class="modal-backdrop" id="inspectModal" onclick="if(event.target===this) closeInspectModal()">
+  <div class="modal-panel narrow" id="inspectModalContent"></div>
+</div>
+
+<!-- 规则速查弹窗 -->
 <div class="modal-backdrop" id="rulesModal" onclick="if(event.target===this) closeRulesModal()">
   <div class="modal-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 class="serif" style="border:none;margin:0;padding:0;">📖 《骇浪惊涛》原版规则与本局设定速查</h3>
+      <h3 class="serif" style="border:none;margin:0;padding:0;">📖 《骇浪惊涛》规则与本局设定速查</h3>
       <button class="btn btn-sm" type="button" onclick="closeRulesModal()">关闭</button>
     </div>
     <hr style="border:none;border-top:1.5px double rgba(150,112,40,0.45);margin:10px 0;" />
@@ -655,9 +710,9 @@
         <tr>
           <th>顺位</th>
           <th>角色</th>
-          <th>体型/体力上限</th>
+          <th>体力上限</th>
           <th>基础武力</th>
-          <th>生存基础分</th>
+          <th>生存分</th>
           <th>角色专属技能</th>
         </tr>
       </thead>
@@ -667,22 +722,16 @@
     <h4 class="serif">2. 胜利条件与计分公式</h4>
     <ul>
       <li><strong>游戏结束条件：</strong>航海结算累计集齐 <strong>4 只海鸥 🕊️</strong>（救生艇靠岸），或全场存活船员 <strong>&le; 1 人</strong>。</li>
-      <li><strong>官方计分公式：</strong>
-        <br/>总分 = 个人生存基础分（若存活） + 爱慕对象生存基础分（若其存活） &minus; 憎恨对象生存基础分（若其存活） + 存活时手中宝物分（对应角色翻倍）。
-      </li>
-      <li><strong>自恋与求死特例：</strong>
-        <br/>&bull; 爱慕自己：若自己存活，<strong>个人生存基础分额外翻倍</strong>。
-        <br/>&bull; 憎恨自己（求死）：若自己<strong>死亡</strong>，反而获得<strong>个人生存基础分</strong>。
-      </li>
+      <li><strong>官方计分公式：</strong>总分 = 个人生存分（若存活） + 爱人基础分（若其存活） &minus; 仇人基础分（若其存活） + 存活时手中宝物分（对应角色翻倍）。</li>
+      <li><strong>自恋与求死：</strong>爱慕自己且存活，个人生存分翻倍；憎恨自己且阵亡，反而获得个人生存分。</li>
     </ul>
 
-    <h4 class="serif">3. 四阶段回合与“打架疲劳”硬核规则</h4>
+    <h4 class="serif">3. 四阶段流程、42张物资、双重喝水与赠换规则</h4>
     <ul>
-      <li><strong>阶段一 · 分物资：</strong>由最靠近船头的存活船员抽“存活人数”张物资牌，秘密留 1 张，其余按船头 ➔ 船尾顺位传给存活船员秘密各挑 1 张。</li>
-      <li><strong>阶段二 · 行动阶段：</strong>从船头到船尾依次执行 1 个主要行动（划船 / 抢夺 / 换座 / 跳过）；回合内可随时喝 💧 淡水或用 🩹 急救包，小孩可发动偷暗牌技能。</li>
-      <li><strong>打架与疲劳限制：</strong>抢夺或换座被拒绝时触发全船打架。<strong>本轮已划过船</strong>或<strong>本轮已参与过打架</strong>的旁观船员因疲劳<strong>不可再站队支持</strong>！进攻方武力必须<strong>严格大于</strong>防守方才算赢（平局判防守方胜），战败阵营所有参战者各受 1 点伤害。</li>
-      <li><strong>阶段三 · 航海结算：</strong>若开启天气系统，先结算本轮天气；随后最靠近船尾的存活船员从本轮划船放入的航海牌中选 1 张公开结算（落水、口渴、海鸥）。</li>
-      <li><strong>阶段四 · 伤亡判定：</strong>受伤达到或超过体型上限即阵亡，公开手牌与装备（爱恨卡保留至终局揭晓）。</li>
+      <li><strong>物资牌堆（42 张）：</strong>含 16 张 💧 淡水、5 张 🩹 急救包、12 张明置装备/武器、9 张暗置宝物。</li>
+      <li><strong>主动 + 自动被动喝水：</strong>行动阶段可主动喝水提前免疫；若航海阶段触发口渴且手里还有 💧 淡水，系统将自动消耗 1 张淡水帮你抵消口渴伤害。</li>
+      <li><strong>赠送与交换物资：</strong>行动阶段可自由赠送（不消耗主要行动）或发起 1 对 1 交换物资（对方可秘密查看你出的牌并决定互换或拒绝）。</li>
+      <li><strong>换座与打架疲劳：</strong>换座成功后<strong>本回合立刻生效</strong>（左侧席位实时调换，且保证本回合每人依然只行动 1 次）。本轮已划过船或已参与打架的旁观者因疲劳<strong>不可再站队</strong>；平局判防守方胜。</li>
     </ul>
 
     <h4 class="serif">4. 天气系统（开局可选）</h4>
@@ -700,6 +749,8 @@
 (function() {
   "use strict";
 
+  const SAVE_KEY = "lifeboat_passplay_save_v7";
+
   function showFatalError(err) {
     try {
       const curtain = document.getElementById("privacyCurtain");
@@ -715,7 +766,69 @@
     showFatalError(ev.error || ev.message || "未知脚本错误");
   });
 
-  // ==================== 1. 精细随机与概率引擎 ====================
+  // ==================== 1. 纯代码合成航海音效引擎 ====================
+  const SFX = {
+    enabled: true,
+    ctx: null,
+    getCtx() {
+      if (!this.enabled) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(function() {});
+      }
+      return this.ctx;
+    },
+    tone(freq, dur, type, vol, delay) {
+      try {
+        const ctx = this.getCtx();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(vol || 0.12, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur);
+      } catch (_) {}
+    },
+    play(name) {
+      if (!this.enabled) return;
+      if (name === "click") {
+        this.tone(520, 0.06, "triangle", 0.08, 0);
+      } else if (name === "bell") {
+        this.tone(587, 0.45, "sine", 0.14, 0);
+        this.tone(880, 0.55, "sine", 0.1, 0.14);
+      } else if (name === "fight") {
+        this.tone(180, 0.18, "sawtooth", 0.14, 0);
+        this.tone(130, 0.24, "square", 0.12, 0.12);
+      } else if (name === "splash") {
+        this.tone(320, 0.12, "sine", 0.12, 0);
+        this.tone(210, 0.22, "triangle", 0.1, 0.08);
+      } else if (name === "gull") {
+        this.tone(920, 0.14, "sine", 0.1, 0);
+        this.tone(1180, 0.2, "sine", 0.09, 0.13);
+      } else if (name === "win") {
+        this.tone(523, 0.2, "triangle", 0.12, 0);
+        this.tone(659, 0.2, "triangle", 0.12, 0.15);
+        this.tone(784, 0.35, "triangle", 0.14, 0.3);
+      }
+    }
+  };
+
+  function toggleSound() {
+    SFX.enabled = !SFX.enabled;
+    const btn = document.getElementById("soundBtn");
+    if (btn) btn.textContent = SFX.enabled ? "🔊 音效开" : "🔇 静音";
+    if (SFX.enabled) SFX.play("click");
+  }
+
+  // ==================== 2. 精细随机与概率引擎 ====================
   const RNG = {
     seedHex: "",
     init() {
@@ -775,7 +888,7 @@
     }
   };
 
-  // ==================== 2. 8 位指定角色复古内嵌矢量头像 ====================
+  // ==================== 3. 8 位指定角色复古内嵌矢量头像与主题色 ====================
   const AVATAR_SVGS = {
     lauren:
       '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">' +
@@ -874,22 +987,26 @@
       "</svg>"
   };
 
-  function avatarHtml(charId, sizeClass) {
-    const svg = AVATAR_SVGS[charId] || AVATAR_SVGS.captain;
-    return '<div class="avatar-wrap ' + (sizeClass || "") + '">' + svg + "</div>";
+  const CHARACTERS = [
+    { id: "lauren",  seatOrder: 1, name: "罗伦小姐",   hp: 3, power: 3, score: 8,  bonusTreasure: "jewelry",  theme: "#9e2a2b", bright: "#ff9b9b", skill: "💍 珠宝（Jewelry）宝物结算得分翻倍" },
+    { id: "stephen", seatOrder: 2, name: "史蒂芬爵士", hp: 4, power: 4, score: 7,  bonusTreasure: "painting", theme: "#1d4e6e", bright: "#7cc8f8", skill: "🖼️ 名画（Paintings）宝物结算得分翻倍" },
+    { id: "captain", seatOrder: 3, name: "船长",       hp: 5, power: 5, score: 5,  bonusTreasure: "cash",     theme: "#1b365d", bright: "#92b8ff", skill: "💵 现金（Cash）宝物结算得分翻倍" },
+    { id: "mate",    seatOrder: 4, name: "大副",       hp: 4, power: 5, score: 6,  bonusTreasure: null,       theme: "#8c4a27", bright: "#ffb482", skill: "💪 肉搏悍将：基础武力高达 5，打架主力" },
+    { id: "wong",    seatOrder: 5, name: "黄夫人",     hp: 4, power: 4, score: 7,  bonusTreasure: null,       theme: "#1f6b52", bright: "#6ee7b7", skill: "🍵 沉稳统筹：每局首次受口渴伤害时自动减免 1 点" },
+    { id: "frenchy", seatOrder: 6, name: "法国佬",     hp: 4, power: 4, score: 6,  bonusTreasure: null,       theme: "#2474a6", bright: "#7dd3fc", skill: "🏊 水性极佳：落水免疫溺水伤害，每轮结束自动回船" },
+    { id: "doctor",  seatOrder: 7, name: "医生",       hp: 3, power: 3, score: 9,  bonusTreasure: null,       theme: "#2e7d67", bright: "#86efac", skill: "🩹 妙手回春：使用急救包时额外多恢复 1 点体力（共 +2）" },
+    { id: "kid",     seatOrder: 8, name: "小孩",       hp: 3, power: 2, score: 10, bonusTreasure: null,       theme: "#b87a1e", bright: "#fde047", skill: "🖐️ 顺手牵羊：每轮行动阶段可秘密偷取 1 名船员 1 张暗置手牌（不触发打架）" }
+  ];
+
+  function getCharMeta(charId) {
+    return CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
   }
 
-  // ==================== 3. 8 位指定角色与天气定义 ====================
-  const CHARACTERS = [
-    { id: "lauren",  seatOrder: 1, name: "罗伦小姐",   hp: 3, power: 3, score: 8,  bonusTreasure: "jewelry",  skill: "💍 珠宝（Jewelry）宝物结算得分翻倍" },
-    { id: "stephen", seatOrder: 2, name: "史蒂芬爵士", hp: 4, power: 4, score: 7,  bonusTreasure: "painting", skill: "🖼️ 名画（Paintings）宝物结算得分翻倍" },
-    { id: "captain", seatOrder: 3, name: "船长",       hp: 5, power: 5, score: 5,  bonusTreasure: "cash",     skill: "💵 现金（Cash）宝物结算得分翻倍" },
-    { id: "mate",    seatOrder: 4, name: "大副",       hp: 4, power: 5, score: 6,  bonusTreasure: null,       skill: "💪 肉搏悍将：基础武力高达 5，打架主力" },
-    { id: "wong",    seatOrder: 5, name: "黄夫人",     hp: 4, power: 4, score: 7,  bonusTreasure: null,       skill: "🍵 沉稳统筹：每局首次受口渴伤害时自动减免 1 点" },
-    { id: "frenchy", seatOrder: 6, name: "法国佬",     hp: 4, power: 4, score: 6,  bonusTreasure: null,       skill: "🏊 水性极佳：落水免疫溺水伤害，每轮结束自动回船" },
-    { id: "doctor",  seatOrder: 7, name: "医生",       hp: 3, power: 3, score: 9,  bonusTreasure: null,       skill: "🩹 妙手回春：使用急救包时额外多恢复 1 点体力（共 +2）" },
-    { id: "kid",     seatOrder: 8, name: "小孩",       hp: 3, power: 2, score: 10, bonusTreasure: null,       skill: "🖐️ 顺手牵羊：每轮行动阶段可秘密偷取 1 名船员 1 张暗置手牌（不触发打架）" }
-  ];
+  function avatarHtml(charId, sizeClass) {
+    const svg = AVATAR_SVGS[charId] || AVATAR_SVGS.captain;
+    const meta = getCharMeta(charId);
+    return '<div class="avatar-wrap ' + (sizeClass || "") + '" style="border-color:' + meta.theme + ';">' + svg + "</div>";
+  }
 
   const WEATHER_TYPES = [
     { id: "sun",    name: "☀️ 烈日暴晒", weight: 1.2, desc: "本轮航海结算时，所有存活船员额外面临 1 点口渴判定。" },
@@ -899,38 +1016,37 @@
     { id: "squall", name: "⛈️ 雷暴暗流", weight: 0.9, desc: "本轮结束时仍处于落水状态的船员额外受到 1 点溺水伤害。" }
   ];
 
-  // ==================== 4. 物资与航海牌库构建 ====================
+  // ==================== 4. 42 张原版扩充物资牌库与航海牌库 ====================
   function buildSupplyDeck() {
     const base = [
+      // 明置装备/武器（12张）
       { code: "oar",       icon: "🛶", name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
       { code: "oar",       icon: "🛶", name: "木桨",   type: "equip", power: 1, desc: "明置装备：打架 +1 武力；划船时多看 1 张航海牌" },
       { code: "hook",      icon: "🪝", name: "船钩",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
+      { code: "hook",      icon: "🪝", name: "船钩",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
+      { code: "club",      icon: "🏏", name: "短棍",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
       { code: "club",      icon: "🏏", name: "短棍",   type: "equip", power: 2, desc: "明置武器：打架 +2 武力" },
       { code: "knife",     icon: "🗡️", name: "匕首",   type: "equip", power: 3, desc: "明置武器：打架 +3 武力" },
       { code: "preserver", icon: "🛟", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
       { code: "preserver", icon: "🛟", name: "救生圈", type: "equip", power: 0, desc: "明置装备：落水时自动消耗并免除本次溺水伤害且立刻回船" },
       { code: "parasol",   icon: "⛱️", name: "遮阳伞", type: "equip", power: 0, desc: "明置装备：航海阶段免疫口渴伤害" },
       { code: "compass",   icon: "🧭", name: "指南针", type: "equip", power: 0, desc: "明置装备：船尾选航海牌时额外多看 1 张牌堆顶牌" },
-      { code: "flare",     icon: "🧨", name: "信号枪", type: "equip", power: 8, singleUse: true, desc: "一次性武器：打架提供 +8 武力后弃置，并使所有船员口渴" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "water",     icon: "💧", name: "淡水",   type: "consumable", desc: "暗置消耗品：行动阶段打出，解除本轮口渴状态" },
-      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "medkit",    icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" },
-      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "jewelry",   icon: "💍", name: "珠宝",   type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" },
-      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "painting",  icon: "🖼️", name: "名画",   type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" },
-      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
-      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" },
-      { code: "cash",      icon: "💵", name: "现金",   type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" }
+      { code: "flare",     icon: "🧨", name: "信号枪", type: "equip", power: 8, singleUse: true, desc: "一次性武器：打架时可选择击发获得 +8 武力后弃置，并使全船口渴" }
     ];
+    // 16 张淡水
+    for (let i = 0; i < 16; i++) {
+      base.push({ code: "water", icon: "💧", name: "淡水", type: "consumable", desc: "暗置消耗品：行动阶段可主动喝下；航海口渴时也会自动被动消耗免伤" });
+    }
+    // 5 张急救包
+    for (let i = 0; i < 5; i++) {
+      base.push({ code: "medkit", icon: "🩹", name: "急救包", type: "consumable", desc: "暗置消耗品：行动阶段打出，恢复 1 点体力（医生恢复 2 点）" });
+    }
+    // 9 张宝物
+    for (let i = 0; i < 3; i++) {
+      base.push({ code: "jewelry",  icon: "💍", name: "珠宝", type: "treasure", treasureKey: "jewelry",  points: 1, desc: "暗置宝物：终局存活计 1 分（罗伦小姐翻倍为 2 分）" });
+      base.push({ code: "painting", icon: "🖼️", name: "名画", type: "treasure", treasureKey: "painting", points: 1, desc: "暗置宝物：终局存活计 1 分（史蒂芬爵士翻倍为 2 分）" });
+      base.push({ code: "cash",     icon: "💵", name: "现金", type: "treasure", treasureKey: "cash",     points: 1, desc: "暗置宝物：终局存活计 1 分（船长翻倍为 2 分）" });
+    }
     let uid = 1;
     return RNG.shuffle(base.map(c => Object.assign({}, c, { uid: "sup_" + (uid++) })));
   }
@@ -986,12 +1102,13 @@
     return RNG.shuffle(cards);
   }
 
-  // ==================== 5. 全局游戏状态 ====================
+  // ==================== 5. 全局游戏状态与自动存档 ====================
   const state = {
     screen: "setup",
     setupCount: 6,
     weatherEnabled: true,
     setupRows: [],
+    seedHex: "",
     round: 1,
     gulls: 0,
     currentWeather: null,
@@ -1004,13 +1121,58 @@
     revealIndex: 0,
     supplyPool: [],
     supplyPickerIndex: 0,
-    actionTurnIndex: 0,
+    activeActionUid: null,
+    actionSecretVisible: false,
     rowPeekCards: [],
     fight: null,
+    trade: null,
+    publicReport: null,
     navCandidates: [],
-    navCaptainIdx: 0,
+    navCaptainUid: null,
     pendingActionAfterCurtain: null
   };
+
+  function saveState() {
+    try {
+      if (state.screen === "setup") return;
+      const snapshot = Object.assign({}, state, { pendingActionAfterCurtain: null });
+      localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+    } catch (_) {}
+  }
+
+  function hasSavedGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const obj = JSON.parse(raw);
+      return obj && obj.screen && obj.screen !== "setup" && Array.isArray(obj.players) && obj.players.length >= 4;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function loadSavedGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      Object.keys(obj).forEach(k => {
+        if (k !== "pendingActionAfterCurtain") state[k] = obj[k];
+      });
+      state.pendingActionAfterCurtain = null;
+      const seedEl = document.getElementById("seedBadge");
+      if (seedEl && state.seedHex) seedEl.textContent = "随机种子: " + state.seedHex;
+      refreshLogUI();
+      SFX.play("bell");
+      render();
+    } catch (_) {
+      alert("存档读取失败，请重新开局。");
+    }
+  }
+
+  function clearSavedGame() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+  }
 
   function initSetupRows(count) {
     state.setupCount = count;
@@ -1041,11 +1203,72 @@
   populateRulesModal();
 
   function openRulesModal() {
+    SFX.play("click");
     const el = document.getElementById("rulesModal");
     if (el) el.classList.add("show");
   }
   function closeRulesModal() {
     const el = document.getElementById("rulesModal");
+    if (el) el.classList.remove("show");
+  }
+
+  // 左侧船员详情弹窗
+  function openInspectModal(playerUid) {
+    const idx = state.players.findIndex(x => x.uid === playerUid);
+    if (idx === -1) return;
+    const p = state.players[idx];
+    const meta = getCharMeta(p.charId);
+    const remainHp = Math.max(0, p.maxHp - p.damage);
+    const eqPower = p.equips.reduce((s, e) => s + (e.singleUse ? 0 : (e.power || 0)), 0);
+    const hasFlare = p.equips.some(e => e.code === "flare");
+
+    let dots = "";
+    for (let i = 0; i < p.maxHp; i++) {
+      const cls = i < remainHp ? (remainHp === 1 ? "hp-dot crit" : "hp-dot") : "hp-dot lost";
+      dots += '<span class="' + cls + '" style="width:16px;height:16px;"></span>';
+    }
+    const equipsList = p.equips.length
+      ? p.equips.map(e => '<div class="report-item"><strong>' + e.icon + " " + e.name + "</strong> — " + e.desc + "</div>").join("")
+      : '<div style="font-size:13px;color:var(--ink-muted);">当前无明置装备</div>';
+
+    const statusTags = [
+      !p.alive ? "💀 已阵亡" : (p.overboard ? "🌊 落水漂浮中" : "⛵ 在船上"),
+      p.rowedThisRound ? "🛶 本轮已划船（打架站队疲劳）" : "",
+      p.foughtThisRound ? "⚔️ 本轮已打架（不可再站队）" : "",
+      p.drankThisRound ? "💧 本轮已喝水（免疫口渴）" : "",
+      p.actedThisRound ? "✅ 本轮已行动" : "⏳ 本轮尚未行动"
+    ].filter(Boolean).map(t => '<span class="mini-tag" style="font-size:12.5px;padding:3px 8px;">' + t + "</span>").join(" ");
+
+    const content = document.getElementById("inspectModalContent");
+    if (content) {
+      content.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid ' + meta.theme + ';padding-bottom:10px;margin-bottom:12px;">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            avatarHtml(p.charId, "lg") +
+            '<div>' +
+              '<div class="serif" style="font-size:20px;font-weight:900;color:' + meta.theme + ';">#' + (idx + 1) + " " + p.charName + "</div>" +
+              '<div style="font-size:14px;font-weight:700;color:var(--ink);">玩家：' + escapeHtml(p.playerName) + "</div>" +
+            "</div>" +
+          "</div>" +
+          '<button class="btn btn-sm" type="button" onclick="closeInspectModal()">关闭</button>' +
+        "</div>" +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center;">' +
+          '<div class="highlight-box" style="margin:0;padding:8px;"><div style="font-size:12px;color:var(--ink-muted);">基础武力</div><div style="font-size:20px;font-weight:900;">⚔️ ' + p.basePower + (eqPower ? ("+" + eqPower) : "") + (hasFlare ? "+🧨" : "") + "</div></div>" +
+          '<div class="highlight-box" style="margin:0;padding:8px;"><div style="font-size:12px;color:var(--ink-muted);">生存基础分</div><div style="font-size:20px;font-weight:900;">🏆 ' + p.baseScore + " 分</div></div>" +
+          '<div class="highlight-box" style="margin:0;padding:8px;"><div style="font-size:12px;color:var(--ink-muted);">暗置手牌</div><div style="font-size:20px;font-weight:900;">🃏 ' + p.hand.length + " 张</div></div>" +
+        "</div>" +
+        '<div style="margin-bottom:10px;"><strong>❤️ 当前体力：</strong><span class="hp-bar" style="vertical-align:middle;margin:0 6px;">' + dots + "</span>（" + remainHp + " / " + p.maxHp + "）</div>" +
+        '<div style="margin-bottom:10px;"><strong>✨ 角色技能：</strong>' + p.skill + "</div>" +
+        '<div style="margin-bottom:12px;"><strong>📌 当前状态：</strong><div class="tag-list" style="margin-top:4px;">' + statusTags + "</div></div>" +
+        '<div><strong>🎒 明置装备：</strong><div style="margin-top:6px;">' + equipsList + "</div></div>";
+    }
+    const el = document.getElementById("inspectModal");
+    if (el) el.classList.add("show");
+    SFX.play("click");
+  }
+
+  function closeInspectModal() {
+    const el = document.getElementById("inspectModal");
     if (el) el.classList.remove("show");
   }
 
@@ -1097,10 +1320,12 @@
       .split("'").join("&#39;");
   }
 
-  function addLog(tag, text) {
-    state.logs.push({ round: state.round, tag, text });
+  function refreshLogUI() {
     const latest = document.getElementById("latestLogText");
-    if (latest) latest.textContent = "[第 " + state.round + " 天 · " + tag + "] " + text;
+    if (latest && state.logs.length > 0) {
+      const last = state.logs[state.logs.length - 1];
+      latest.textContent = "[第 " + last.round + " 天 · " + last.tag + "] " + last.text;
+    }
     const drawer = document.getElementById("logDrawer");
     if (drawer) {
       drawer.innerHTML = state.logs.slice().reverse().map(item => (
@@ -1109,18 +1334,39 @@
     }
   }
 
-  function showCurtain(title, sub, callback) {
+  function addLog(tag, text) {
+    state.logs.push({ round: state.round, tag, text });
+    refreshLogUI();
+  }
+
+  // 大号彩色换人防误触遮罩
+  function showCurtainForPlayer(player, phaseLabel, subText, callback) {
     const curtain = document.getElementById("privacyCurtain");
-    const t = document.getElementById("curtainTitle");
-    const s = document.getElementById("curtainSub");
-    if (!curtain || !t || !s) return;
-    t.textContent = title;
-    s.textContent = sub;
+    const box = document.getElementById("curtainBox");
+    const phaseEl = document.getElementById("curtainPhase");
+    const avaEl = document.getElementById("curtainAvatar");
+    const nameEl = document.getElementById("curtainPlayerName");
+    const charEl = document.getElementById("curtainCharName");
+    const subEl = document.getElementById("curtainSub");
+    if (!curtain || !player) return;
+
+    const meta = getCharMeta(player.charId);
+    if (box) {
+      box.style.setProperty("--curtain-theme", meta.theme);
+      box.style.setProperty("--curtain-bright", meta.bright);
+    }
+    if (phaseEl) phaseEl.textContent = phaseLabel || "请传递设备";
+    if (avaEl) avaEl.innerHTML = avatarHtml(player.charId, "xl");
+    if (nameEl) nameEl.textContent = player.playerName;
+    if (charEl) charEl.textContent = player.charName;
+    if (subEl) subEl.textContent = subText || "请确认旁人未偷看后再点击下方按钮。";
+
     state.pendingActionAfterCurtain = typeof callback === "function" ? callback : null;
     curtain.classList.add("show");
   }
 
   function dismissCurtain() {
+    SFX.play("click");
     const curtain = document.getElementById("privacyCurtain");
     if (curtain) curtain.classList.remove("show");
     if (typeof state.pendingActionAfterCurtain === "function") {
@@ -1128,10 +1374,11 @@
       state.pendingActionAfterCurtain = null;
       fn();
     }
+    saveState();
     render();
   }
 
-  // ==================== 6. 开局设置逻辑 ====================
+  // ==================== 6. 开局设置与原班人马重开 ====================
   function changePlayerCount(val) {
     const n = parseInt(val, 10);
     initSetupRows(isNaN(n) ? 6 : n);
@@ -1150,6 +1397,7 @@
   }
 
   function randomizeSetupChars() {
+    SFX.play("click");
     const shuffled = RNG.shuffle(CHARACTERS).slice(0, state.setupCount);
     shuffled.sort((a, b) => a.seatOrder - b.seatOrder);
     for (let i = 0; i < state.setupCount; i++) {
@@ -1179,6 +1427,7 @@
     }
 
     RNG.init();
+    state.seedHex = RNG.seedHex;
     const seedEl = document.getElementById("seedBadge");
     if (seedEl) seedEl.textContent = "随机种子: " + RNG.seedHex;
 
@@ -1211,12 +1460,21 @@
       hateCharId: hateDeck[idx],
       equips: [],
       hand: [],
+      actedThisRound: false,
       rowedThisRound: false,
       foughtThisRound: false,
       drankThisRound: false,
       kidStoleThisRound: false,
       wongThirstShieldUsed: false,
-      forcedThirstByFlare: false
+      forcedThirstByFlare: false,
+      swappedThisRound: false,
+      stats: {
+        conflictsInitiated: 0,
+        overboardCount: 0,
+        fightsJoined: 0,
+        giftsGiven: 0,
+        waterDrunk: 0
+      }
     }));
 
     state.supplyDeck = buildSupplyDeck();
@@ -1227,31 +1485,59 @@
     state.logs = [];
     state.weatherHistory = [];
     state.currentWeather = null;
+    state.fight = null;
+    state.trade = null;
+    state.publicReport = null;
+    state.actionSecretVisible = false;
 
     state.players.forEach(p => {
       const card = state.supplyDeck.pop();
       if (card) giveCardToPlayer(p, card);
     });
 
-    addLog("开局", "救生艇起航！共 " + state.players.length + " 名船员按船头至船尾入座，天气系统：" + (state.weatherEnabled ? "开启" : "关闭") + "。");
+    addLog("开局", "救生艇起航！共 " + state.players.length + " 名船员登船，物资牌库 42 张，天气系统：" + (state.weatherEnabled ? "开启" : "关闭") + "。");
+    SFX.play("bell");
     state.screen = "deal_reveal";
     state.revealIndex = 0;
+    saveState();
     render();
-    showCurtain(
-      "请交给：" + state.players[0].playerName + "（" + state.players[0].charName + "）",
+    showCurtainForPlayer(
+      state.players[0],
+      "秘密身份确认（1 / " + state.players.length + "）",
       "查看你的秘密爱人、秘密仇人与初始物资牌。"
     );
   }
 
+  function rematchSamePlayers() {
+    if (!confirm("确定用原班人马（保留所有玩家昵称）随机重分角色并立刻开始新一局吗？")) return;
+    const names = state.players.map(p => p.playerName);
+    const shuffledChars = RNG.shuffle(CHARACTERS).slice(0, names.length).sort((a, b) => a.seatOrder - b.seatOrder);
+    state.setupCount = names.length;
+    state.setupRows = names.map((nm, i) => ({
+      playerName: nm,
+      charId: shuffledChars[i].id
+    }));
+    startGame();
+  }
+
+  function backToSetupWithConfirm() {
+    if (!confirm("确定返回开局配置页面吗？")) return;
+    clearSavedGame();
+    state.screen = "setup";
+    render();
+  }
+
   // ==================== 7. 阶段流转引擎 ====================
   function nextRevealPlayer() {
+    SFX.play("click");
     state.revealIndex++;
     if (state.revealIndex >= state.players.length) {
       startSupplyPhase();
     } else {
       const p = state.players[state.revealIndex];
+      saveState();
       render();
-      showCurtain("请交给：" + p.playerName + "（" + p.charName + "）", "查看你的秘密爱人、秘密仇人与初始物资。");
+      showCurtainForPlayer(p, "秘密身份确认（" + (state.revealIndex + 1) + " / " + state.players.length + "）", "查看你的秘密爱人、秘密仇人与初始物资。");
     }
   }
 
@@ -1271,11 +1557,13 @@
     state.supplyPickerIndex = 0;
     const firstPicker = aliveOnBoat[0];
     addLog("分物资", "第 " + state.round + " 天开始，由船头 " + firstPicker.charName + "（" + firstPicker.playerName + "）抽取 " + drawCount + " 张物资并率先挑选。");
+    saveState();
     render();
-    showCurtain("阶段一 · 分物资：请交给 " + firstPicker.playerName + "（" + firstPicker.charName + "）", "秘密挑选 1 张物资，其余传递给后续船员。");
+    showCurtainForPlayer(firstPicker, "第 " + state.round + " 天 · 阶段一 分物资", "秘密挑选 1 张物资，其余按船头至船尾传递。");
   }
 
   function pickSupplyCard(cardUid) {
+    SFX.play("click");
     const aliveOnBoat = state.players.filter(p => p.alive && !p.overboard);
     const picker = aliveOnBoat[state.supplyPickerIndex];
     const idx = state.supplyPool.findIndex(c => c.uid === cardUid);
@@ -1290,33 +1578,48 @@
       startActionPhase();
     } else {
       const nextP = aliveOnBoat[state.supplyPickerIndex];
+      saveState();
       render();
-      showCurtain("分物资传递：请交给 " + nextP.playerName + "（" + nextP.charName + "）", "剩余 " + state.supplyPool.length + " 张物资，请秘密挑选 1 张。");
+      showCurtainForPlayer(nextP, "第 " + state.round + " 天 · 分物资传递", "剩余 " + state.supplyPool.length + " 张物资，请秘密挑选 1 张。");
     }
   }
 
   function startActionPhase() {
+    state.players.forEach(p => { p.actedThisRound = false; });
     state.screen = "action";
-    state.actionTurnIndex = 0;
     state.rowPeekCards = [];
     advanceToNextAliveActionTurn();
   }
 
+  // 按当前船头 -> 船尾顺位，寻找首位“存活且本轮未行动过”的船员（换座后依然保证没人动两次、没人被跳过）
   function advanceToNextAliveActionTurn() {
-    while (state.actionTurnIndex < state.players.length && !state.players[state.actionTurnIndex].alive) {
-      state.actionTurnIndex++;
-    }
-    if (state.actionTurnIndex >= state.players.length) {
+    const nextActor = state.players.find(p => p.alive && !p.actedThisRound);
+    if (!nextActor) {
       startNavigationPhase();
       return;
     }
+    state.activeActionUid = nextActor.uid;
+    state.actionSecretVisible = false;
     state.rowPeekCards = [];
-    const p = state.players[state.actionTurnIndex];
+    state.trade = null;
+    state.screen = "action";
+    saveState();
     render();
-    showCurtain(
-      "阶段二 · 行动：请交给 " + p.playerName + "（" + p.charName + "）",
-      p.overboard ? "你当前处于落水状态，可执行消耗品或跳过。" : "轮到你的行动回合，请秘密操作。"
+    showCurtainForPlayer(
+      nextActor,
+      "第 " + state.round + " 天 · 阶段二 行动回合",
+      nextActor.overboard ? "你当前处于落水状态，可执行消耗品/赠换或跳过。" : "轮到你的行动回合，请秘密操作。"
     );
+  }
+
+  function getActiveActor() {
+    return state.players.find(p => p.uid === state.activeActionUid) || null;
+  }
+
+  function toggleActionSecret() {
+    SFX.play("click");
+    state.actionSecretVisible = !state.actionSecretVisible;
+    render();
   }
 
   function useConsumable(playerUid, cardUid) {
@@ -1325,33 +1628,170 @@
     const idx = p.hand.findIndex(c => c.uid === cardUid);
     if (idx === -1) return;
     const card = p.hand.splice(idx, 1)[0];
+    SFX.play("click");
     if (card.code === "water") {
       p.drankThisRound = true;
-      addLog("消耗品", p.charName + "（" + p.playerName + "）喝下了【💧 淡水】，本轮免疫口渴！");
+      p.stats.waterDrunk += 1;
+      addLog("主动喝水", p.charName + "（" + p.playerName + "）喝下了【💧 淡水】，本轮免疫口渴！");
     } else if (card.code === "medkit") {
       const heal = p.charId === "doctor" ? 2 : 1;
       const before = p.damage;
       p.damage = Math.max(0, p.damage - heal);
       addLog("消耗品", p.charName + "（" + p.playerName + "）使用了【🩹 急救包】，受伤从 " + before + " 降至 " + p.damage + "！");
     }
+    saveState();
     render();
   }
 
   function kidStealAction(targetUid) {
-    const kid = state.players[state.actionTurnIndex];
+    const kid = getActiveActor();
     const target = state.players.find(x => x.uid === targetUid);
     if (!kid || kid.charId !== "kid" || kid.kidStoleThisRound || !target || target.hand.length === 0) return;
     const randIdx = RNG.nextInt(target.hand.length);
     const stolen = target.hand.splice(randIdx, 1)[0];
     kid.hand.push(stolen);
     kid.kidStoleThisRound = true;
+    SFX.play("click");
     addLog("角色技能", "小孩（" + kid.playerName + "）发动【顺手牵羊】，悄悄从 " + target.charName + " 手中摸走了 1 张暗置手牌（不触发打架）！");
     alert("你成功从 " + target.charName + " 手中偷到了：【" + stolen.icon + " " + stolen.name + "】！");
+    saveState();
     render();
   }
 
+  // ==================== 8. 赠送物资 & 交换物资（不消耗主要行动） ====================
+  function openGiftMode() {
+    const p = getActiveActor();
+    if (!p) return;
+    const allCards = p.equips.concat(p.hand);
+    if (allCards.length === 0) {
+      alert("你当前没有任何装备或手牌可以赠送！");
+      return;
+    }
+    state.trade = { mode: "gift", fromUid: p.uid, selectedCardUid: allCards[0].uid, targetUid: null };
+    state.screen = "trade_setup";
+    render();
+  }
+
+  function openExchangeMode() {
+    const p = getActiveActor();
+    if (!p) return;
+    const allCards = p.equips.concat(p.hand);
+    if (allCards.length === 0) {
+      alert("你当前没有任何装备或手牌可以发起交换！");
+      return;
+    }
+    state.trade = { mode: "exchange", fromUid: p.uid, selectedCardUid: allCards[0].uid, targetUid: null };
+    state.screen = "trade_setup";
+    render();
+  }
+
+  function selectTradeCard(cardUid) {
+    if (!state.trade) return;
+    state.trade.selectedCardUid = cardUid;
+    render();
+  }
+
+  function cancelTrade() {
+    state.trade = null;
+    state.screen = "action";
+    render();
+  }
+
+  function removeCardFromPlayer(player, cardUid) {
+    let idx = player.equips.findIndex(c => c.uid === cardUid);
+    if (idx !== -1) return { card: player.equips.splice(idx, 1)[0], fromType: "equip" };
+    idx = player.hand.findIndex(c => c.uid === cardUid);
+    if (idx !== -1) return { card: player.hand.splice(idx, 1)[0], fromType: "hand" };
+    return null;
+  }
+
+  function findCardOnPlayer(player, cardUid) {
+    return player.equips.find(c => c.uid === cardUid) || player.hand.find(c => c.uid === cardUid) || null;
+  }
+
+  function confirmGiftTo(targetUid) {
+    const t = state.trade;
+    if (!t) return;
+    const fromP = state.players.find(x => x.uid === t.fromUid);
+    const toP = state.players.find(x => x.uid === targetUid);
+    if (!fromP || !toP) return;
+    const removed = removeCardFromPlayer(fromP, t.selectedCardUid);
+    if (!removed) return;
+    giveCardToPlayer(toP, removed.card);
+    fromP.stats.giftsGiven += 1;
+    SFX.play("click");
+    if (removed.card.type === "equip") {
+      addLog("赠送物资", fromP.charName + " 将明置装备【" + removed.card.icon + " " + removed.card.name + "】赠送给了 " + toP.charName + "！");
+    } else {
+      addLog("赠送物资", fromP.charName + " 悄悄塞给了 " + toP.charName + " 1 张暗置物资。");
+    }
+    state.trade = null;
+    state.screen = "action";
+    saveState();
+    render();
+  }
+
+  function sendExchangeOffer(targetUid) {
+    const t = state.trade;
+    if (!t) return;
+    const fromP = state.players.find(x => x.uid === t.fromUid);
+    const toP = state.players.find(x => x.uid === targetUid);
+    if (!fromP || !toP) return;
+    if (toP.equips.length + toP.hand.length === 0) {
+      alert(toP.charName + " 当前没有任何物资可与你交换！");
+      return;
+    }
+    t.targetUid = targetUid;
+    state.screen = "trade_respond";
+    SFX.play("click");
+    saveState();
+    render();
+    showCurtainForPlayer(
+      toP,
+      "🤝 物资交换提议",
+      fromP.charName + "（" + fromP.playerName + "）想与你秘密交换 1 张物资，请查看对方出价并决定是否互换。"
+    );
+  }
+
+  function respondExchange(accept, targetCardUid) {
+    const t = state.trade;
+    if (!t) return;
+    const fromP = state.players.find(x => x.uid === t.fromUid);
+    const toP = state.players.find(x => x.uid === t.targetUid);
+    if (!fromP || !toP) return;
+
+    if (!accept) {
+      addLog("交换被拒", toP.charName + " 婉拒了 " + fromP.charName + " 的物资交换提议。");
+      state.trade = null;
+      state.screen = "action";
+      saveState();
+      render();
+      showCurtainForPlayer(fromP, "返回你的行动回合", toP.charName + " 拒绝了交换，请继续执行你的行动。");
+      return;
+    }
+
+    const rFrom = removeCardFromPlayer(fromP, t.selectedCardUid);
+    const rTo = removeCardFromPlayer(toP, targetCardUid);
+    if (rFrom && rTo) {
+      giveCardToPlayer(toP, rFrom.card);
+      giveCardToPlayer(fromP, rTo.card);
+      fromP.stats.giftsGiven += 1;
+      toP.stats.giftsGiven += 1;
+      SFX.play("click");
+      const descFrom = rFrom.card.type === "equip" ? ("【" + rFrom.card.icon + rFrom.card.name + "】") : "1 张暗置物资";
+      const descTo = rTo.card.type === "equip" ? ("【" + rTo.card.icon + rTo.card.name + "】") : "1 张暗置物资";
+      addLog("交换达成", fromP.charName + "（拿出" + descFrom + "）与 " + toP.charName + "（拿出" + descTo + "）完成了物资交换！");
+    }
+    state.trade = null;
+    state.screen = "action";
+    saveState();
+    render();
+    showCurtainForPlayer(fromP, "交换成功 · 返回你的行动回合", "物资已完成互换，请继续执行你本轮的主要行动。");
+  }
+
+  // ==================== 9. 主要行动（划船 / 跳过 / 抢夺 / 换座） ====================
   function startRowAction() {
-    const p = state.players[state.actionTurnIndex];
+    const p = getActiveActor();
     if (!p || p.overboard) return;
     if (state.navDeck.length === 0) {
       state.navDeck = buildNavDeck(state.players.filter(x => x.alive));
@@ -1366,11 +1806,12 @@
     for (let i = 0; i < peekCount; i++) {
       state.rowPeekCards.push(state.navDeck.shift());
     }
+    SFX.play("click");
     render();
   }
 
   function confirmRowPick(navUid) {
-    const p = state.players[state.actionTurnIndex];
+    const p = getActiveActor();
     const idx = state.rowPeekCards.findIndex(c => c.uid === navUid);
     if (idx === -1 || !p) return;
     const chosen = state.rowPeekCards.splice(idx, 1)[0];
@@ -1378,20 +1819,24 @@
     state.rowPeekCards.forEach(c => state.navDeck.push(c));
     state.rowPeekCards = [];
     p.rowedThisRound = true;
+    p.actedThisRound = true;
+    SFX.play("splash");
     addLog("行动 · 划船", p.charName + "（" + p.playerName + "）执行划船，秘密选入 1 张航海牌（获得本轮划船疲劳标记）。");
-    state.actionTurnIndex++;
     advanceToNextAliveActionTurn();
   }
 
   function passAction() {
-    const p = state.players[state.actionTurnIndex];
-    if (p) addLog("行动 · 跳过", p.charName + "（" + p.playerName + "）选择按兵不动（保留体力与站队资格）。");
-    state.actionTurnIndex++;
+    const p = getActiveActor();
+    if (p) {
+      p.actedThisRound = true;
+      SFX.play("click");
+      addLog("行动 · 跳过", p.charName + "（" + p.playerName + "）选择按兵不动（保留体力与站队资格）。");
+    }
     advanceToNextAliveActionTurn();
   }
 
   function initiateConflict(kind, targetUid, equipUid) {
-    const attacker = state.players[state.actionTurnIndex];
+    const attacker = getActiveActor();
     const defender = state.players.find(x => x.uid === targetUid);
     if (!attacker || !defender || !defender.alive) return;
 
@@ -1407,6 +1852,7 @@
       }
     }
 
+    attacker.stats.conflictsInitiated += 1;
     state.fight = {
       kind,
       attackerUid: attacker.uid,
@@ -1422,9 +1868,11 @@
     const desc = kind === "mug"
       ? (eqObj ? ("抢夺明置装备【" + eqObj.icon + " " + eqObj.name + "】") : "盲抽 1 张暗置手牌")
       : "强制交换座位顺位";
+    SFX.play("fight");
     addLog("冲突发生", attacker.charName + "（" + attacker.playerName + "）向 " + defender.charName + "（" + defender.playerName + "）发起【" + desc + "】！");
+    saveState();
     render();
-    showCurtain("冲突响应：请交给 " + defender.playerName + "（" + defender.charName + "）", attacker.charName + " 向你发起" + desc + "，请选择妥协还是迎战！");
+    showCurtainForPlayer(defender, "⚔️ 冲突抉择", attacker.charName + " 向你发起" + desc + "，请选择妥协退让还是拒绝迎战！");
   }
 
   function respondConflict(accept) {
@@ -1434,12 +1882,23 @@
     const defender = state.players.find(x => x.uid === f.defenderUid);
 
     if (accept) {
-      applyConflictReward(attacker, defender, f);
+      const rewardText = applyConflictReward(attacker, defender, f);
       addLog("妥协让步", defender.charName + " 选择退让，未爆发打架。");
+      if (attacker) attacker.actedThisRound = true;
       state.fight = null;
-      state.screen = "action";
-      state.actionTurnIndex++;
-      advanceToNextAliveActionTurn();
+      // 展示公开战报（让全员看到换座/抢夺结果，同时左侧船员顺位已实时更新！）
+      state.publicReport = {
+        title: "🏳️ 冲突和平落幕（妥协退让）",
+        items: [
+          { type: "normal", text: defender.charName + "（" + defender.playerName + "）面对 " + attacker.charName + " 的要求选择了妥协退让。" },
+          { type: "success", text: rewardText }
+        ],
+        nextStep: "next_action"
+      };
+      state.screen = "public_report";
+      SFX.play("click");
+      saveState();
+      render();
       return;
     }
 
@@ -1460,12 +1919,14 @@
       f.voterPointer = 0;
       state.screen = "fight_vote";
       const firstVoter = eligible[0];
+      saveState();
       render();
-      showCurtain("打架站队：请交给 " + firstVoter.playerName + "（" + firstVoter.charName + "）", "你本轮未划船且未打架，可秘密选择支持哪一方或保持中立。");
+      showCurtainForPlayer(firstVoter, "🗳️ 打架秘密站队", "你本轮未划船且未打架，可秘密选择支持哪一方或保持中立。");
     }
   }
 
   function castFightVote(side) {
+    SFX.play("click");
     const f = state.fight;
     if (!f) return;
     const voterUid = f.eligibleVoters[f.voterPointer];
@@ -1477,12 +1938,13 @@
       resolveFightBattle();
     } else {
       const nextVoter = state.players.find(x => x.uid === f.eligibleVoters[f.voterPointer]);
+      saveState();
       render();
-      showCurtain("打架站队：请交给 " + nextVoter.playerName + "（" + nextVoter.charName + "）", "请秘密选择本场打架的站队立场。");
+      showCurtainForPlayer(nextVoter, "🗳️ 打架秘密站队", "请秘密选择本场打架的站队立场。");
     }
   }
 
-  function calcSidePower(uids) {
+  function calcSidePower(uids, reportItems) {
     const isFog = state.currentWeather && state.currentWeather.id === "fog";
     let total = 0;
     const details = [];
@@ -1494,9 +1956,16 @@
       const keptEquips = [];
       p.equips.forEach(eq => {
         if (eq.singleUse && eq.code === "flare") {
-          eqBonus += eq.power;
-          state.players.forEach(allP => { if (allP.alive) allP.forcedThirstByFlare = true; });
-          addLog("信号枪发射", p.charName + " 在打架中击发【🧨 信号枪】获得 +8 武力！强光炙烤使全船船员本轮口渴！");
+          const fireIt = confirm(p.charName + "（" + p.playerName + "）持有一次性武器【🧨 信号枪】(+8 武力，用后弃置且全船本轮口渴)。\n是否在本场打架中击发信号枪？");
+          if (fireIt) {
+            eqBonus += eq.power;
+            state.players.forEach(allP => { if (allP.alive) allP.forcedThirstByFlare = true; });
+            const msg = "🧨 " + p.charName + " 在打架中击发【信号枪】获得 +8 武力！强光炙烤使全船船员本轮口渴！";
+            addLog("信号枪发射", msg);
+            reportItems.push({ type: "danger", text: msg });
+          } else {
+            keptEquips.push(eq);
+          }
         } else {
           const val = isFog && eq.power > 0 ? Math.max(0, eq.power - 1) : eq.power;
           eqBonus += val;
@@ -1515,53 +1984,82 @@
     if (!f) return;
     const attacker = state.players.find(x => x.uid === f.attackerUid);
     const defender = state.players.find(x => x.uid === f.defenderUid);
+    const reportItems = [];
 
-    const sideA = calcSidePower(f.supportersA);
-    const sideD = calcSidePower(f.supportersD);
+    const sideA = calcSidePower(f.supportersA, reportItems);
+    const sideD = calcSidePower(f.supportersD, reportItems);
 
     Array.from(new Set(f.supportersA.concat(f.supportersD))).forEach(uid => {
       const p = state.players.find(x => x.uid === uid);
-      if (p) p.foughtThisRound = true;
+      if (p) {
+        p.foughtThisRound = true;
+        p.stats.fightsJoined += 1;
+      }
     });
 
     const attackerWins = sideA.total > sideD.total;
     const losers = attackerWins ? f.supportersD : f.supportersA;
+    const loserNames = [];
     losers.forEach(uid => {
       const p = state.players.find(x => x.uid === uid);
-      if (p) p.damage += 1;
+      if (p) {
+        p.damage += 1;
+        loserNames.push(p.charName);
+      }
     });
 
+    reportItems.unshift(
+      { type: "normal", text: "⚔️ 进攻阵营：" + sideA.details.join(" + ") + " ＝ 总武力 " + sideA.total },
+      { type: "normal", text: "🛡️ 防守阵营：" + sideD.details.join(" + ") + " ＝ 总武力 " + sideD.total }
+    );
+
     if (attackerWins) {
-      applyConflictReward(attacker, defender, f);
+      const rewardText = applyConflictReward(attacker, defender, f);
+      reportItems.push({ type: "success", text: "🏆 进攻方获胜！" + rewardText });
+    } else {
+      reportItems.push({ type: "success", text: "🛡️ 防守方守住防线（含平局防守胜），进攻方无功而返！" });
     }
+    reportItems.push({ type: "danger", text: "🩸 战败阵营受伤 +1：" + loserNames.join("、") });
 
     addLog(
       "打架结算",
-      "进攻阵营 [" + sideA.details.join(" + ") + " = " + sideA.total + "武力] vs 防守阵营 [" + sideD.details.join(" + ") + " = " + sideD.total + "武力] ➔ " +
-      (attackerWins ? "进攻方胜！" : "防守方守住（含平局防守胜）！") + " 战败方各受 1 点伤。"
+      "进攻 [" + sideA.details.join("+") + "=" + sideA.total + "] vs 防守 [" + sideD.details.join("+") + "=" + sideD.total + "] ➔ " +
+      (attackerWins ? "进攻方胜！" : "防守方胜！") + " 战败方(" + loserNames.join("、") + ")各受 1 点伤。"
     );
 
+    if (attacker) attacker.actedThisRound = true;
     state.fight = null;
-    state.screen = "action";
-    state.actionTurnIndex++;
-    advanceToNextAliveActionTurn();
+    state.publicReport = {
+      title: "⚔️ 全船打架公开战报",
+      items: reportItems,
+      nextStep: "next_action"
+    };
+    state.screen = "public_report";
+    SFX.play("fight");
+    saveState();
+    render();
   }
 
+  // 立即修改 state.players 顺位，确保左侧 UI 实时更新！
   function applyConflictReward(attacker, defender, f) {
-    if (!attacker || !defender) return;
+    if (!attacker || !defender) return "";
     if (f.kind === "mug") {
       if (f.equipUid) {
         const idx = defender.equips.findIndex(e => e.uid === f.equipUid);
         if (idx !== -1) {
           const item = defender.equips.splice(idx, 1)[0];
           attacker.equips.push(item);
-          addLog("抢夺得手", attacker.charName + " 夺走了 " + defender.charName + " 的【" + item.icon + " " + item.name + "】！");
+          const msg = attacker.charName + " 夺走了 " + defender.charName + " 的【" + item.icon + " " + item.name + "】！";
+          addLog("抢夺得手", msg);
+          return msg;
         }
       } else if (defender.hand.length > 0) {
         const rIdx = RNG.nextInt(defender.hand.length);
         const item = defender.hand.splice(rIdx, 1)[0];
         attacker.hand.push(item);
-        addLog("抢夺得手", attacker.charName + " 从 " + defender.charName + " 手中盲抽夺走了 1 张暗置手牌！");
+        const msg = attacker.charName + " 从 " + defender.charName + " 手中盲抽夺走了 1 张暗置手牌！";
+        addLog("抢夺得手", msg);
+        return msg;
       }
     } else if (f.kind === "swap") {
       const idxA = state.players.findIndex(x => x.uid === attacker.uid);
@@ -1570,11 +2068,17 @@
         const tmp = state.players[idxA];
         state.players[idxA] = state.players[idxD];
         state.players[idxD] = tmp;
-        addLog("换座成功", attacker.charName + " 与 " + defender.charName + " 交换了救生艇座位顺位！");
+        attacker.swappedThisRound = true;
+        defender.swappedThisRound = true;
+        const msg = "🔄 换座成功！" + attacker.charName + "（现#" + (idxD + 1) + "）与 " + defender.charName + "（现#" + (idxA + 1) + "）已立刻互换座位，左侧救生艇顺位已更新！";
+        addLog("换座成功", msg);
+        return msg;
       }
     }
+    return "冲突结算完成。";
   }
 
+  // ==================== 10. 航海结算、自动被动喝水与公开战报 ====================
   function startNavigationPhase() {
     if (state.weatherEnabled) {
       const pickedWeather = RNG.weightedPick(WEATHER_TYPES, state.weatherHistory);
@@ -1585,25 +2089,24 @@
       state.currentWeather = null;
     }
 
-    let sternIdx = -1;
+    let sternPlayer = null;
     for (let i = state.players.length - 1; i >= 0; i--) {
       if (state.players[i].alive && !state.players[i].overboard) {
-        sternIdx = i;
+        sternPlayer = state.players[i];
         break;
       }
     }
-    if (sternIdx === -1) {
+    if (!sternPlayer) {
       for (let i = state.players.length - 1; i >= 0; i--) {
-        if (state.players[i].alive) { sternIdx = i; break; }
+        if (state.players[i].alive) { sternPlayer = state.players[i]; break; }
       }
     }
-    if (sternIdx === -1) {
+    if (!sternPlayer) {
       finishGame("全员阵亡");
       return;
     }
 
-    state.navCaptainIdx = sternIdx;
-    const sternPlayer = state.players[sternIdx];
+    state.navCaptainUid = sternPlayer.uid;
 
     if (state.chosenNavPile.length === 0) {
       if (state.navDeck.length === 0) state.navDeck = buildNavDeck(state.players.filter(x => x.alive));
@@ -1617,9 +2120,11 @@
     state.chosenNavPile = [];
     state.screen = "nav";
 
+    saveState();
     render();
-    showCurtain(
-      "阶段三 · 航海结算：请交给船尾 " + sternPlayer.playerName + "（" + sternPlayer.charName + "）",
+    showCurtainForPlayer(
+      sternPlayer,
+      "第 " + state.round + " 天 · 阶段三 船尾掌舵",
       "请秘密查看本轮汇集的航海牌，选择 1 张作为最终海况结果。"
     );
   }
@@ -1627,19 +2132,31 @@
   function resolveNavigationCard(navUid) {
     const card = state.navCandidates.find(c => c.uid === navUid);
     if (!card) return;
-    const sternPlayer = state.players[state.navCaptainIdx];
-    addLog("航海牌公开", "船尾 " + sternPlayer.charName + " 翻出了【" + card.title + "】：" + card.desc);
+    const sternPlayer = state.players.find(x => x.uid === state.navCaptainUid) || state.players[state.players.length - 1];
+    const reportItems = [];
 
+    if (state.currentWeather) {
+      reportItems.push({ type: "normal", text: "本轮天气：【" + state.currentWeather.name + "】— " + state.currentWeather.desc });
+    }
+    const navMsg = "🧭 船尾 " + sternPlayer.charName + " 公开了航海牌【" + card.title + "】：" + card.desc;
+    addLog("航海牌公开", navMsg);
+    reportItems.push({ type: "normal", text: navMsg });
+
+    // 1. 海鸥结算
     let gullGain = card.gull || 0;
     if (gullGain > 0 && state.currentWeather && state.currentWeather.id === "breeze") {
       gullGain += 1;
       addLog("顺风加成", "受【🍃 顺风微醺】影响，额外多发现 1 只海鸥！");
+      reportItems.push({ type: "success", text: "🍃 顺风微醺加成：额外 +1 只海鸥！" });
     }
     if (gullGain > 0) {
       state.gulls += gullGain;
+      SFX.play("gull");
       addLog("海鸥进度", "当前累计海鸥：" + state.gulls + " / 4 只。");
+      reportItems.push({ type: "success", text: "🕊️ 本轮发现 " + gullGain + " 只海鸥！当前进度：" + state.gulls + " / 4 只。" });
     }
 
+    // 2. 落水结算
     const overboardSet = new Set(card.overboardTargets || []);
     if (state.currentWeather && state.currentWeather.id === "storm") {
       const aliveBoat = state.players.filter(p => p.alive && !p.overboard);
@@ -1651,20 +2168,29 @@
     overboardSet.forEach(charId => {
       const p = state.players.find(x => x.alive && x.charId === charId);
       if (!p) return;
+      p.stats.overboardCount += 1;
       const preserverIdx = p.equips.findIndex(e => e.code === "preserver");
       if (p.charId === "frenchy") {
         p.overboard = true;
-        addLog("落水判定", p.charName + " 落水，但凭借【水性极佳】毫发无伤！");
+        const m = "🏊 " + p.charName + " 落水，但凭借【水性极佳】毫发无伤！";
+        addLog("落水判定", m);
+        reportItems.push({ type: "success", text: m });
       } else if (preserverIdx !== -1) {
         p.equips.splice(preserverIdx, 1);
-        addLog("落水判定", p.charName + " 落水，消耗了【🛟 救生圈】免伤并立即回到船上！");
+        const m = "🛟 " + p.charName + " 落水，自动消耗【救生圈】免伤并立刻回船！";
+        addLog("落水判定", m);
+        reportItems.push({ type: "success", text: m });
       } else {
         p.overboard = true;
         p.damage += 1;
-        addLog("落水判定", p.charName + " 跌入海中！受到 1 点溺水伤害。");
+        SFX.play("splash");
+        const m = "🌊 " + p.charName + " 跌入海中！受到 1 点溺水伤害。";
+        addLog("落水判定", m);
+        reportItems.push({ type: "danger", text: m });
       }
     });
 
+    // 3. 口渴结算（含主动喝水 + 自动被动消耗手中淡水）
     const thirstyPlayers = new Set();
     if (card.thirstMode === "targets") {
       (card.thirstTargets || []).forEach(cid => {
@@ -1687,59 +2213,112 @@
       const p = state.players.find(x => x.uid === uid);
       if (!p || !p.alive) return;
       if (p.drankThisRound || p.equips.some(e => e.code === "parasol")) {
-        addLog("口渴免疫", p.charName + " 因喝过淡水或持有遮阳伞，安然度过口渴。");
-      } else if (p.charId === "wong" && !p.wongThirstShieldUsed) {
-        p.wongThirstShieldUsed = true;
-        addLog("角色技能", "黄夫人发动【沉稳统筹】，减免了本局首次口渴伤害！");
+        const m = "⛱️ " + p.charName + " 因已提前喝水或持有遮阳伞，安然度过口渴。";
+        addLog("口渴免疫", m);
+        reportItems.push({ type: "success", text: m });
       } else {
-        p.damage += 1;
-        addLog("口渴伤害", p.charName + " 严重脱水，受到 1 点口渴伤害！");
+        // 自动被动喝水检查
+        const waterIdx = p.hand.findIndex(c => c.code === "water");
+        if (waterIdx !== -1) {
+          p.hand.splice(waterIdx, 1);
+          p.drankThisRound = true;
+          p.stats.waterDrunk += 1;
+          const m = "💧 " + p.charName + " 面临口渴，自动被动消耗手中 1 张【淡水】免除本次伤害！";
+          addLog("被动喝水", m);
+          reportItems.push({ type: "success", text: m });
+        } else if (p.charId === "wong" && !p.wongThirstShieldUsed) {
+          p.wongThirstShieldUsed = true;
+          const m = "🍵 黄夫人发动【沉稳统筹】，减免了本局首次口渴伤害！";
+          addLog("角色技能", m);
+          reportItems.push({ type: "success", text: m });
+        } else {
+          p.damage += 1;
+          const m = "🥵 " + p.charName + " 严重脱水（无淡水），受到 1 点口渴伤害！";
+          addLog("口渴伤害", m);
+          reportItems.push({ type: "danger", text: m });
+        }
       }
     });
 
+    // 4. 雷暴暗流额外溺水
     if (state.currentWeather && state.currentWeather.id === "squall") {
       state.players.forEach(p => {
         if (p.alive && p.overboard && p.charId !== "frenchy") {
           p.damage += 1;
-          addLog("雷暴暗流", "仍漂在海里的 " + p.charName + " 被暗流卷入，额外受到 1 点伤害！");
+          const m = "⛈️ 仍漂在海里的 " + p.charName + " 被雷暴暗流卷入，额外受到 1 点伤害！";
+          addLog("雷暴暗流", m);
+          reportItems.push({ type: "danger", text: m });
         }
       });
     }
 
+    // 5. 伤亡判定与回合重置
     state.players.forEach(p => {
       if (p.alive && p.damage >= p.maxHp) {
         p.alive = false;
         p.overboard = false;
-        addLog("船员阵亡", "💀 " + p.charName + "（" + p.playerName + "）伤势过重不幸阵亡！");
+        const m = "💀 " + p.charName + "（" + p.playerName + "）伤势过重不幸阵亡！";
+        addLog("船员阵亡", m);
+        reportItems.push({ type: "danger", text: m });
       }
       if (p.alive && p.overboard) {
         p.overboard = false;
         addLog("返回救生艇", p.charName + " 在回合结束时爬回了救生艇。");
       }
+      p.actedThisRound = false;
       p.rowedThisRound = false;
       p.foughtThisRound = false;
       p.drankThisRound = false;
       p.kidStoleThisRound = false;
       p.forcedThirstByFlare = false;
+      p.swappedThisRound = false;
     });
 
     const aliveCount = state.players.filter(p => p.alive).length;
+    let nextStep = "next_round";
+    let endReason = "";
     if (state.gulls >= 4) {
-      finishGame("集齐 4 只海鸥，救生艇成功靠岸！");
-      return;
-    }
-    if (aliveCount <= 1) {
-      finishGame("海上幸存者已不足 2 人，航程提前终止！");
-      return;
+      nextStep = "gameover";
+      endReason = "集齐 4 只海鸥，救生艇成功靠岸！";
+    } else if (aliveCount <= 1) {
+      nextStep = "gameover";
+      endReason = "海上幸存者已不足 2 人，航程提前终止！";
     }
 
-    state.round++;
-    startSupplyPhase();
+    state.publicReport = {
+      title: "🧭 第 " + state.round + " 天 · 航海公开战报",
+      items: reportItems,
+      nextStep: nextStep,
+      endReason: endReason
+    };
+    state.screen = "public_report";
+    saveState();
+    render();
+  }
+
+  function continueAfterPublicReport() {
+    SFX.play("click");
+    const rep = state.publicReport;
+    state.publicReport = null;
+    if (!rep) {
+      advanceToNextAliveActionTurn();
+      return;
+    }
+    if (rep.nextStep === "next_action") {
+      advanceToNextAliveActionTurn();
+    } else if (rep.nextStep === "next_round") {
+      state.round++;
+      startSupplyPhase();
+    } else if (rep.nextStep === "gameover") {
+      finishGame(rep.endReason || "航程结束");
+    }
   }
 
   function finishGame(reason) {
     state.screen = "gameover";
     addLog("航程终局", "🏁 游戏结束：" + reason);
+    SFX.play("win");
+    clearSavedGame();
     const drawer = document.getElementById("logDrawer");
     const btn = document.getElementById("toggleLogBtn");
     if (drawer) drawer.classList.add("open");
@@ -1747,9 +2326,9 @@
     render();
   }
 
-  // ==================== 8. 官方原版计分与复盘计算 ====================
+  // ==================== 11. 官方计分与终局趣味高光称号 ====================
   function calculateFinalScores() {
-    return state.players.map((p, seatIdx) => {
+    const scored = state.players.map((p, seatIdx) => {
       const selfSurvival = p.alive ? p.baseScore : 0;
 
       const lovedTarget = state.players.find(x => x.charId === p.loveCharId);
@@ -1760,7 +2339,7 @@
         loveNote = "❤️ 自恋（" + p.charName + "）：" + (p.alive ? ("存活额外 +" + lovePoints) : "已阵亡 +0");
       } else if (lovedTarget) {
         lovePoints = lovedTarget.alive ? lovedTarget.baseScore : 0;
-        loveNote = "❤️ 爱慕 " + lovedTarget.charName + "：" + (lovedTarget.alive ? ("存活 +" + lovePoints) : "已阵亡 +0");
+        loveNote = "❤️ 爱人 " + lovedTarget.charName + "：" + (lovedTarget.alive ? ("存活 +" + lovePoints) : "已阵亡 +0");
       }
 
       const hatedTarget = state.players.find(x => x.charId === p.hateCharId);
@@ -1771,7 +2350,7 @@
         hateNote = "🗡️ 求死（" + p.charName + "）：" + (!p.alive ? ("成功阵亡 +" + hatePoints) : "居然活下来了 +0");
       } else if (hatedTarget) {
         hatePoints = hatedTarget.alive ? -hatedTarget.baseScore : 0;
-        hateNote = "🗡️ 憎恨 " + hatedTarget.charName + "：" + (hatedTarget.alive ? ("对方存活 " + hatePoints) : "对方已亡 +0");
+        hateNote = "🗡️ 仇人 " + hatedTarget.charName + "：" + (hatedTarget.alive ? ("对方存活 " + hatePoints) : "对方已亡 +0");
       }
 
       let treasurePoints = 0;
@@ -1796,13 +2375,41 @@
         hateNote,
         treasurePoints,
         treasureDetails,
-        total
+        total,
+        awards: []
       };
-    }).sort((a, b) => b.total - a.total);
+    });
+
+    // 颁发趣味高光称号
+    const maxConflicts = Math.max.apply(null, scored.map(x => x.player.stats.conflictsInitiated));
+    const maxOverboard = Math.max.apply(null, scored.map(x => x.player.stats.overboardCount));
+    const maxTreasure = Math.max.apply(null, scored.map(x => x.treasurePoints));
+    const maxGifts = Math.max.apply(null, scored.map(x => x.player.stats.giftsGiven));
+
+    scored.forEach(item => {
+      const st = item.player.stats;
+      if (maxConflicts > 0 && st.conflictsInitiated === maxConflicts) item.awards.push("🗡️ 背刺之王");
+      if (maxOverboard > 0 && st.overboardCount === maxOverboard) item.awards.push("🌊 深海水鬼");
+      if (st.fightsJoined === 0 && item.player.alive) item.awards.push("🕊️ 和平鸽");
+      if (maxTreasure > 0 && item.treasurePoints === maxTreasure) item.awards.push("💎 海上首富");
+      if (maxGifts > 0 && st.giftsGiven === maxGifts) item.awards.push("🤝 船上老好人");
+    });
+
+    return scored.sort((a, b) => b.total - a.total);
   }
 
-  // ==================== 9. 页面渲染 ====================
+  // ==================== 12. 页面渲染 ====================
   function renderSetupScreen() {
+    const resumeBanner = hasSavedGame()
+      ? '<div class="highlight-box" style="background:#e7f4ee;border-color:#266b52;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
+          '<div><strong>📂 检测到未完成的本地自动存档！</strong> 可以一键无缝回到刚才的航程。</div>' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button class="btn btn-success btn-sm" type="button" onclick="loadSavedGame()">▶ 继续上一局</button>' +
+            '<button class="btn btn-sm" type="button" onclick="clearSavedGame();render();">清除存档</button>' +
+          "</div>" +
+        "</div>"
+      : "";
+
     const rowsHtml = state.setupRows.map((row, idx) => {
       const options = CHARACTERS.map(c => {
         const usedElsewhere = state.setupRows.some((r, i) => i !== idx && r.charId === c.id);
@@ -1823,9 +2430,10 @@
     return (
       '<div class="card">' +
         '<div class="card-title serif">' +
-          "<span>⛵ 《骇浪惊涛》复古航海版 · 开局船员配置</span>" +
+          "<span>⛵ 《骇浪惊涛》复古航海终极版 · 开局船员配置</span>" +
           '<button class="btn btn-sm" type="button" onclick="randomizeSetupChars()">🎲 随机分配角色</button>' +
         "</div>" +
+        resumeBanner +
         '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:12px;padding:10px 12px;background:#efe4ce;border-radius:8px;border:1px solid #d5c199;">' +
           '<div><label style="font-weight:700;font-size:13.5px;margin-right:6px;">参与人数（4～8人）：</label>' +
           '<select style="width:auto;" onchange="changePlayerCount(this.value)">' +
@@ -1853,14 +2461,16 @@
           '<span class="pill">🧭 已选航海牌：' + state.chosenNavPile.length + " 张</span>" +
           weatherPill +
         "</div>" +
+        '<div style="font-size:12px;color:#cbd7e0;">💡 点击左侧任意船员可查看完整血量、武力、生存分与技能</div>' +
       "</div>"
     );
   }
 
-  // 左侧纵向单列救生艇（简洁无下方小字行）
+  // 左侧纵向单列救生艇（可点击查看完整详情，换座后实时反映新顺位）
   function renderBoatSeats() {
     const rows = state.players.map((p, idx) => {
-      const isActionTurn = state.screen === "action" && idx === state.actionTurnIndex;
+      const meta = getCharMeta(p.charId);
+      const isActionTurn = (state.screen === "action" || state.screen === "trade_setup") && p.uid === state.activeActionUid;
       const remainHp = Math.max(0, p.maxHp - p.damage);
       let dots = "";
       for (let i = 0; i < p.maxHp; i++) {
@@ -1875,7 +2485,7 @@
       const statusCls = !p.alive ? "dead" : (p.overboard ? "water" : "");
 
       return (
-        '<div class="seat-row ' + (isActionTurn ? "active-turn " : "") + (!p.alive ? "dead " : "") + (p.overboard ? "overboard" : "") + '">' +
+        '<div class="seat-row ' + (isActionTurn ? "active-turn " : "") + (!p.alive ? "dead " : "") + (p.overboard ? "overboard" : "") + '" style="--char-theme:' + meta.theme + ';" onclick="openInspectModal(\'' + p.uid + "')\" title=\"点击查看船员详细状态\">" +
           '<div class="seat-rank-badge">' + (idx + 1) + "</div>" +
           avatarHtml(p.charId, "") +
           '<div class="seat-main">' +
@@ -1889,6 +2499,7 @@
             "</div>" +
             '<div class="tag-list">' +
               equipsHtml +
+              (p.swappedThisRound ? '<span class="mini-tag swapped">🔄 刚换座</span>' : "") +
               (p.rowedThisRound ? '<span class="mini-tag fatigue">🛶 疲劳</span>' : "") +
               (p.foughtThisRound ? '<span class="mini-tag fatigue">⚔️ 疲劳</span>' : "") +
               (p.drankThisRound ? '<span class="mini-tag water-ok">💧 已喝水</span>' : "") +
@@ -1909,14 +2520,13 @@
     );
   }
 
-  // 公布爱人、仇人与初始物资（高对比度大卡片展示）
   function renderDealRevealPhase() {
     const p = state.players[state.revealIndex];
     if (!p) return "";
+    const meta = getCharMeta(p.charId);
     const loveName = getCharNameById(p.loveCharId);
     const hateName = getCharNameById(p.hateCharId);
-    const initCards = p.equips.concat(p.hand);
-    const firstCard = initCards[0];
+    const firstCard = p.equips.concat(p.hand)[0];
 
     const loveHint = p.loveCharId === p.charId
       ? "自恋：你自己存活时，个人生存分翻倍！"
@@ -1937,9 +2547,9 @@
       : "";
 
     return (
-      '<div class="card">' +
+      '<div class="card" style="border-color:' + meta.theme + ';">' +
         '<div class="card-title serif">' +
-          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(p.charId, "sm") + "🔒 秘密底牌确认（" + (state.revealIndex + 1) + " / " + state.players.length + "）：" + escapeHtml(p.playerName) + " · " + p.charName + "</span>" +
+          '<span style="display:flex;align-items:center;gap:10px;color:' + meta.theme + ';">' + avatarHtml(p.charId, "sm") + "🔒 秘密底牌确认（" + (state.revealIndex + 1) + " / " + state.players.length + "）：" + escapeHtml(p.playerName) + " · " + p.charName + "</span>" +
         "</div>" +
         '<div class="secret-grid">' +
           '<div class="secret-box love">' +
@@ -1969,6 +2579,7 @@
     const aliveOnBoat = state.players.filter(p => p.alive && !p.overboard);
     const picker = aliveOnBoat[state.supplyPickerIndex];
     if (!picker) return "";
+    const meta = getCharMeta(picker.charId);
     const cardsHtml = state.supplyPool.map(c => (
       '<div class="play-card" onclick="pickSupplyCard(\'' + c.uid + "')\">" +
         '<div class="play-card-title">' + c.icon + " " + c.name + "</div>" +
@@ -1978,9 +2589,9 @@
     )).join("");
 
     return (
-      '<div class="card">' +
+      '<div class="card" style="border-color:' + meta.theme + ';">' +
         '<div class="card-title serif">' +
-          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(picker.charId, "sm") + "📦 阶段一：分物资 — " + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span>" +
+          '<span style="display:flex;align-items:center;gap:10px;color:' + meta.theme + ';">' + avatarHtml(picker.charId, "sm") + "📦 阶段一：分物资 — " + escapeHtml(picker.playerName) + "（" + picker.charName + "）</span>" +
         "</div>" +
         '<p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-muted);">请从下方剩余的 ' + state.supplyPool.length + " 张物资中秘密挑选 1 张，其余按船头到船尾顺位传递：</p>" +
         '<div class="card-grid">' + cardsHtml + "</div>" +
@@ -1989,8 +2600,9 @@
   }
 
   function renderActionPhase() {
-    const p = state.players[state.actionTurnIndex];
+    const p = getActiveActor();
     if (!p) return "";
+    const meta = getCharMeta(p.charId);
     const others = state.players.filter(x => x.alive && x.uid !== p.uid);
 
     if (state.rowPeekCards.length > 0) {
@@ -2002,13 +2614,20 @@
         "</div>"
       )).join("");
       return (
-        '<div class="card">' +
+        '<div class="card" style="border-color:' + meta.theme + ';">' +
           '<div class="card-title serif"><span>🛶 ' + p.charName + "（" + escapeHtml(p.playerName) + "）正在秘密查看航海牌</span></div>" +
           '<p style="margin:0 0 8px;font-size:13.5px;color:var(--ink-muted);">选择 1 张暗置放入船尾航海结算堆，其余放回牌堆底：</p>' +
           '<div class="card-grid">' + peekHtml + "</div>" +
         "</div>"
       );
     }
+
+    const secretPanel = state.actionSecretVisible
+      ? '<div class="highlight-box" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#fff8e8;">' +
+          '<div>❤️ <strong>秘密爱人：</strong><span style="color:var(--emerald);font-weight:800;">' + getCharNameById(p.loveCharId) + '</span> ｜ 🗡️ <strong>秘密仇人：</strong><span style="color:var(--crimson);font-weight:800;">' + getCharNameById(p.hateCharId) + "</span></div>" +
+          '<button class="btn btn-sm" type="button" onclick="toggleActionSecret()">🙈 隐藏底牌</button>' +
+        "</div>"
+      : "";
 
     const handHtml = p.hand.length
       ? p.hand.map(c => (
@@ -2052,13 +2671,20 @@
     }).join("");
 
     return (
-      '<div class="card">' +
+      '<div class="card" style="border-color:' + meta.theme + ';">' +
         '<div class="card-title serif">' +
-          '<span style="display:flex;align-items:center;gap:10px;">' + avatarHtml(p.charId, "sm") + "🎯 阶段二：行动回合 — " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
-          '<span style="font-size:12.5px;color:var(--ink-muted);font-family:sans-serif;">❤️ 爱人：' + getCharNameById(p.loveCharId) + " ｜ 🗡️ 仇人：" + getCharNameById(p.hateCharId) + "</span>" +
+          '<span style="display:flex;align-items:center;gap:10px;color:' + meta.theme + ';">' + avatarHtml(p.charId, "sm") + "🎯 阶段二：行动回合 — " + p.charName + "（" + escapeHtml(p.playerName) + "）</span>" +
+          '<button class="btn btn-sm" type="button" onclick="toggleActionSecret()">' + (state.actionSecretVisible ? "🙈 隐藏底牌" : "👁️ 查看我的底牌") + "</button>" +
         "</div>" +
+        secretPanel +
         '<div style="margin-bottom:12px;">' +
-          '<div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">🃏 你的暗置手牌（仅你可见，随时可使用消耗品）：</div>' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+            '<span style="font-weight:700;font-size:13.5px;">🃏 你的暗置手牌（随时可使用消耗品）：</span>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn btn-sm" type="button" onclick="openGiftMode()">🎁 赠送物资</button>' +
+              '<button class="btn btn-sm" type="button" onclick="openExchangeMode()">🤝 交换物资</button>' +
+            "</div>" +
+          "</div>" +
           '<div class="card-grid">' + handHtml + "</div>" +
           kidSkillHtml +
         "</div>" +
@@ -2069,10 +2695,80 @@
             '<button class="btn" type="button" onclick="passAction()">⏭️ 什么都不做（保留打架站队资格）</button>' +
           "</div>" +
           '<div style="background:#f3ead7;padding:10px 12px;border-radius:8px;border:1px solid #d5c199;">' +
-            '<div style="font-weight:700;font-size:13px;margin-bottom:4px;">⚔️ 或向其他船员发起抢夺 / 换座（对方拒绝将触发全船打架）：</div>' +
+            '<div style="font-weight:700;font-size:13px;margin-bottom:4px;">⚔️ 或向其他船员发起抢夺 / 换座（换座本回合立刻生效）：</div>' +
             targetActionsHtml +
           "</div>" +
         "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderTradeSetupPhase() {
+    const t = state.trade;
+    if (!t) return "";
+    const p = state.players.find(x => x.uid === t.fromUid);
+    if (!p) return "";
+    const allCards = p.equips.concat(p.hand);
+    const others = state.players.filter(x => x.alive && x.uid !== p.uid);
+    const isGift = t.mode === "gift";
+
+    const cardsHtml = allCards.map(c => {
+      const sel = c.uid === t.selectedCardUid;
+      return (
+        '<div class="play-card" style="' + (sel ? "border:2.5px solid #1b4d6e;background:#eef7fc;" : "") + '" onclick="selectTradeCard(\'' + c.uid + "')\">" +
+          '<div class="play-card-title">' + (sel ? "✅ " : "") + c.icon + " " + c.name + (c.type === "equip" ? "（明置）" : "（暗置）") + "</div>" +
+          '<div class="play-card-desc">' + c.desc + "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    const targetsHtml = others.map(o => (
+      '<button class="btn ' + (isGift ? "btn-success" : "btn-primary") + '" type="button" onclick="' + (isGift ? "confirmGiftTo" : "sendExchangeOffer") + '(\'' + o.uid + "')\">" +
+        (isGift ? "🎁 送给 " : "🤝 向 ") + o.charName + "（" + escapeHtml(o.playerName) + (isGift ? "）" : "）发起交换") +
+      "</button>"
+    )).join("");
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title serif">' +
+          "<span>" + (isGift ? "🎁 赠送物资（自由操作，不消耗行动）" : "🤝 发起物资交换（自由操作，不消耗行动）") + "</span>" +
+          '<button class="btn btn-sm" type="button" onclick="cancelTrade()">返回行动</button>' +
+        "</div>" +
+        '<div style="font-weight:700;font-size:13.5px;">第一步：选择你要拿出的 1 张物资</div>' +
+        '<div class="card-grid" style="margin-bottom:14px;">' + cardsHtml + "</div>" +
+        '<div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">第二步：选择目标船员</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + targetsHtml + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderTradeRespondPhase() {
+    const t = state.trade;
+    if (!t) return "";
+    const fromP = state.players.find(x => x.uid === t.fromUid);
+    const toP = state.players.find(x => x.uid === t.targetUid);
+    if (!fromP || !toP) return "";
+    const offered = findCardOnPlayer(fromP, t.selectedCardUid);
+    const myCards = toP.equips.concat(toP.hand);
+
+    const myCardsHtml = myCards.map(c => (
+      '<div class="play-card" onclick="respondExchange(true,\'' + c.uid + "')\">" +
+        '<div class="play-card-title">' + c.icon + " " + c.name + (c.type === "equip" ? "（明置）" : "（暗置）") + "</div>" +
+        '<div class="play-card-desc">' + c.desc + "</div>" +
+        '<div style="margin-top:8px;font-size:12px;color:var(--emerald);font-weight:700;">用此牌完成交换 ➔</div>' +
+      "</div>"
+    )).join("");
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title serif"><span>🤝 物资交换回应 — ' + toP.charName + "（" + escapeHtml(toP.playerName) + "）</span></div>" +
+        '<div class="highlight-box">' +
+          "<strong>" + fromP.charName + "（" + escapeHtml(fromP.playerName) + "）</strong> 向你展示了他愿意拿出的物资：" +
+          '<div style="font-size:18px;font-weight:900;margin-top:6px;color:#1b4d6e;">' + (offered ? (offered.icon + " " + offered.name + "（" + offered.desc + "）") : "") + "</div>" +
+        "</div>" +
+        '<div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">如果你同意交换，请点击下方你的 1 张物资完成互换：</div>' +
+        '<div class="card-grid" style="margin-bottom:14px;">' + myCardsHtml + "</div>" +
+        '<button class="btn btn-danger" type="button" onclick="respondExchange(false,null)">❌ 拒绝此次交换</button>' +
       "</div>"
     );
   }
@@ -2085,7 +2781,7 @@
     const eqObj = f.equipUid ? defender.equips.find(e => e.uid === f.equipUid) : null;
     const targetDesc = f.kind === "mug"
       ? (eqObj ? ("你的明置装备【" + eqObj.icon + " " + eqObj.name + "】") : "你的 1 张暗置手牌")
-      : "与你交换座位顺位";
+      : "与你交换座位顺位（本回合立刻生效）";
 
     return (
       '<div class="card">' +
@@ -2128,7 +2824,7 @@
   }
 
   function renderNavPhase() {
-    const sternPlayer = state.players[state.navCaptainIdx];
+    const sternPlayer = state.players.find(x => x.uid === state.navCaptainUid);
     if (!sternPlayer) return "";
     const cardsHtml = state.navCandidates.map(c => (
       '<div class="play-card" onclick="resolveNavigationCard(\'' + c.uid + "')\">" +
@@ -2149,19 +2845,38 @@
     );
   }
 
+  function renderPublicReportPhase() {
+    const rep = state.publicReport;
+    if (!rep) return "";
+    const itemsHtml = rep.items.map(it => (
+      '<div class="report-item ' + (it.type || "") + '">' + escapeHtml(it.text) + "</div>"
+    )).join("");
+
+    return (
+      '<div class="card">' +
+        '<div class="card-title serif"><span>📢 ' + escapeHtml(rep.title) + "</span><span style=\"font-size:12.5px;color:var(--ink-muted);font-family:sans-serif;\">全员公开信息 · 可放桌中围观</span></div>" +
+        '<div style="margin-bottom:16px;">' + itemsHtml + "</div>" +
+        '<button class="btn btn-primary" type="button" style="width:100%;padding:12px;font-size:15.5px;" onclick="continueAfterPublicReport()">▶ 全员已看完战报，继续航程</button>' +
+      "</div>"
+    );
+  }
+
   function renderGameOverScreen() {
     const rankings = calculateFinalScores();
     const rankRows = rankings.map((r, idx) => {
       const p = r.player;
       const equipsText = p.equips.length ? p.equips.map(e => e.icon + e.name).join("、") : "无";
       const handText = p.hand.length ? p.hand.map(h => h.icon + h.name).join("、") : "无";
+      const awardsHtml = r.awards.length
+        ? '<div style="margin-top:4px;">' + r.awards.map(a => '<span class="award-badge">' + a + "</span>").join("") + "</div>"
+        : "";
       return (
         '<tr style="' + (idx === 0 ? "background:#fcf3d9;" : "") + '">' +
           "<td><strong>第 " + (idx + 1) + " 名</strong></td>" +
           '<td><div style="display:flex;align-items:center;gap:8px;">' + avatarHtml(p.charId, "sm") +
             "<div><strong>#" + r.finalSeat + " " + p.charName + "</strong>（" + escapeHtml(p.playerName) + "）<br/>" +
             '<span style="font-size:12px;color:' + (p.alive ? "var(--emerald)" : "var(--crimson)") + ';">' +
-            (p.alive ? ("⛵ 存活（伤" + p.damage + "/" + p.maxHp + "）") : "💀 已阵亡") + "</span></div></div></td>" +
+            (p.alive ? ("⛵ 存活（伤" + p.damage + "/" + p.maxHp + "）") : "💀 已阵亡") + "</span>" + awardsHtml + "</div></div></td>" +
           "<td>❤️ 爱人：<strong>" + getCharNameById(p.loveCharId) + "</strong><br/>🗡️ 仇人：<strong>" + getCharNameById(p.hateCharId) + "</strong></td>" +
           "<td><div>生存分：+" + r.selfSurvival + "</div><div>" + r.loveNote + "</div><div>" + r.hateNote + "</div>" +
             "<div>宝物分：+" + r.treasurePoints + (r.treasureDetails.length ? (" [" + r.treasureDetails.join(", ") + "]") : "") + "</div></td>" +
@@ -2174,12 +2889,15 @@
     return (
       '<div class="card">' +
         '<div class="card-title serif">' +
-          "<span>🏆 航程终局复盘与官方计分总表</span>" +
-          '<button class="btn btn-primary" type="button" onclick="state.screen=\'setup\';render();">🔄 再开一局</button>' +
+          "<span>🏆 航程终局复盘、趣味称号与官方计分总表</span>" +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+            '<button class="btn btn-rules" type="button" onclick="rematchSamePlayers()">🎲 原班人马再来一局</button>' +
+            '<button class="btn btn-primary" type="button" onclick="backToSetupWithConfirm()">⚙️ 重新配置人数/昵称</button>' +
+          "</div>" +
         "</div>" +
         '<div class="highlight-box">本局共航行 <strong>' + state.round + "</strong> 天，累计集齐 <strong>" + state.gulls + "</strong> 只海鸥 🕊️。顶部【📜 航海日志】已自动展开完整时间轴供全员复盘！</div>" +
         '<div style="overflow-x:auto;"><table class="review-table"><thead><tr>' +
-          "<th>名次</th><th>最终座位与船员状态</th><th>秘密爱人与仇人底牌</th><th>官方原版计分拆解</th><th>最终总分</th><th>终局装备与手牌全景</th>" +
+          "<th>名次</th><th>最终座位与高光称号</th><th>秘密爱人与仇人底牌</th><th>官方原版计分拆解</th><th>最终总分</th><th>终局装备与手牌全景</th>" +
         "</tr></thead><tbody>" + rankRows + "</tbody></table></div>" +
       "</div>"
     );
@@ -2201,9 +2919,12 @@
       if (state.screen === "deal_reveal") phaseHtml = renderDealRevealPhase();
       else if (state.screen === "supply") phaseHtml = renderSupplyPhase();
       else if (state.screen === "action") phaseHtml = renderActionPhase();
+      else if (state.screen === "trade_setup") phaseHtml = renderTradeSetupPhase();
+      else if (state.screen === "trade_respond") phaseHtml = renderTradeRespondPhase();
       else if (state.screen === "fight_response") phaseHtml = renderFightResponsePhase();
       else if (state.screen === "fight_vote") phaseHtml = renderFightVotePhase();
       else if (state.screen === "nav") phaseHtml = renderNavPhase();
+      else if (state.screen === "public_report") phaseHtml = renderPublicReportPhase();
 
       root.innerHTML = renderStatusBanner() +
         '<div class="workspace-split">' +
@@ -2217,19 +2938,34 @@
 
   // 暴露内联事件处理函数到全局
   window.toggleLogDrawer = toggleLogDrawer;
+  window.toggleSound = toggleSound;
   window.toggleFullscreen = toggleFullscreen;
   window.openRulesModal = openRulesModal;
   window.closeRulesModal = closeRulesModal;
+  window.openInspectModal = openInspectModal;
+  window.closeInspectModal = closeInspectModal;
   window.dismissCurtain = dismissCurtain;
+  window.loadSavedGame = loadSavedGame;
+  window.clearSavedGame = clearSavedGame;
   window.changePlayerCount = changePlayerCount;
   window.updateSetupName = updateSetupName;
   window.updateSetupChar = updateSetupChar;
   window.randomizeSetupChars = randomizeSetupChars;
   window.startGame = startGame;
+  window.rematchSamePlayers = rematchSamePlayers;
+  window.backToSetupWithConfirm = backToSetupWithConfirm;
   window.nextRevealPlayer = nextRevealPlayer;
   window.pickSupplyCard = pickSupplyCard;
+  window.toggleActionSecret = toggleActionSecret;
   window.useConsumable = useConsumable;
   window.kidStealAction = kidStealAction;
+  window.openGiftMode = openGiftMode;
+  window.openExchangeMode = openExchangeMode;
+  window.selectTradeCard = selectTradeCard;
+  window.cancelTrade = cancelTrade;
+  window.confirmGiftTo = confirmGiftTo;
+  window.sendExchangeOffer = sendExchangeOffer;
+  window.respondExchange = respondExchange;
   window.startRowAction = startRowAction;
   window.confirmRowPick = confirmRowPick;
   window.passAction = passAction;
@@ -2237,6 +2973,7 @@
   window.respondConflict = respondConflict;
   window.castFightVote = castFightVote;
   window.resolveNavigationCard = resolveNavigationCard;
+  window.continueAfterPublicReport = continueAfterPublicReport;
   window.render = render;
   window.state = state;
 
