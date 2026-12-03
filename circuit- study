@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FEF08A" />
+  <title>Circuit Analysis Master Hub — Full-Course Bilingual Concepts &amp; English Problem Bank</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN for LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Fixed 22px warm yellow safe-area top bar for iPad Safari full-screen ergonomics */
+    .safe-top-bar {
+      height: max(22px, env(safe-area-inset-top));
+      background-color: #FEF08A;
+    }
+
+    /* Subtle custom scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Prevent KaTeX display math from causing horizontal page overflow */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 0.45rem 0 !important;
+    }
+    .katex {
+      font-size: 1.02em;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- 1. Fixed 22px Warm Yellow Top Safe-Area Bar -->
+  <div class="safe-top-bar w-full shrink-0 border-b border-yellow-300 flex items-center justify-center select-none z-50">
+    <span class="text-[10px] font-semibold tracking-widest text-yellow-900/80 uppercase">
+      Circuit Analysis Master Hub • 6 Modules • 30 Problems
+    </span>
+  </div>
+
+  <!-- 2. Main Split-Screen Container -->
+  <div class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden max-w-[1680px] w-full mx-auto">
+
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside class="w-full lg:w-[340px] xl:w-[360px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/90 flex flex-col lg:h-full lg:overflow-y-auto custom-scroll p-4 sm:p-5 gap-4">
+
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold text-slate-900 truncate">Circuit Analysis Master Hub</h1>
+          <p class="text-[11px] text-slate-500 truncate">Full-Course Bilingual Concepts &amp; English Bank</p>
+        </div>
+      </div>
+
+      <!-- Overall Progress Card -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-semibold text-slate-700">Course Mastery (总进度)</span>
+          <span id="global-progress-text" class="font-bold text-indigo-600">0 / 30</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden mb-3">
+          <div id="global-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportProgress()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition flex items-center justify-center gap-1">
+            <span>⬇️</span> Export .json
+          </button>
+          <button onclick="document.getElementById('import-file-input').click()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition flex items-center justify-center gap-1">
+            <span>⬆️</span> Import .json
+          </button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importProgress(event)" />
+        </div>
+      </div>
+
+      <!-- Workspace Mode Toggle: Problem Bank vs Bilingual Cheat Sheet -->
+      <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+        <button id="mode-btn-questions" onclick="setViewMode('questions')" class="py-2 px-2 rounded-lg text-xs font-semibold transition text-center">
+          📝 Practice Bank
+        </button>
+        <button id="mode-btn-cheatsheet" onclick="setViewMode('cheatsheet')" class="py-2 px-2 rounded-lg text-xs font-semibold transition text-center">
+          📖 Bilingual Sheet
+        </button>
+      </div>
+
+      <!-- 6 Course Modules Navigation -->
+      <div class="flex flex-col gap-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 mb-0.5">
+          Modules (课程模块)
+        </div>
+        <div id="module-nav" class="flex flex-col gap-1.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Filter Pills (Visible in Practice Bank mode) -->
+      <div id="filter-section" class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter Status</span>
+          <button onclick="resetProgress()" class="text-[11px] text-rose-500 hover:text-rose-600 font-medium">Reset All</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setFilter('all')" id="flt-all" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition">All (<span id="cnt-all">0</span>)</button>
+          <button onclick="setFilter('unattempted')" id="flt-unattempted" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition">Unattempted (<span id="cnt-unattempted">0</span>)</button>
+          <button onclick="setFilter('review')" id="flt-review" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition">📌 Review (<span id="cnt-review">0</span>)</button>
+          <button onclick="setFilter('mastered')" id="flt-mastered" class="px-2.5 py-1 rounded-full text-[11px] font-semibold transition">✅ Mastered (<span id="cnt-mastered">0</span>)</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== RIGHT FOCUSED WORKSPACE ==================== -->
+    <main class="flex-1 lg:h-full lg:overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8 bg-slate-50/90">
+      <div class="max-w-3xl w-full mx-auto flex flex-col gap-5 pb-10">
+
+        <!-- Module Header Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="active-mod-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700">Module 1</span>
+              <span id="active-mod-ppts" class="text-xs text-slate-400 font-medium">02–05 Q</span>
+            </div>
+            <h2 id="active-mod-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1">DC Foundations &amp; R/L/C</h2>
+          </div>
+          <button onclick="toggleViewMode()" id="quick-sheet-btn" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 text-slate-700 text-xs font-semibold shadow-sm transition">
+            📖 Open Bilingual Sheet
+          </button>
+        </div>
+
+        <!-- VIEW A: Practice Bank (One Focused English Question Card at a time) -->
+        <div id="view-questions" class="flex flex-col gap-4">
+          <!-- Top Question Navigation Bar -->
+          <div class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div id="q-dots" class="flex items-center gap-1.5 flex-wrap"></div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-prev" onclick="prevQuestion()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition disabled:opacity-40" title="Keyboard: Left Arrow">
+                ← Prev
+              </button>
+              <button id="btn-rand" onclick="randomQuestion()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+                🎲 Random
+              </button>
+              <button id="btn-next" onclick="nextQuestion()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm shadow-indigo-200 disabled:opacity-40" title="Keyboard: Right Arrow">
+                Next →
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Question Card -->
+          <div id="question-card-mount"></div>
+        </div>
+
+        <!-- VIEW B: Bilingual Formula & Concept Cheat Sheet -->
+        <div id="view-cheatsheet" class="hidden flex-col gap-3">
+          <div class="bg-indigo-50/70 border border-indigo-200/70 rounded-2xl px-4 py-3 text-xs text-indigo-900 flex items-center justify-between">
+            <span><strong>Bilingual Concept &amp; Formula Guide (中英双语核心概念与公式)</strong> — Review key formulas before practicing.</span>
+          </div>
+          <div id="cheatsheet-mount" class="grid grid-cols-1 gap-3"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification (Never use alert/confirm) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg" id="toast-msg">Notice</div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. Clean Inline SVG Diagrams
+       ========================================================================= */
+    const SVGS = {
+      opampAc: `<svg viewBox="0 0 420 150" class="w-full max-w-lg mx-auto h-auto"><rect width="420" height="150" rx="10" fill="#F8FAFC"/><path d="M35,120 L370,120 M35,75 L60,75 M110,75 L165,75 M215,75 L255,75 M135,75 L135,92 M135,104 L135,120 M135,75 L135,28 L175,28 M225,28 L335,28 L335,85 M250,75 L250,55 M250,43 L250,28 M255,95 L235,95 L235,120 M315,85 L365,85" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="35" cy="97" r="14" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="35" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">+</text><text x="35" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">−</text><text x="14" y="100" font-size="11" font-weight="600" fill="#4F46E5">v_s</text><rect x="60" y="67" width="50" height="16" rx="4" fill="#FFF" stroke="#0F172A" stroke-width="1.6"/><text x="85" y="79" text-anchor="middle" font-size="9.5" font-weight="600">10 kΩ</text><rect x="165" y="67" width="50" height="16" rx="4" fill="#FFF" stroke="#0F172A" stroke-width="1.6"/><text x="190" y="79" text-anchor="middle" font-size="9.5" font-weight="600">10 kΩ</text><rect x="175" y="20" width="50" height="16" rx="4" fill="#FFF" stroke="#0F172A" stroke-width="1.6"/><text x="200" y="32" text-anchor="middle" font-size="9.5" font-weight="600">20 kΩ</text><line x1="123" y1="92" x2="147" y2="92" stroke="#059669" stroke-width="2.2"/><line x1="123" y1="104" x2="147" y2="104" stroke="#059669" stroke-width="2.2"/><text x="117" y="102" text-anchor="end" font-size="9.5" font-weight="600" fill="#059669">0.2 µF</text><line x1="238" y1="43" x2="262" y2="43" stroke="#059669" stroke-width="2.2"/><line x1="238" y1="55" x2="262" y2="55" stroke="#059669" stroke-width="2.2"/><text x="267" y="53" font-size="9.5" font-weight="600" fill="#059669">0.1 µF</text><polygon points="255,60 255,110 315,85" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="265" y="79" font-size="11" font-weight="700" fill="#B45309">−</text><text x="265" y="100" font-size="11" font-weight="700" fill="#B45309">+</text><text x="372" y="89" font-size="11" font-weight="700" fill="#4F46E5">v_o</text></svg>`,
+
+      opampNonInv: `<svg viewBox="0 0 380 140" class="w-full max-w-md mx-auto h-auto"><rect width="380" height="140" rx="10" fill="#F8FAFC"/><path d="M40,120 L330,120 M40,52 L115,52 M40,52 L40,70 M40,100 L40,120 M115,82 L95,82 L95,120 M95,92 L175,92 M235,92 L290,92 L290,67 M175,67 L325,67 M175,92 L175,112 L235,112 L235,92" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="40" cy="85" r="15" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="40" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">+</text><text x="40" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">−</text><text x="16" y="88" font-size="11" font-weight="600" fill="#4F46E5">v_s</text><polygon points="115,40 115,94 175,67" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/><text x="125" y="57" font-size="11" font-weight="700" fill="#B45309">+</text><text x="125" y="84" font-size="11" font-weight="700" fill="#B45309">−</text><rect x="82" y="96" width="26" height="18" rx="3" fill="#FFF" stroke="#0F172A" stroke-width="1.5"/><text x="95" y="109" text-anchor="middle" font-size="9.5" font-weight="600">R</text><rect x="188" y="104" width="34" height="15" rx="3" fill="#FFF" stroke="#0F172A" stroke-width="1.5"/><text x="205" y="115" text-anchor="middle" font-size="9.5" font-weight="600">R</text><line x1="200" y1="84" x2="200" y2="100" stroke="#059669" stroke-width="2.2"/><line x1="210" y1="84" x2="210" y2="100" stroke="#059669" stroke-width="2.2"/><text x="205" y="80" text-anchor="middle" font-size="9.5" font-weight="600" fill="#059669">C</text><text x="332" y="71" font-size="11" font-weight="700" fill="#4F46E5">v_o</text></svg>`,
+
+      bridgeAc: `<svg viewBox="0 0 380 155" class="w-full max-w-md mx-auto h-auto"><rect width="380" height="155" rx="10" fill="#F8FAFC"/><path d="M55,24 L225,24 M55,134 L225,134 M55,24 L55,60 M55,96 L55,134" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="55" cy="78" r="18" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="55" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">10∠0°</text><polygon points="225,24 140,79 225,134 310,79" fill="none" stroke="#334155" stroke-width="2"/><line x1="140" y1="79" x2="310" y2="79" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/><text x="165" y="45" text-anchor="end" font-size="10.5" font-weight="700" fill="#0F172A">R1 = 5 kΩ</text><text x="285" y="45" text-anchor="start" font-size="10.5" font-weight="700" fill="#0F172A">R2 = 8 kΩ</text><text x="165" y="120" text-anchor="end" font-size="10.5" font-weight="700" fill="#D97706">XL1 = j2.5 kΩ</text><text x="285" y="120" text-anchor="start" font-size="10.5" font-weight="700" fill="#D97706">XL2 = j4 kΩ</text><rect x="195" y="69" width="60" height="20" rx="5" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/><text x="225" y="83" text-anchor="middle" font-size="10" font-weight="700" fill="#065F46">XC = −j5k</text></svg>`,
+
+      maxPower: `<svg viewBox="0 0 380 135" class="w-full max-w-md mx-auto h-auto"><rect width="380" height="135" rx="10" fill="#F8FAFC"/><path d="M50,110 L320,110 M50,35 L85,35 M145,35 L210,35 M270,35 L320,35 M50,35 L50,55 M50,91 L50,110 M178,35 L178,52 M178,94 L178,110 M320,35 L320,52 M320,94 L320,110" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="50" cy="73" r="18" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="50" y="77" text-anchor="middle" font-size="10" font-weight="700" fill="#4F46E5">10∠0°</text><rect x="85" y="25" width="60" height="20" rx="4" fill="#FFF" stroke="#0F172A" stroke-width="1.6"/><text x="115" y="39" text-anchor="middle" font-size="10.5" font-weight="600">4 Ω</text><rect x="148" y="52" width="60" height="42" rx="5" fill="#FFF" stroke="#059669" stroke-width="1.6"/><text x="178" y="77" text-anchor="middle" font-size="10.5" font-weight="600" fill="#065F46">8 − j6 Ω</text><rect x="210" y="25" width="60" height="20" rx="4" fill="#FFF" stroke="#D97706" stroke-width="1.6"/><text x="240" y="39" text-anchor="middle" font-size="10.5" font-weight="600" fill="#B45309">j5 Ω</text><rect x="295" y="52" width="50" height="42" rx="5" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/><text x="320" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">Z_L</text></svg>`,
+
+      powerTriangle: `<svg viewBox="0 0 360 145" class="w-full max-w-md mx-auto h-auto"><rect width="360" height="145" rx="10" fill="#F8FAFC"/><polygon points="50,118 255,118 255,28" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2" stroke-linejoin="round"/><polyline points="243,118 243,106 255,106" fill="none" stroke="#64748B" stroke-width="1.5"/><text x="152" y="135" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0F172A">Real Power P = 4054.3 W</text><text x="264" y="75" font-size="11" font-weight="600" fill="#4F46E5">Q_L = 5405.8 VAR</text><text x="132" y="64" text-anchor="middle" font-size="11" font-weight="600" fill="#059669" transform="rotate(-24 132 64)">S = 6757.2 VA</text><line x1="242" y1="36" x2="242" y2="110" stroke="#10B981" stroke-width="2" stroke-dasharray="4 3"/><text x="234" y="82" text-anchor="end" font-size="10.5" font-weight="600" fill="#059669">Shunt C cancels Q_L</text></svg>`,
+
+      wattmeter: `<svg viewBox="0 0 400 140" class="w-full max-w-lg mx-auto h-auto"><rect width="400" height="140" rx="10" fill="#F8FAFC"/><path d="M45,115 L340,115 M45,35 L78,35 M182,35 L215,35 M270,35 L340,35 M45,35 L45,56 M45,92 L45,115 M340,35 L340,52 M340,98 L340,115" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="45" cy="74" r="18" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="45" y="78" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4F46E5">150V</text><rect x="78" y="24" width="104" height="22" rx="5" fill="#FFF" stroke="#64748B" stroke-width="1.6"/><text x="130" y="39" text-anchor="middle" font-size="10.5" font-weight="600">12 Ω + j10 Ω</text><rect x="215" y="18" width="55" height="72" rx="7" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 2"/><text x="242" y="13" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">Wattmeter</text><line x1="215" y1="35" x2="270" y2="35" stroke="#B45309" stroke-width="2.2"/><line x1="262" y1="35" x2="262" y2="115" stroke="#D97706" stroke-width="1.6"/><rect x="310" y="52" width="60" height="46" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/><text x="340" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065F46">8 − j6 Ω</text></svg>`,
+
+      bodeReverse: `<svg viewBox="0 0 420 185" class="w-full max-w-lg mx-auto h-auto"><rect width="420" height="185" rx="10" fill="#F8FAFC"/><line x1="48" y1="20" x2="48" y2="152" stroke="#64748B" stroke-width="1.6"/><line x1="48" y1="152" x2="395" y2="152" stroke="#64748B" stroke-width="1.6"/><line x1="48" y1="46" x2="388" y2="46" stroke="#CBD5E1" stroke-dasharray="4 3"/><text x="42" y="50" text-anchor="end" font-size="10" font-weight="600" fill="#475569">40 dB</text><text x="42" y="155" text-anchor="end" font-size="10" font-weight="600" fill="#475569">0 dB</text><line x1="120" y1="46" x2="120" y2="152" stroke="#94A3B8" stroke-dasharray="3 3"/><line x1="215" y1="46" x2="215" y2="152" stroke="#94A3B8" stroke-dasharray="3 3"/><line x1="295" y1="88" x2="295" y2="152" stroke="#94A3B8" stroke-dasharray="3 3"/><text x="60" y="169" text-anchor="middle" font-size="10" fill="#64748B">0.1</text><text x="120" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">1</text><text x="215" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">5</text><text x="295" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">20</text><text x="380" y="169" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">ω (log)</text><polyline points="55,103 120,46 215,46 295,88 365,160" fill="none" stroke="#4F46E5" stroke-width="2.6" stroke-linejoin="round"/><circle cx="120" cy="46" r="4" fill="#4F46E5"/><circle cx="215" cy="46" r="4" fill="#4F46E5"/><circle cx="295" cy="88" r="4" fill="#4F46E5"/><text x="64" y="68" font-size="10" font-weight="700" fill="#059669">+20 dB/dec</text><text x="167" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">0 dB/dec</text><text x="260" y="64" font-size="10" font-weight="700" fill="#D97706">−20 dB/dec</text><text x="336" y="120" font-size="10" font-weight="700" fill="#E11D48">−40 dB/dec</text></svg>`,
+
+      seriesRLC: `<svg viewBox="0 0 380 125" class="w-full max-w-md mx-auto h-auto"><rect width="380" height="125" rx="10" fill="#F8FAFC"/><path d="M50,100 L330,100 L330,36 L300,36 M50,100 L50,84 M50,52 L50,36 L85,36 M145,36 L175,36 M235,36 L275,36" stroke="#334155" stroke-width="1.8" fill="none"/><circle cx="50" cy="68" r="16" fill="#FFF" stroke="#4F46E5" stroke-width="1.8"/><text x="50" y="72" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4F46E5">E</text><rect x="85" y="26" width="60" height="20" rx="4" fill="#FFF" stroke="#0F172A" stroke-width="1.6"/><text x="115" y="40" text-anchor="middle" font-size="11" font-weight="700">R</text><rect x="175" y="26" width="60" height="20" rx="4" fill="#FFF" stroke="#D97706" stroke-width="1.6"/><text x="205" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">L</text><line x1="275" y1="22" x2="275" y2="50" stroke="#059669" stroke-width="2.4"/><line x1="286" y1="22" x2="286" y2="50" stroke="#059669" stroke-width="2.4"/><line x1="286" y1="36" x2="300" y2="36" stroke="#334155" stroke-width="1.8"/><text x="280" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">C</text><text x="190" y="88" text-anchor="middle" font-size="10.5" font-weight="600" fill="#4F46E5">At Resonance: XL = XC, Z = R, VL = VC = Qs·E</text></svg>`
+    };
+
+    /* =========================================================================
+       2. Full 6-Module Curriculum Data (Bilingual Concepts + 30 English Problems)
+       ========================================================================= */
+    const MODULES = [
+      {
+        id: 'm1',
+        short: '1. DC & R/L/C',
+        title: 'DC Foundations & R/L/C',
+        zhTitle: '直流基础、定理与电容电感',
+        ppts: '02–05 Q',
+        concepts: [
+          { en: 'Equivalent Circuits & Loading', zh: '等效电路与负载效应', formula: '$$V_{\\text{loaded}} = V_{Th}\\frac{R_L}{R_{Th}+R_L}$$', tip: 'Two equivalent circuits produce the same external terminal response. Connecting a meter draws current and alters the measured value (Loading Effect / 负载效应).' },
+          { en: 'Parallel Resistance & KCL', zh: '并联电阻与基尔霍夫电流定律', formula: '$$\\frac{1}{R_T} = \\sum \\frac{1}{R_i},\\quad \\sum I_{\\text{in}} = \\sum I_{\\text{out}}$$', tip: 'Total parallel resistance is always smaller than the smallest branch resistor (并联总电阻必小于最小支路电阻).' },
+          { en: 'Thévenin, Norton & Max Power (DC)', zh: '直流戴维南、诺顿与最大功率传输', formula: '$$I_N = \\frac{V_{Th}}{R_{Th}},\\quad R_L = R_{Th} \\Rightarrow P_{\\max} = \\frac{V_{Th}^2}{4R_{Th}}$$', tip: 'Thévenin = voltage source in series with R; Norton = current source in parallel with R.' },
+          { en: 'Superposition Linearity', zh: '叠加定理线性条件', formula: '$$I = I\' + I\'\'\\quad (\\text{Linear circuits only})$$', tip: 'Cannot be applied to nonlinear circuits or directly to power $P = I^2 R$ (不适用于非线性电路或直接叠加功率).' },
+          { en: 'Capacitors, Inductors & Time Constant', zh: '电容电感串并联与时间常数', formula: '$$C_{\\text{ser}} = \\frac{C_1 C_2}{C_1+C_2},\\quad L_{\\text{par}} = \\frac{L_1 L_2}{L_1+L_2},\\quad \\tau = RC \\text{ or } \\frac{L}{R}$$', tip: 'Capacitors combine opposite to resistors; inductors combine like resistors. 50% charge occurs at $0.693\\tau < 1\\tau$ (达到50%充电时间小于一个时间常数).' }
+        ],
+        questions: [
+          {
+            id: 'm1q1', type: 'mcq', tag: '04 Q Theorems',
+            prompt: 'A signal generator has an output voltage of $2.0\\text{ V}$ with no load. When a $600\\ \\Omega$ load is connected to it, the output drops to $1.0\\text{ V}$. What are the Thévenin voltage $V_{Th}$ and Thévenin resistance $R_{Th}$ of the generator?',
+            options: ['V_Th = 1.0 V, R_Th = 300 Ω', 'V_Th = 2.0 V, R_Th = 600 Ω', 'V_Th = 2.0 V, R_Th = 1200 Ω', 'V_Th = 4.0 V, R_Th = 600 Ω'],
+            correctIdx: 1,
+            hint: 'No-load voltage equals $V_{Th}$ (空载电压即戴维南电压). When output drops to exactly half under load, $R_L$ must equal $R_{Th}$ by voltage division.',
+            steps: [
+              'Open-circuit (no-load) voltage directly gives $V_{Th} = 2.0\\text{ V}$.',
+              'With $R_L = 600\\ \\Omega$, $V_L = V_{Th}\\frac{R_L}{R_{Th}+R_L} = 1.0\\text{ V} = \\frac{1}{2}V_{Th}$.',
+              'Therefore $\\frac{600}{R_{Th}+600} = \\frac{1}{2} \\implies R_{Th} = 600\\ \\Omega$.'
+            ],
+            answer: '$V_{Th} = 2.0\\text{ V},\\ R_{Th} = 600\\ \\Omega$'
+          },
+          {
+            id: 'm1q2', type: 'mcq', tag: '03 Q Series-Parallel',
+            prompt: 'The effect of changing a measured quantity due to connecting a measuring instrument (such as a voltmeter) to a circuit is called:',
+            options: ['Clipping', 'Distortion', 'Loading', 'Loss of precision'],
+            correctIdx: 2,
+            hint: 'A real voltmeter has finite internal resistance and draws current in parallel with the element being measured (测量仪表接入改变原电路状态称为负载效应).',
+            steps: [
+              'Connecting a voltmeter places its internal resistance in parallel with the measured component.',
+              'This reduces the effective resistance and lowers the voltage across that branch — known as the **loading effect (负载效应)**.'
+            ],
+            answer: 'Loading'
+          },
+          {
+            id: 'm1q3', type: 'mcq', tag: '04 Q Theorems',
+            prompt: 'The superposition theorem CANNOT be applied to:',
+            options: ['Circuits with more than two sources', 'Nonlinear circuits', 'Circuits with current sources', 'Circuits with ideal sources'],
+            correctIdx: 1,
+            hint: 'Superposition relies strictly on additivity and homogeneity (叠加定理仅适用于线性电路，不适用于非线性电路或功率计算).',
+            steps: [
+              'Superposition requires linearity ($f(x_1+x_2) = f(x_1)+f(x_2)$).',
+              'Therefore it cannot be applied to **nonlinear circuits** (or nonlinear quantities like power $P=I^2R$).'
+            ],
+            answer: 'Nonlinear circuits'
+          },
+          {
+            id: 'm1q4', type: 'mcq', tag: '05 Q Cap + Ind',
+            prompt: 'If a $0.015\\ \\mu\\text{F}$ capacitor is connected in series with a $6800\\text{ pF}$ capacitor, what is the total capacitance? Also, in an RC charging circuit, how long does it take to reach 50% of final charge?',
+            options: ['1568 pF; exactly 1τ', '4678 pF; less than 1τ', '6815 pF; greater than 1τ', '21.8 nF; less than 1τ'],
+            correctIdx: 1,
+            hint: 'Convert both to pF ($0.015\\ \\mu\\text{F} = 15000\\text{ pF}$) and use product-over-sum. Recall that $1\\tau$ reaches $63.2\\%$ of final value (1个时间常数达到63.2%).',
+            steps: [
+              'Convert units: $C_1 = 0.015\\ \\mu\\text{F} = 15000\\text{ pF}$, $C_2 = 6800\\text{ pF}$.',
+              'Series capacitance: $C_T = \\frac{15000 \\times 6800}{15000 + 6800} \\approx 4678.9\\text{ pF} \\approx 4678\\text{ pF}$.',
+              'At $t = 1\\tau$, charge reaches $63.2\\% > 50\\%$, so 50% is reached in **less than one time constant** ($0.693\\tau$).'
+            ],
+            answer: '$4678\\text{ pF}$; less than $1\\tau$'
+          },
+          {
+            id: 'm1q5', type: 'mcq', tag: '05 Q Cap + Ind',
+            prompt: 'What is the total inductance of a $270\\ \\mu\\text{H}$ inductor connected in parallel with a $1.2\\text{ mH}$ inductor?',
+            options: ['220 µH', '271 µH', '599 µH', '1.47 mH'],
+            correctIdx: 0,
+            hint: 'Inductors in parallel follow the same product-over-sum rule as parallel resistors. Convert $1.2\\text{ mH} = 1200\\ \\mu\\text{H}$.',
+            steps: [
+              'Convert to common units: $L_1 = 270\\ \\mu\\text{H}$, $L_2 = 1.2\\text{ mH} = 1200\\ \\mu\\text{H}$.',
+              'Parallel inductance: $L_T = \\frac{L_1 L_2}{L_1 + L_2} = \\frac{270 \\times 1200}{270 + 1200} = 220.4\\ \\mu\\text{H} \\approx 220\\ \\mu\\text{H}$.'
+            ],
+            answer: '$220\\ \\mu\\text{H}$'
+          }
+        ]
+      },
+      {
+        id: 'm2',
+        short: '2. Op Amps',
+        title: 'Operational Amplifiers & Oscillators',
+        zhTitle: '运算放大器与正弦振荡器',
+        ppts: '16 & 16x Op Amps',
+        concepts: [
+          { en: 'Ideal Op Amp Rules (Virtual Short & Open)', zh: '理想运放：虚短与虚断', formula: '$$v_+ = v_-\\ (\\text{Virtual Short}),\\quad i_+ = i_- = 0\\ (\\text{Virtual Open})$$', tip: 'Valid in the linear region with negative feedback ($-V_{CC} \\le v_o \\le V_{CC}$). Ideal $A=\\infty, R_i=\\infty, R_o=0$.' },
+          { en: 'Inverting & Non-Inverting Amplifiers', zh: '反相与同相比例放大器', formula: '$$A_{\\text{inv}} = -\\frac{Z_f}{Z_1},\\quad A_{\\text{non-inv}} = 1 + \\frac{Z_f}{Z_1}$$', tip: 'Works in both DC ($R$) and AC phasor domain ($Z$). Voltage follower has $v_o = v_i$ (unity gain buffer).' },
+          { en: 'Summing, Difference & Instrumentation Amp', zh: '加法、差分与仪表放大器', formula: '$$v_o = -R_f\\sum\\frac{v_k}{R_k},\\quad v_{o,\\text{diff}} = \\frac{R_2}{R_1}(v_2 - v_1)$$', tip: 'Instrumentation amp adds non-inverting buffers before the difference stage to achieve very high input impedance and CMRR.' },
+          { en: 'Capacitance Multiplier', zh: '电容倍增器', formula: '$$C_{eq} = \\left(1 + \\frac{R_2}{R_1}\\right)C$$', tip: 'Simulates a large capacitor on an IC using a small physical $C$ and resistor ratio.' },
+          { en: 'Barkhausen Criteria & Wien-Bridge Oscillator', zh: '巴克豪森准则与文氏电桥振荡器', formula: '$$f_o = \\frac{1}{2\\pi RC},\\quad \\text{Gain } A = 1 + \\frac{R_f}{R_g} \\ge 3 \\implies R_f = 2R_g$$', tip: 'Sustained oscillation requires loop gain $\\ge 1$ and total loop phase shift $= 0^\\circ$ (环路增益≥1，总相移为0°).' }
+        ],
+        questions: [
+          {
+            id: 'm2q1', type: 'open', tag: '16 Op Amps Example',
+            prompt: 'Determine $v_o(t)$ for the AC op amp circuit shown if $v_s(t) = 3\\cos(1000t)\\text{ V}$.',
+            svg: 'opampAc',
+            hint: 'Convert capacitors to impedance at $\\omega = 1000\\text{ rad/s}$ ($0.2\\ \\mu\\text{F} \\to -j5\\text{ k}\\Omega$, $0.1\\ \\mu\\text{F} \\to -j10\\text{ k}\\Omega$). Apply KCL at node 1 ($\\mathbf{V}_1$) and node 2 (virtual ground $0\\text{ V}$).',
+            steps: [
+              'Phasor impedances at $\\omega = 1000$: $Z_{C1} = \\frac{1}{j1000(0.2\\mu)} = -j5\\text{ k}\\Omega$, $Z_{C2} = -j10\\text{ k}\\Omega$, $\\mathbf{V}_s = 3\\angle 0^\\circ\\text{ V}$.',
+              'KCL at node 2 (virtual ground $0\\text{ V}$): $\\frac{\\mathbf{V}_1 - 0}{10} = \\frac{0 - \\mathbf{V}_o}{-j10} \\implies \\mathbf{V}_1 = -j\\mathbf{V}_o$.',
+              'KCL at node 1 (in kΩ): $\\frac{3 - \\mathbf{V}_1}{10} = \\frac{\\mathbf{V}_1}{-j5} + \\frac{\\mathbf{V}_1}{10} + \\frac{\\mathbf{V}_1 - \\mathbf{V}_o}{20} \\implies 6 = (5 + j4)\\mathbf{V}_1 - \\mathbf{V}_o$.',
+              'Substitute $\\mathbf{V}_1 = -j\\mathbf{V}_o$: $6 = (3 - j5)\\mathbf{V}_o \\implies \\mathbf{V}_o = \\frac{6}{3 - j5} = 1.029\\angle 59.04^\\circ\\text{ V}$.'
+            ],
+            answer: '$v_o(t) = 1.029\\cos(1000t + 59.04^\\circ)\\text{ V}$'
+          },
+          {
+            id: 'm2q2', type: 'open', tag: '16 Op Amps You Solve',
+            prompt: 'Compute the closed-loop gain and phase shift for the non-inverting RC op amp circuit shown, given $R = 10\\text{ k}\\Omega$, $C = 1\\ \\mu\\text{F}$, and $\\omega = 1000\\text{ rad/s}$.',
+            svg: 'opampNonInv',
+            hint: 'This is a non-inverting amplifier with $Z_1 = R$ and $Z_f = R \\parallel \\frac{1}{j\\omega C}$. Use $\\mathbf{G} = 1 + \\frac{Z_f}{Z_1}$ (同相放大器复阻抗公式).',
+            steps: [
+              'Calculate $\\omega RC = (1000)(10\\times 10^3)(1\\times 10^{-6}) = 10$.',
+              'Feedback impedance: $\\mathbf{Z}_f = R \\parallel \\frac{1}{j\\omega C} = \\frac{R}{1 + j\\omega RC} = \\frac{R}{1 + j10}$.',
+              'Closed-loop gain: $\\mathbf{G} = 1 + \\frac{\\mathbf{Z}_f}{R} = 1 + \\frac{1}{1 + j10} = 1 + \\frac{1 - j10}{101} = \\frac{102 - j10}{101}$.',
+              'Convert to polar: $|\\mathbf{G}| = \\frac{\\sqrt{102^2 + 10^2}}{101} = 1.0147$, $\\theta = -\\tan^{-1}(10/102) = -5.6^\\circ$.'
+            ],
+            answer: 'Gain $= 1.0147$, Phase shift $= -5.6^\\circ$'
+          },
+          {
+            id: 'm2q3', type: 'open', tag: '16 Op Amps Example',
+            prompt: 'An inverting AC op amp has an input branch of $R_1$ in series with $C_1$, and a feedback branch of $R_2$ in parallel with $C_2$. Compute the closed-loop gain and phase shift if $R_1 = R_2 = 10\\text{ k}\\Omega$, $C_1 = 2\\ \\mu\\text{F}$, $C_2 = 1\\ \\mu\\text{F}$, and $\\omega = 200\\text{ rad/s}$.',
+            hint: 'Find $\\mathbf{Z}_i = R_1 + \\frac{1}{j\\omega C_1}$ and $\\mathbf{Z}_f = R_2 \\parallel \\frac{1}{j\\omega C_2}$, then evaluate $\\mathbf{G} = -\\mathbf{Z}_f / \\mathbf{Z}_i$.',
+            steps: [
+              'Express impedances: $\\mathbf{Z}_i = \\frac{1 + j\\omega R_1 C_1}{j\\omega C_1}$, $\\mathbf{Z}_f = \\frac{R_2}{1 + j\\omega R_2 C_2}$.',
+              'Gain formula: $\\mathbf{G} = -\\frac{\\mathbf{Z}_f}{\\mathbf{Z}_i} = \\frac{-j\\omega C_1 R_2}{(1 + j\\omega R_1 C_1)(1 + j\\omega R_2 C_2)}$.',
+              'Compute products: $\\omega R_1 C_1 = 200(10^4)(2\\times 10^{-6}) = 4$; $\\omega R_2 C_2 = 2$; $\\omega C_1 R_2 = 4$.',
+              'Evaluate: $\\mathbf{G} = \\frac{-j4}{(1 + j4)(1 + j2)} = \\frac{4\\angle -90^\\circ}{(4.123\\angle 75.96^\\circ)(2.236\\angle 63.43^\\circ)} = 0.434\\angle 130.6^\\circ$.'
+            ],
+            answer: '$\\mathbf{G} = 0.434\\angle 130.6^\\circ$'
+          },
+          {
+            id: 'm2q4', type: 'open', tag: '16 Op Amps Design',
+            prompt: 'Design a Wien-bridge oscillator circuit to oscillate at $f_o = 100\\text{ kHz}$. Specify suitable values for $R$, $C$, $R_f$, and $R_g$.',
+            hint: 'Use $f_o = \\frac{1}{2\\pi RC}$ to find the $RC$ product, pick a standard $R$ (e.g., $10\\text{ k}\\Omega$), and set $R_f = 2R_g$ to satisfy the gain $\\ge 3$ Barkhausen criterion.',
+            steps: [
+              'Calculate required $RC$ product: $RC = \\frac{1}{2\\pi f_o} = \\frac{1}{2\\pi (100\\times 10^3)} = 1.59\\times 10^{-6}\\text{ s}$.',
+              'Select a standard resistor $R = R_1 = R_2 = 10\\text{ k}\\Omega$.',
+              'Solve for capacitance: $C = C_1 = C_2 = \\frac{1.59\\times 10^{-6}}{10^4} = 159\\text{ pF}$.',
+              'For sustained oscillation, non-inverting gain $1 + R_f/R_g = 3 \\implies R_f = 2R_g$. Choose $R_g = 10\\text{ k}\\Omega$ and $R_f = 20\\text{ k}\\Omega$.'
+            ],
+            answer: '$R = 10\\text{ k}\\Omega,\\ C = 159\\text{ pF},\\ R_g = 10\\text{ k}\\Omega,\\ R_f = 20\\text{ k}\\Omega$'
+          }
+        ]
+      },
+      {
+        id: 'm3',
+        short: '3. Mesh, Nodal & Δ-Y',
+        title: 'AC Mesh, Nodal, Bridge & Δ-Y',
+        zhTitle: '交流网孔、节点、电桥与星三角变换',
+        ppts: '17, 18, 20, 23 Tutorials',
+        concepts: [
+          { en: 'AC Source Conversion', zh: '交流电源等效变换', formula: '$$\\mathbf{E} = \\mathbf{I}\\mathbf{Z} \\iff \\mathbf{I} = \\frac{\\mathbf{E}}{\\mathbf{Z}}$$', tip: 'Voltage source in series with $\\mathbf{Z}$ converts to current source in parallel with the same $\\mathbf{Z}$.' },
+          { en: 'Mesh & Supermesh Analysis', zh: '网孔与超网孔分析', formula: '$$\\text{KVL around each loop; Current source between 2 meshes} \\Rightarrow \\text{Supermesh}$$', tip: 'When a current source is shared by two meshes, form a Supermesh around both and add the KCL constraint equation.' },
+          { en: 'Nodal & Supernode Analysis', zh: '节点电压与超节点分析', formula: '$$\\sum \\mathbf{Y}_{ii}\\mathbf{V}_i - \\sum \\mathbf{Y}_{ij}\\mathbf{V}_j = \\sum \\mathbf{I}_s$$', tip: 'When a voltage source connects two non-reference nodes, enclose both in a Supernode and add $\\mathbf{V}_1 - \\mathbf{V}_2 = \\mathbf{E}$.' },
+          { en: 'AC Bridge Balance Condition', zh: '交流电桥平衡条件', formula: '$$\\mathbf{Z}_1\\mathbf{Z}_4 = \\mathbf{Z}_2\\mathbf{Z}_3 \\quad (\\text{or } \\mathbf{Y}_1\\mathbf{Y}_4 = \\mathbf{Y}_2\\mathbf{Y}_3)$$', tip: 'When balanced, the middle branch carries zero current ($\\mathbf{I}_{Z5} = 0$) and has zero voltage ($\\mathbf{V}_{Z5} = 0$).' },
+          { en: 'Δ-Y & Y-Δ Conversions', zh: '星三角阻抗变换', formula: '$$\\mathbf{Z}_1 = \\frac{\\mathbf{Z}_B\\mathbf{Z}_C}{\\mathbf{Z}_A+\\mathbf{Z}_B+\\mathbf{Z}_C},\\quad \\text{Balanced: } \\mathbf{Z}_Y = \\frac{\\mathbf{Z}_\\Delta}{3}$$', tip: 'Use Δ-Y conversion to simplify unbalanced bridge networks that are neither series nor parallel.' }
+        ],
+        questions: [
+          {
+            id: 'm3q1', type: 'open', tag: '17 Mesh Supermesh',
+            prompt: 'In a 4-mesh AC circuit: Mesh 1 has $10\\angle 0^\\circ\\text{ V}$, $8\\ \\Omega$ (shared with Mesh 3), and $-j2\\ \\Omega$ (shared with Mesh 2, voltage $\\mathbf{V}_o$ across it). Mesh 2 has a $3\\angle 0^\\circ\\text{ A}$ upward current source on its right edge and $j5\\ \\Omega$ (shared with Mesh 4). Meshes 3 and 4 share a $4\\angle 0^\\circ\\text{ A}$ upward current source, with $-j4\\ \\Omega$ in Mesh 3 and $6\\ \\Omega$ in Mesh 4. Find $\\mathbf{V}_o$.',
+            hint: 'Notice $\\mathbf{I}_2 = -3\\text{ A}$ directly. Meshes 3 and 4 form a Supermesh with constraint $\\mathbf{I}_4 = \\mathbf{I}_3 + 4$. Solve the $2\\times 2$ system for $\\mathbf{I}_1$ and $\\mathbf{I}_3$.',
+            steps: [
+              'Mesh 2 current is fixed by the outer current source: $\\mathbf{I}_2 = -3\\text{ A}$.',
+              'Mesh 1 KVL: $(8 - j2)\\mathbf{I}_1 + j2\\mathbf{I}_2 - 8\\mathbf{I}_3 = 10 \\implies (8 - j2)\\mathbf{I}_1 - 8\\mathbf{I}_3 = 10 + j6$.',
+              'Supermesh (Meshes 3 & 4) KVL + constraint $\\mathbf{I}_4 = \\mathbf{I}_3 + 4$: $-8\\mathbf{I}_1 + (14 + j)\\mathbf{I}_3 = -24 - j35$.',
+              'Using Cramer\'s rule: $\\Delta = 50 - j20$, $\\Delta_1 = -58 - j186 \\implies \\mathbf{I}_1 = 3.618\\angle 274.5^\\circ\\text{ A}$.',
+              'Output voltage: $\\mathbf{V}_o = -j2(\\mathbf{I}_1 - \\mathbf{I}_2) = 9.756\\angle 222.32^\\circ\\text{ V}$.'
+            ],
+            answer: '$\\mathbf{V}_o = 9.756\\angle 222.32^\\circ\\text{ V}$'
+          },
+          {
+            id: 'm3q2', type: 'open', tag: '18 Nodal Supernode',
+            prompt: 'A circuit has a $3\\angle 0^\\circ\\text{ A}$ source feeding node 1, which connects to ground via $-j3\\ \\Omega$. A $10\\angle 45^\\circ\\text{ V}$ voltage source (in parallel with a $4\\ \\Omega$ resistor) connects node 1 (+) to node 2 (−). Node 2 connects to ground via $j6\\ \\Omega$ in parallel with $12\\ \\Omega$. Use nodal analysis to find $\\mathbf{V}_1$ and $\\mathbf{V}_2$.',
+            hint: 'Nodes 1 and 2 form a Supernode (the $4\\ \\Omega$ resistor in parallel with the voltage source is bypassed in the supernode KCL). Add the voltage constraint $\\mathbf{V}_1 - \\mathbf{V}_2 = 10\\angle 45^\\circ$.',
+            steps: [
+              'Supernode KCL: $3 = \\frac{\\mathbf{V}_1}{-j3} + \\frac{\\mathbf{V}_2}{j6} + \\frac{\\mathbf{V}_2}{12}$.',
+              'Multiply by 12: $36 = j4\\mathbf{V}_1 + (1 - j2)\\mathbf{V}_2$.',
+              'Supernode voltage constraint: $\\mathbf{V}_1 = \\mathbf{V}_2 + 10\\angle 45^\\circ$.',
+              'Substitute and solve: $\\mathbf{V}_2 = 31.41\\angle -87.18^\\circ\\text{ V}$, $\\mathbf{V}_1 = 25.78\\angle -70.48^\\circ\\text{ V}$.'
+            ],
+            answer: '$\\mathbf{V}_1 = 25.78\\angle -70.48^\\circ\\text{ V},\\ \\mathbf{V}_2 = 31.41\\angle -87.18^\\circ\\text{ V}$'
+          },
+          {
+            id: 'm3q3', type: 'open', tag: '18 Nodal Dependent Source',
+            prompt: 'A circuit is driven by $20\\cos(4t)\\text{ V}$ in series with $10\\ \\Omega$ to node 1. Node 1 connects to ground via a $0.1\\text{ F}$ capacitor (downward current $i_x$) and to node 2 via a $1\\text{ H}$ inductor. Node 2 has an upward CCCS $2i_x$ and a $0.5\\text{ H}$ inductor to ground. Find $i_x(t)$.',
+            hint: 'At $\\omega = 4\\text{ rad/s}$, convert $0.1\\text{ F} \\to -j2.5\\ \\Omega$, $1\\text{ H} \\to j4\\ \\Omega$, $0.5\\text{ H} \\to j2\\ \\Omega$. Express $\\mathbf{I}_x = \\mathbf{V}_1 / (-j2.5)$ in node 2\'s KCL.',
+            steps: [
+              'Node 1 KCL: $\\frac{20 - \\mathbf{V}_1}{10} = \\frac{\\mathbf{V}_1}{-j2.5} + \\frac{\\mathbf{V}_1 - \\mathbf{V}_2}{j4} \\implies (1 + j1.5)\\mathbf{V}_1 + j2.5\\mathbf{V}_2 = 20$.',
+              'Node 2 KCL with $\\mathbf{I}_x = \\frac{\\mathbf{V}_1}{-j2.5}$: $\\frac{2\\mathbf{V}_1}{-j2.5} + \\frac{\\mathbf{V}_1 - \\mathbf{V}_2}{j4} = \\frac{\\mathbf{V}_2}{j2} \\implies 11\\mathbf{V}_1 + 15\\mathbf{V}_2 = 0$.',
+              'Solve matrix: $\\Delta = 15 - j5$, $\\Delta_1 = 300 \\implies \\mathbf{V}_1 = 18.97\\angle 18.43^\\circ\\text{ V}$.',
+              'Find $\\mathbf{I}_x = \\frac{18.97\\angle 18.43^\\circ}{2.5\\angle -90^\\circ} = 7.59\\angle 108.4^\\circ\\text{ A}$.'
+            ],
+            answer: '$i_x(t) = 7.59\\cos(4t + 108.4^\\circ)\\text{ A}$'
+          },
+          {
+            id: 'm3q4', type: 'open', tag: '23 Tutorial Bridge',
+            prompt: 'Consider the AC bridge circuit shown ($R_1 = 5\\text{ k}\\Omega$, $R_2 = 8\\text{ k}\\Omega$, $X_{L1} = j2.5\\text{ k}\\Omega$, $X_{L2} = j4\\text{ k}\\Omega$, middle capacitor $X_C = -j5\\text{ k}\\Omega$). (a) Is the bridge balanced? (b) Find the current through $X_C$ and the voltage across $X_C$.',
+            svg: 'bridgeAc',
+            hint: 'Check the cross-product condition $\\mathbf{Z}_1\\mathbf{Z}_4 = \\mathbf{Z}_2\\mathbf{Z}_3$ (对角阻抗乘积相等即电桥平衡).',
+            steps: [
+              '(a) Check balance: $\\mathbf{Z}_1\\mathbf{Z}_4 = (5\\text{ k}\\Omega)(j4\\text{ k}\\Omega) = j20\\text{ M}\\Omega^2$; $\\mathbf{Z}_2\\mathbf{Z}_3 = (8\\text{ k}\\Omega)(j2.5\\text{ k}\\Omega) = j20\\text{ M}\\Omega^2$.',
+              'Since $\\mathbf{Z}_1\\mathbf{Z}_4 = \\mathbf{Z}_2\\mathbf{Z}_3$, the bridge is **balanced**.',
+              '(b) Because the bridge is balanced, the two middle nodes are at the exact same potential: $I_C = 0\\text{ A}$ and $V_C = 0\\text{ V}$.'
+            ],
+            answer: '(a) Yes, balanced; (b) $I_C = 0\\text{ A},\\ V_C = 0\\text{ V}$'
+          },
+          {
+            id: 'm3q5', type: 'open', tag: '20 Star-Delta You Solve',
+            prompt: 'A bridge network driven by $45\\angle 30^\\circ\\text{ V}$ has upper arms $j4\\ \\Omega$ and $-j3\\ \\Omega$, middle branch $8 + j5\\ \\Omega$, and lower arms $5 - j2\\ \\Omega$ and $10\\ \\Omega$. Using Δ-Y conversion, find the total source current $\\mathbf{I}$.',
+            hint: 'Convert the upper Δ ($j4$, $-j3$, $8+j5$) into an equivalent Y ($\mathbf{Z}_1, \mathbf{Z}_2, \mathbf{Z}_3$), then combine series/parallel branches to get $\\mathbf{Z}_T$.',
+            steps: [
+              'Sum of upper Δ impedances: $\\mathbf{Z}_\\Sigma = j4 - j3 + (8 + j5) = 8 + j6 = 10\\angle 36.87^\\circ\\ \\Omega$.',
+              'Compute Y branches: $\\mathbf{Z}_{top} = \\frac{(j4)(-j3)}{8+j6} = \\frac{12}{10\\angle 36.87^\\circ} = 0.96 - j0.72\\ \\Omega$; $\\mathbf{Z}_{left} = \\frac{(j4)(8+j5)}{8+j6}$; $\\mathbf{Z}_{right} = \\frac{(-j3)(8+j5)}{8+j6}$.',
+              'Combine $(\\mathbf{Z}_{left} + 5 - j2) \\parallel (\\mathbf{Z}_{right} + 10)$ and add $\\mathbf{Z}_{top}$ to get $\\mathbf{Z}_T = 4.714\\angle -3.8^\\circ\\ \\Omega$.',
+              'Source current: $\\mathbf{I} = \\frac{45\\angle 30^\\circ}{4.714\\angle -3.8^\\circ} = 9.546\\angle 33.8^\\circ\\text{ A}$.'
+            ],
+            answer: '$\\mathbf{I} = 9.546\\angle 33.8^\\circ\\text{ A}$'
+          }
+        ]
+      },
+      {
+        id: 'm4',
+        short: '4. Theorems & Max P',
+        title: 'AC Theorems & Max Power Transfer',
+        zhTitle: '交流叠加、戴维南/诺顿与最大功率传输',
+        ppts: '19, 21, 23 Network',
+        concepts: [
+          { en: 'AC Superposition (Multi-Frequency)', zh: '不同频率源的叠加定理', formula: '$$v_o(t) = v_{\\text{DC}} + v_{\\omega_1}(t) + v_{\\omega_2}(t)$$', tip: 'Each frequency has its own reactance ($j\\omega L, 1/j\\omega C$). Solve separately in phasor domain and sum ONLY in the time domain (必须在时域叠加).' },
+          { en: 'AC Thévenin & Dependent Sources', zh: '交流戴维南与受控源处理', formula: '$$\\mathbf{Z}_{Th} = \\frac{\\mathbf{E}_g}{\\mathbf{I}_g} \\text{ or } \\frac{\\mathbf{V}_{oc}}{\\mathbf{I}_{sc}}$$', tip: 'Never turn off dependent sources! Use an external test source or open-circuit/short-circuit ratio.' },
+          { en: 'AC Norton Equivalent', zh: '交流诺顿等效电路', formula: '$$\\mathbf{I}_N = \\mathbf{I}_{sc} = \\frac{\\mathbf{E}_{Th}}{\\mathbf{Z}_{Th}},\\quad \\mathbf{Z}_N = \\mathbf{Z}_{Th}$$', tip: 'Valid only at a single operating frequency since reactances depend on $\\omega$.' },
+          { en: 'AC Maximum Power Transfer', zh: '交流最大功率传输（共轭匹配）', formula: '$$\\mathbf{Z}_L = \\mathbf{Z}_{Th}^* = R_{Th} - jX_{Th},\\quad P_{\\max} = \\frac{|V_{Th,\\text{peak}}|^2}{8R_{Th}} = \\frac{|V_{Th,\\text{rms}}|^2}{4R_{Th}}$$', tip: 'For a purely resistive load ($X_L = 0$), maximum power occurs when $R_L = |\\mathbf{Z}_{Th}| = \\sqrt{R_{Th}^2 + X_{Th}^2}$.' }
+        ],
+        questions: [
+          {
+            id: 'm4q1', type: 'open', tag: '19 Superposition Multi-Freq',
+            prompt: 'A circuit has three sources at different frequencies: $10\\cos(2t)\\text{ V}$ (left, series with $2\\text{ H}$), $2\\sin(5t)\\text{ A}$ (middle, upward), and $5\\text{ V DC}$ (right, series with $4\\ \\Omega$). Between the middle and right nodes is a $1\\ \\Omega$ resistor (voltage $v_o$, + on left) and a $0.1\\text{ F}$ capacitor to ground. Find $v_o(t)$.',
+            hint: 'Solve three separate circuits: (1) DC ($L$ short, $C$ open), (2) $\\omega = 2\\text{ rad/s}$, (3) $\\omega = 5\\text{ rad/s}$. Sum the three time-domain results.',
+            steps: [
+              'DC ($5\\text{ V}$ only): $2\\text{ H}$ is short, $0.1\\text{ F}$ is open $\\implies v_1 = -\\frac{1}{1+4}(5) = -1\\text{ V}$.',
+              'AC1 ($\\omega = 2$, $10\\angle 0^\\circ\\text{ V}$): $j\\omega L = j4\\ \\Omega$, $1/j\\omega C = -j5\\ \\Omega$. $\\mathbf{Z} = -j5 \\parallel 4 = 2.439 - j1.951\\ \\Omega$. Voltage divider gives $\\mathbf{V}_2 = 2.498\\angle -30.79^\\circ\\text{ V}$.',
+              'AC2 ($\\omega = 5$, $2\\angle -90^\\circ\\text{ A}$): $j\\omega L = j10\\ \\Omega$, $1/j\\omega C = -j2\\ \\Omega$. Current divider gives $\\mathbf{V}_3 = 2.328\\angle -80^\\circ\\text{ V} \\to 2.33\\sin(5t + 10^\\circ)\\text{ V}$.',
+              'Total time-domain sum: $v_o(t) = -1 + 2.498\\cos(2t - 30.79^\\circ) + 2.33\\sin(5t + 10^\\circ)\\text{ V}$.'
+            ],
+            answer: '$v_o(t) = -1 + 2.498\\cos(2t - 30.79^\\circ) + 2.33\\sin(5t + 10^\\circ)\\text{ V}$'
+          },
+          {
+            id: 'm4q2', type: 'open', tag: '19 Thévenin Dependent',
+            prompt: 'A two-port linear network has input $\\mathbf{V}_i$ in series with $R_1$ and a VCVS $k_1\\mathbf{V}_2$ (loop current $\\mathbf{I}$). The output side has a downward CCCS $k_2\\mathbf{I}$ in parallel with $R_2$ across output terminals ($\\mathbf{V}_2$). Derive $\\mathbf{E}_{Th}$ and $\\mathbf{Z}_{Th}$ looking into the output terminals.',
+            hint: 'Find $\\mathbf{E}_{oc} = \\mathbf{V}_2$ when output is open, then short the output ($\\mathbf{V}_2 = 0$) to find $\\mathbf{I}_{sc}$, and take $\\mathbf{Z}_{Th} = \\mathbf{E}_{oc}/\\mathbf{I}_{sc}$.',
+            steps: [
+              'Open-circuit: $\\mathbf{I} = \\frac{\\mathbf{V}_i - k_1\\mathbf{E}_{oc}}{R_1}$ and $\\mathbf{E}_{oc} = -k_2\\mathbf{I}R_2$.',
+              'Solve for $\\mathbf{E}_{oc}$: $\\mathbf{E}_{Th} = \\mathbf{E}_{oc} = \\frac{-k_2 R_2 \\mathbf{V}_i}{R_1 - k_1 k_2 R_2}$.',
+              'Short-circuit output ($\\mathbf{V}_2 = 0 \\implies k_1\\mathbf{V}_2 = 0$): $\\mathbf{I} = \\frac{\\mathbf{V}_i}{R_1}$, $\\mathbf{I}_{sc} = -k_2\\mathbf{I} = \\frac{-k_2\\mathbf{V}_i}{R_1}$.',
+              'Ratio: $\\mathbf{Z}_{Th} = \\frac{\\mathbf{E}_{oc}}{\\mathbf{I}_{sc}} = \\frac{R_1 R_2}{R_1 - k_1 k_2 R_2}$.'
+            ],
+            answer: '$\\mathbf{E}_{Th} = \\frac{-k_2 R_2 \\mathbf{V}_i}{R_1 - k_1 k_2 R_2}$, $\\mathbf{Z}_{Th} = \\frac{R_1 R_2}{R_1 - k_1 k_2 R_2}$'
+          },
+          {
+            id: 'm4q3', type: 'open', tag: '21 Norton Example',
+            prompt: 'A $20\\angle 0^\\circ\\text{ V}$ AC source is in series with $R_1 = 3\\ \\Omega$ and $X_L = j4\\ \\Omega$, followed by a shunt capacitor $X_C = -j5\\ \\Omega$ across the output terminals. Find the Norton equivalent circuit ($\\mathbf{I}_N$ and $\\mathbf{Z}_N$).',
+            hint: 'Short the output terminals to bypass $X_C$ and find $\\mathbf{I}_N = \\mathbf{E}/(3+j4)$. Short the voltage source to find $\\mathbf{Z}_N = (3+j4) \\parallel (-j5)$.',
+            steps: [
+              'Short-circuit current (bypasses $-j5\\ \\Omega$): $\\mathbf{I}_N = \\frac{20\\angle 0^\\circ}{3 + j4} = \\frac{20\\angle 0^\\circ}{5\\angle 53.13^\\circ} = 4\\angle -53.13^\\circ\\text{ A}$.',
+              'Norton impedance (source shorted): $\\mathbf{Z}_N = (3+j4) \\parallel (-j5) = \\frac{(5\\angle 53.13^\\circ)(5\\angle -90^\\circ)}{3 - j1} = \\frac{25\\angle -36.87^\\circ}{3.162\\angle -18.43^\\circ}$.',
+              'Result: $\\mathbf{Z}_N = 7.91\\angle -18.44^\\circ = 7.50 - j2.50\\ \\Omega$.'
+            ],
+            answer: '$\\mathbf{I}_N = 4\\angle -53.13^\\circ\\text{ A},\\ \\mathbf{Z}_N = 7.50 - j2.50\\ \\Omega$'
+          },
+          {
+            id: 'm4q4', type: 'open', tag: '21 Max Power You Solve',
+            prompt: 'For the circuit shown ($10\\angle 0^\\circ\\text{ V}$ peak source, $4\\ \\Omega$ series, $8-j6\\ \\Omega$ shunt, $j5\\ \\Omega$ series to $\\mathbf{Z}_L$), determine the load impedance $\\mathbf{Z}_L$ that maximizes the average power drawn, and calculate that maximum average power.',
+            svg: 'maxPower',
+            hint: 'Find $\\mathbf{Z}_{Th}$ and $\\mathbf{V}_{Th}$ looking left from $\\mathbf{Z}_L$. Set $\\mathbf{Z}_L = \\mathbf{Z}_{Th}^*$ and use $P_{\\max} = \\frac{|V_{Th}|^2}{8 R_{Th}}$ (peak phasor).',
+            steps: [
+              'Thévenin impedance: $\\mathbf{Z}_{Th} = j5 + 4 \\parallel (8 - j6) = j5 + \\frac{4(8 - j6)}{12 - j6} = j5 + 2.933 - j0.533 = 2.933 + j4.467\\ \\Omega$.',
+              'For max power transfer (conjugate match): $\\mathbf{Z}_L = \\mathbf{Z}_{Th}^* = 2.933 - j4.467\\ \\Omega$.',
+              'Open-circuit voltage: $\\mathbf{V}_{Th} = 10\\angle 0^\\circ \\cdot \\frac{8 - j6}{12 - j6} = 7.454\\angle -10.3^\\circ\\text{ V}$.',
+              'Maximum average power (peak voltage): $P_{\\max} = \\frac{|\\mathbf{V}_{Th}|^2}{8 R_{Th}} = \\frac{7.454^2}{8(2.933)} \\approx 2.37\\text{ W}$.'
+            ],
+            answer: '$\\mathbf{Z}_L = 2.933 - j4.467\\ \\Omega,\\ P_{\\max} \\approx 2.37\\text{ W}$'
+          },
+          {
+            id: 'm4q5', type: 'open', tag: '21 Max Power Resistive Load',
+            prompt: 'A $150\\angle 30^\\circ\\text{ V}$ (peak) source is in series with $40 - j30\\ \\Omega$, followed by a shunt $j20\\ \\Omega$ inductor in parallel with a purely resistive load $R_L$. Find the value of $R_L$ that absorbs maximum average power and calculate that power.',
+            hint: 'Because the load is purely resistive ($X_L = 0$), max power occurs at $R_L = |\\mathbf{Z}_{Th}| = \\sqrt{R_{Th}^2 + X_{Th}^2}$ (纯电阻负载匹配模值).',
+            steps: [
+              'Find $\\mathbf{Z}_{Th} = (40 - j30) \\parallel j20 = \\frac{(50\\angle -36.87^\\circ)(20\\angle 90^\\circ)}{40 - j10} = 9.412 + j22.353\\ \\Omega$.',
+              'Optimal purely resistive load: $R_L = |\\mathbf{Z}_{Th}| = \\sqrt{9.412^2 + 22.353^2} \\approx 24.25\\ \\Omega$.',
+              'Open-circuit voltage: $\\mathbf{V}_{Th} = 150\\angle 30^\\circ \\cdot \\frac{j20}{40 - j10} = 72.76\\angle 134.04^\\circ\\text{ V}$.',
+              'Maximum average power: $P_{\\max} = \\frac{1}{2} \\frac{|\\mathbf{V}_{Th}|^2 R_L}{(R_{Th}+R_L)^2 + X_{Th}^2} = \\frac{0.5(72.76^2)(24.25)}{(33.66)^2 + (22.35)^2} \\approx 39.31\\text{ W}$.'
+            ],
+            answer: '$R_L \\approx 24.25\\ \\Omega,\\ P_{\\max} \\approx 39.31\\text{ W}$'
+          }
+        ]
+      },
+      {
+        id: 'm5',
+        short: '5. AC Power',
+        title: 'AC Power & Wattmeter',
+        zhTitle: '交流功率、功率因数校正与功率表',
+        ppts: '24 & 24x',
+        concepts: [
+          { en: 'Average (Real) Power P', zh: '有功 / 平均功率', formula: '$$P = \\frac{V_m I_m}{2}\\cos\\theta = V_{\\text{rms}}I_{\\text{rms}}\\cos\\theta\\ (\\text{W})$$', tip: 'Only resistors dissipate real power ($P = I_{\\text{rms}}^2 R$). Ideal inductors and capacitors dissipate $0\\text{ W}$.' },
+          { en: 'Reactive Power Q & Apparent Power S', zh: '无功功率与视在功率', formula: '$$\\mathbf{S} = \\mathbf{V}_{\\text{rms}}\\mathbf{I}_{\\text{rms}}^* = P + jQ,\\quad S = \\sqrt{P^2 + Q^2}\\ (\\text{VA})$$', tip: '$Q_L > 0$ (lagging/inductive), $Q_C < 0$ (leading/capacitive). Power equipment is rated in VA/kVA.' },
+          { en: 'Power Factor (PF)', zh: '功率因数', formula: '$$F_p = \\cos\\theta = \\frac{P}{S},\\quad \\theta = \\theta_v - \\theta_i$$', tip: 'Inductive loads have lagging PF; capacitive loads have leading PF; unity PF ($1.0$) is purely resistive.' },
+          { en: 'Power Factor Correction (PFC)', zh: '功率因数校正（并联电容）', formula: '$$Q_C = P(\\tan\\theta_1 - \\tan\\theta_2),\\quad C = \\frac{Q_C}{\\omega V_{\\text{rms}}^2}$$', tip: 'Adding a shunt capacitor reduces supply current and line losses $I^2R$ without changing the load\'s real power $P$.' },
+          { en: 'Wattmeter', zh: '瓦特表 / 功率表', formula: '$$P_{\\text{meter}} = \\operatorname{Re}[\\mathbf{V}_{\\text{rms}}\\mathbf{I}_{\\text{rms}}^*]$$', tip: 'Low-impedance current coil in series + high-impedance voltage coil in parallel; measures average real power $P$.' }
+        ],
+        questions: [
+          {
+            id: 'm5q1', type: 'open', tag: '24 AC Power You Solve',
+            prompt: 'Given $v(t) = 120\\cos(377t + 45^\\circ)\\text{ V}$ and $i(t) = 10\\cos(377t - 10^\\circ)\\text{ A}$ entering a passive linear network, find the instantaneous power $p(t)$ and the average power $P$ absorbed.',
+            hint: 'Use $\\cos A\\cos B = \\frac{1}{2}[\\cos(A-B) + \\cos(A+B)]$. The constant term is the average power $P$.',
+            steps: [
+              'Multiply waveforms: $p(t) = 1200\\cos(377t + 45^\\circ)\\cos(377t - 10^\\circ)$.',
+              'Apply trig identity: $p(t) = 600\\cos(55^\\circ) + 600\\cos(754t + 35^\\circ)$.',
+              'Evaluate average power: $P = 600\\cos(55^\\circ) \\approx 344.2\\text{ W}$.'
+            ],
+            answer: '$p(t) = 344.2 + 600\\cos(754t + 35^\\circ)\\text{ W},\\ P \\approx 344.2\\text{ W}$'
+          },
+          {
+            id: 'm5q2', type: 'open', tag: '24 AC Power Example',
+            prompt: 'An electrical device is rated $5\\text{ kVA}$, $100\\text{ V}$ at a $0.6$ power factor lagging. What is the impedance $\\mathbf{Z}$ of the device?',
+            hint: 'Find $I = S/V$, $|Z| = V/I$, and note that lagging PF means $\\theta = +\\arccos(0.6) > 0$.',
+            steps: [
+              'Rated current: $I = \\frac{S}{V} = \\frac{5000}{100} = 50\\text{ A}$.',
+              'Impedance magnitude: $|Z| = \\frac{V}{I} = \\frac{100}{50} = 2\\ \\Omega$.',
+              'Lagging (inductive) angle: $\\theta = +\\arccos(0.6) = +53.13^\\circ$.',
+              'Rectangular form: $\\mathbf{Z} = 2\\angle 53.13^\\circ = 1.2 + j1.6\\ \\Omega$.'
+            ],
+            answer: '$\\mathbf{Z} = 1.2 + j1.6\\ \\Omega$'
+          },
+          {
+            id: 'm5q3', type: 'open', tag: '24 AC Power Example',
+            prompt: 'A series-connected load draws a current $i(t) = 4\\cos(100\\pi t + 10^\\circ)\\text{ A}$ when the applied voltage is $v(t) = 120\\cos(100\\pi t - 20^\\circ)\\text{ V}$. Find the apparent power $S$, the power factor, and the element values that form the series load.',
+            hint: 'Compute $S = \\frac{1}{2}V_m I_m$ and $\\mathbf{Z} = \\mathbf{V}/\\mathbf{I}$. Negative imaginary part indicates a capacitor ($X_C = 1/\\omega C$).',
+            steps: [
+              'Apparent power: $S = \\frac{1}{2}(120)(4) = 240\\text{ VA}$.',
+              'Impedance angle: $\\theta = -20^\\circ - 10^\\circ = -30^\\circ \\implies F_p = \\cos(-30^\\circ) = 0.866\\text{ leading}$.',
+              'Impedance: $\\mathbf{Z} = \\frac{120\\angle -20^\\circ}{4\\angle 10^\\circ} = 30\\angle -30^\\circ = 25.98 - j15\\ \\Omega$.',
+              'Series elements ($\\omega = 100\\pi$): $R = 25.98\\ \\Omega$, $C = \\frac{1}{100\\pi(15)} \\approx 212.2\\ \\mu\\text{F}$.'
+            ],
+            answer: '$S = 240\\text{ VA},\\ F_p = 0.866\\text{ leading},\\ R = 25.98\\ \\Omega,\\ C = 212.2\\ \\mu\\text{F}$'
+          },
+          {
+            id: 'm5q4', type: 'open', tag: '24 PFC Comprehensive',
+            prompt: 'A $5\\text{ hp}$ motor ($1\\text{ hp} = 746\\text{ W}$) with a $0.6$ lagging power factor and $92\\%$ efficiency is connected to a $208\\text{ V (RMS)}$, $60\\text{ Hz}$ supply. (a) Establish the power triangle. (b) Find the shunt capacitor $C$ needed to raise PF to unity. (c) Find the change in supply current.',
+            svg: 'powerTriangle',
+            hint: 'Account for efficiency first: $P_{\\text{in}} = P_{\\text{out}}/\\eta$. Unity PF requires $Q_C = Q_L$.',
+            steps: [
+              '(a) Input real power: $P = \\frac{5 \\times 746}{0.92} = 4054.3\\text{ W}$; $S = P/0.6 = 6757.2\\text{ VA}$; $Q_L = P\\tan(53.13^\\circ) = 5405.8\\text{ VAR}$.',
+              '(b) Shunt capacitor for unity PF: $C = \\frac{Q_L}{2\\pi f V_{\\text{rms}}^2} = \\frac{5405.8}{2\\pi(60)(208^2)} \\approx 331.4\\ \\mu\\text{F}$.',
+              '(c) Uncompensated $I_1 = 6757.2/208 = 32.49\\text{ A}$; Compensated $I_2 = 4054.3/208 = 19.49\\text{ A} \\implies \\Delta I = -13.0\\text{ A}$.'
+            ],
+            answer: '(a) $P=4054.3\\text{ W}, Q_L=5405.8\\text{ VAR}, S=6757.2\\text{ VA}$; (b) $C = 331.4\\ \\mu\\text{F}$; (c) Current drops by $13\\text{ A}$'
+          },
+          {
+            id: 'm5q5', type: 'open', tag: '24x Wattmeter Ex 11.16',
+            prompt: 'Find the wattmeter reading for the circuit shown ($150\\angle 0^\\circ\\text{ V rms}$ source, $12 + j10\\ \\Omega$ line impedance, and $8 - j6\\ \\Omega$ load).',
+            svg: 'wattmeter',
+            hint: 'An ideal wattmeter measures the average power dissipated by the load to its right: $P = I_{\\text{rms}}^2 R_{\\text{load}}$.',
+            steps: [
+              'Total impedance: $\\mathbf{Z}_T = (12+8) + j(10-6) = 20 + j4\\ \\Omega \\implies |Z_T| = \\sqrt{416}\\ \\Omega$.',
+              'RMS current: $I_{\\text{rms}} = \\frac{150}{\\sqrt{416}}\\text{ A}$.',
+              'Wattmeter reading (load real power): $P = I_{\\text{rms}}^2 (8) = \\frac{150^2}{416} \\times 8 \\approx 432.7\\text{ W}$.'
+            ],
+            answer: '$P \\approx 432.7\\text{ W}$'
+          }
+        ]
+      },
+      {
+        id: 'm6',
+        short: '6. Bode & Resonance',
+        title: 'Frequency Response, Bode Plots & Series Resonance',
+        zhTitle: '频率响应、波特图与串联谐振',
+        ppts: '26 & 27',
+        concepts: [
+          { en: 'Transfer Function, Zeros & Poles', zh: '传递函数与零极点', formula: '$$\\mathbf{H}(s) = \\frac{\\mathbf{Y}(s)}{\\mathbf{X}(s)} = \\frac{N(s)}{D(s)}\\ (s = j\\omega)$$', tip: 'Roots of $N(s)=0$ are Zeros (零点); roots of $D(s)=0$ are Poles (极点).' },
+          { en: 'Bode Plot Building Blocks', zh: '波特图基本因子叠加', formula: '$$H_{\\text{dB}} = 20\\log_{10}|\\mathbf{H}(\\omega)|$$', tip: 'Gain $K$: flat $20\\log_{10}|K|$; Origin $(j\\omega)^{\\pm N}$: $\\pm 20N\\text{ dB/dec}$; Simple zero/pole: turns $\\pm 20\\text{ dB/dec}$ at corner; Quadratic pole: $-40\\text{ dB/dec}$ (smaller $\\zeta$ = sharper peak).' },
+          { en: 'Series Resonance Condition', zh: '串联谐振条件与性质', formula: '$$X_L = X_C \\implies \\omega_0 = \\frac{1}{\\sqrt{LC}},\\quad f_0 = \\frac{1}{2\\pi\\sqrt{LC}}$$', tip: 'At $f_0$: $Z_T = R$ (min), $I = E/R$ (max), $F_p = 1$. Below $f_0$: capacitive; above $f_0$: inductive.' },
+          { en: 'Bandwidth & Quality Factor', zh: '通频带、半功率点与品质因数', formula: '$$Q_s = \\frac{\\omega_0 L}{R},\\quad BW = f_2 - f_1 = \\frac{f_0}{Q_s} = \\frac{R}{2\\pi L},\\quad \\omega_0 = \\sqrt{\\omega_1\\omega_2}$$', tip: 'At $f_1, f_2$: $I = 0.707 I_{\\max}$ ($-3\\text{ dB}$). When $Q_s \\ge 10$, $f_{1,2} \\approx f_0 \\mp BW/2$.' },
+          { en: 'High-Q Voltage Magnification', zh: '高 Q 谐振电压放大', formula: '$$V_L = V_C = Q_s E\\quad (\\text{at resonance})$$', tip: 'Capacitor and inductor voltages can vastly exceed the source voltage $E$ — watch for insulation breakdown.' }
+        ],
+        questions: [
+          {
+            id: 'm6q1', type: 'open', tag: '26 Freq Resp Example',
+            prompt: 'For a series RC low-pass filter (input $v_s$, output $v_o$ across $C$), derive the transfer function $\\mathbf{H}(\\omega)$, and evaluate its magnitude and phase at the corner frequency $\\omega_0 = 1/(RC)$.',
+            hint: 'Use phasor voltage division with capacitor impedance $1/(j\\omega C)$.',
+            steps: [
+              'Voltage divider: $\\mathbf{H}(\\omega) = \\frac{1/(j\\omega C)}{R + 1/(j\\omega C)} = \\frac{1}{1 + j\\omega RC} = \\frac{1}{1 + j(\\omega/\\omega_0)}$.',
+              'Magnitude: $|H(\\omega)| = \\frac{1}{\\sqrt{1 + (\\omega/\\omega_0)^2}}$; Phase: $\\phi(\\omega) = -\\tan^{-1}(\\omega/\\omega_0)$.',
+              'At $\\omega = \\omega_0$: $|H| = 1/\\sqrt{2} \\approx 0.707$ ($-3\\text{ dB}$), $\\phi = -45^\\circ$.'
+            ],
+            answer: '$\\mathbf{H}(\\omega) = \\frac{1}{1+j\\omega RC}$; at $\\omega_0$: $|H|=0.707,\\ \\phi=-45^\\circ$'
+          },
+          {
+            id: 'm6q2', type: 'open', tag: '26 Zeros & Poles',
+            prompt: 'A current source $i_i(t)$ feeds two parallel branches: branch 1 has $4\\ \\Omega$ in series with $2\\text{ H}$, and branch 2 has a $0.5\\text{ F}$ capacitor (carrying output $i_o$). Find the current gain $\\mathbf{I}_o(s)/\\mathbf{I}_i(s)$ and its zeros and poles.',
+            hint: 'Use current division with $s = j\\omega$: $Z_1 = 4 + 2s$, $Z_2 = 2/s$.',
+            steps: [
+              'Current divider: $\\frac{\\mathbf{I}_o}{\\mathbf{I}_i} = \\frac{4 + 2s}{4 + 2s + 2/s}$.',
+              'Multiply top and bottom by $0.5s$: $\\mathbf{H}(s) = \\frac{s(s+2)}{s^2 + 2s + 1} = \\frac{s(s+2)}{(s+1)^2}$.',
+              'Zeros ($N(s)=0$): $z_1 = 0,\\ z_2 = -2$. Poles ($D(s)=0$): double pole at $p_{1,2} = -1$.'
+            ],
+            answer: 'Zeros: $0, -2$; Double pole at $-1$'
+          },
+          {
+            id: 'm6q3', type: 'open', tag: '26 Bode Construction',
+            prompt: 'Put $\\mathbf{H}(\\omega) = \\frac{200j\\omega}{(j\\omega+2)(j\\omega+10)}$ into standard Bode form and determine the piecewise slopes of its Bode magnitude plot.',
+            hint: 'Factor out constants from each $(j\\omega + p)$ term so they become $(1 + j\\omega/p)$.',
+            steps: [
+              'Factor $2 \\times 10 = 20$ from denominator: $\\mathbf{H}(\\omega) = \\frac{10 j\\omega}{(1 + j\\omega/2)(1 + j\\omega/10)}$.',
+              'Factors: $K=10$ ($+20\\text{ dB}$), origin zero $j\\omega$ ($+20\\text{ dB/dec}$), poles at $\\omega=2$ and $\\omega=10$ (each $-20\\text{ dB/dec}$).',
+              'Slopes: $+20\\text{ dB/dec}$ for $\\omega < 2$; $0\\text{ dB/dec}$ for $2 < \\omega < 10$; $-20\\text{ dB/dec}$ for $\\omega > 10$.'
+            ],
+            answer: 'Standard form $\\frac{10j\\omega}{(1+j\\omega/2)(1+j\\omega/10)}$; slopes $+20 \\to 0 \\to -20\\text{ dB/dec}$'
+          },
+          {
+            id: 'm6q4', type: 'open', tag: '26 Reverse Bode Plot',
+            prompt: 'Given the Bode magnitude plot shown (+20 dB/dec reaching 40 dB at $\\omega=1$, flat to $\\omega=5$, −20 dB/dec to $\\omega=20$, and −40 dB/dec thereafter), obtain the transfer function $\\mathbf{H}(\\omega)$.',
+            svg: 'bodeReverse',
+            hint: 'Initial $+20\\text{ dB/dec}$ gives an origin zero $j\\omega$; its height at $\\omega=1$ ($40\\text{ dB}$) gives $K$; each downward bend of $-20\\text{ dB/dec}$ is a simple pole.',
+            steps: [
+              'Initial slope $+20\\text{ dB/dec} \\implies$ origin zero $j\\omega$.',
+              'At $\\omega = 1$, $20\\log_{10}|j1| = 0\\text{ dB}$, shifted up to $40\\text{ dB} \\implies 20\\log_{10}K = 40 \\implies K = 100$.',
+              'Three downward bends of $-20\\text{ dB/dec}$ at $\\omega = 1, 5, 20 \\implies$ poles $(1+j\\omega/1), (1+j\\omega/5), (1+j\\omega/20)$.'
+            ],
+            answer: '$\\mathbf{H}(\\omega) = \\frac{100j\\omega}{(1+j\\omega)(1+j\\omega/5)(1+j\\omega/20)}$'
+          },
+          {
+            id: 'm6q5', type: 'open', tag: '27 Series Resonance Ex',
+            prompt: 'The bandwidth of a series resonant circuit is $400\\text{ Hz}$, the resonant frequency is $4000\\text{ Hz}$, and $R = 10\\ \\Omega$. Find (a) $Q_s$, (b) $X_L$ at resonance, and (c) $L$ and $C$.',
+            svg: 'seriesRLC',
+            hint: 'Use $Q_s = f_s / BW$, then $X_L = Q_s R$, and extract $L, C$ from $X_L = X_C$ at $f_s$.',
+            steps: [
+              '(a) $Q_s = \\frac{f_s}{BW} = \\frac{4000}{400} = 10$.',
+              '(b) $X_L = Q_s R = 10(10) = 100\\ \\Omega$.',
+              '(c) $L = \\frac{X_L}{2\\pi f_s} = \\frac{100}{2\\pi(4000)} \\approx 3.98\\text{ mH}$; $C = \\frac{1}{2\\pi f_s X_C} \\approx 397.89\\text{ nF}$.'
+            ],
+            answer: '$Q_s = 10,\\ X_L = 100\\ \\Omega,\\ L = 3.98\\text{ mH},\\ C = 397.89\\text{ nF}$'
+          },
+          {
+            id: 'm6q6', type: 'open', tag: '27 Series Resonance You Solve',
+            prompt: 'Design a series resonant circuit with input voltage $5\\angle 0^\\circ\\text{ V}$ to have: peak current $500\\text{ mA}$ at resonance, bandwidth $120\\text{ Hz}$, and resonant frequency $8400\\text{ Hz}$. Find $R$, $L$, $C$, and the cutoff frequencies $f_1, f_2$.',
+            svg: 'seriesRLC',
+            hint: 'At resonance $R = E/I_{\\max}$. Use $BW = R/(2\\pi L)$ to get $L$, then $f_0$ to get $C$. Since $Q_s = 70 \\ge 10$, use $f_{1,2} \\approx f_0 \\mp BW/2$.',
+            steps: [
+              'Resistance: $R = \\frac{5\\text{ V}}{0.5\\text{ A}} = 10\\ \\Omega$.',
+              'Quality factor: $Q_s = \\frac{8400}{120} = 70$.',
+              'Inductance: $L = \\frac{R}{2\\pi BW} = \\frac{10}{2\\pi(120)} \\approx 13.26\\text{ mH}$.',
+              'Capacitance: $C = \\frac{1}{(2\\pi f_0)^2 L} \\approx 27.08\\text{ nF}$.',
+              'Cutoff frequencies ($Q_s \\ge 10$): $f_1 \\approx 8400 - 60 = 8340\\text{ Hz}$, $f_2 \\approx 8400 + 60 = 8460\\text{ Hz}$.'
+            ],
+            answer: '$R = 10\\ \\Omega,\\ L = 13.26\\text{ mH},\\ C = 27.08\\text{ nF},\\ f_1 = 8340\\text{ Hz},\\ f_2 = 8460\\text{ Hz}$'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. Application State & Persistence
+       ========================================================================= */
+    const STORAGE_KEY = 'circuit_master_hub_progress_v1';
+    let state = {
+      modIdx: 0,
+      viewMode: 'questions', // 'questions' | 'cheatsheet'
+      filter: 'all',         // 'all' | 'unattempted' | 'review' | 'mastered'
+      qIdx: 0,
+      showHint: false,
+      showSolution: false,
+      selectedOpt: null,
+      progress: {}           // { [qId]: 'mastered' | 'review' }
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.progress = JSON.parse(raw) || {};
+      } catch (e) { state.progress = {}; }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 2400);
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* =========================================================================
+       4. Export / Import Progress JSON
+       ========================================================================= */
+    function exportProgress() {
+      const payload = {
+        app: 'Circuit Analysis Master Hub',
+        exportedAt: new Date().toISOString(),
+        progress: state.progress
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'circuit_master_progress.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Progress exported as circuit_master_progress.json');
+    }
+
+    function importProgress(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : parsed;
+          if (typeof imported !== 'object' || Array.isArray(imported)) throw new Error('Invalid');
+          state.progress = imported;
+          saveProgress();
+          state.qIdx = 0;
+          renderAll();
+          showToast('Progress imported successfully!');
+        } catch (err) {
+          showToast('Invalid JSON progress file.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetProgress() {
+      state.progress = {};
+      saveProgress();
+      state.filter = 'all';
+      state.qIdx = 0;
+      renderAll();
+      showToast('All study progress cleared.');
+    }
+
+    /* =========================================================================
+       5. Navigation & Actions
+       ========================================================================= */
+    function getFilteredQuestions() {
+      const qs = MODULES[state.modIdx].questions;
+      if (state.filter === 'all') return qs;
+      if (state.filter === 'unattempted') return qs.filter(q => !state.progress[q.id]);
+      return qs.filter(q => state.progress[q.id] === state.filter);
+    }
+
+    function selectModule(idx) {
+      state.modIdx = idx;
+      state.qIdx = 0;
+      state.showHint = false;
+      state.showSolution = false;
+      state.selectedOpt = null;
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      renderAll();
+    }
+
+    function toggleViewMode() {
+      setViewMode(state.viewMode === 'questions' ? 'cheatsheet' : 'questions');
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      state.qIdx = 0;
+      state.showHint = false;
+      state.showSolution = false;
+      state.selectedOpt = null;
+      renderAll();
+    }
+
+    function jumpToQuestion(idx) {
+      state.qIdx = idx;
+      state.showHint = false;
+      state.showSolution = false;
+      state.selectedOpt = null;
+      renderWorkspace();
+    }
+
+    function prevQuestion() {
+      if (state.qIdx > 0) jumpToQuestion(state.qIdx - 1);
+    }
+
+    function nextQuestion() {
+      const list = getFilteredQuestions();
+      if (state.qIdx < list.length - 1) jumpToQuestion(state.qIdx + 1);
+    }
+
+    function randomQuestion() {
+      const list = getFilteredQuestions();
+      if (list.length <= 1) return;
+      let next = state.qIdx;
+      while (next === state.qIdx) next = Math.floor(Math.random() * list.length);
+      jumpToQuestion(next);
+    }
+
+    function selectMcqOption(optIdx) {
+      state.selectedOpt = optIdx;
+      renderWorkspace();
+    }
+
+    function toggleHint() {
+      state.showHint = !state.showHint;
+      renderWorkspace();
+    }
+
+    function toggleSolution() {
+      state.showSolution = !state.showSolution;
+      if (state.showSolution) state.showHint = true;
+      renderWorkspace();
+    }
+
+    function markStatus(qId, status) {
+      if (state.progress[qId] === status) {
+        delete state.progress[qId];
+        showToast('Status cleared');
+      } else {
+        state.progress[qId] = status;
+        showToast(status === 'mastered' ? '✅ Marked as Mastered (已掌握)' : '📌 Marked for Review (待复习)');
+      }
+      saveProgress();
+      const list = getFilteredQuestions();
+      if (state.qIdx >= list.length) state.qIdx = Math.max(0, list.length - 1);
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. Render Functions
+       ========================================================================= */
+    function renderAll() {
+      renderSidebar();
+      renderWorkspace();
+    }
+
+    function renderSidebar() {
+      // Global progress
+      const allQs = MODULES.flatMap(m => m.questions);
+      const masteredTotal = allQs.filter(q => state.progress[q.id] === 'mastered').length;
+      document.getElementById('global-progress-text').textContent = `${masteredTotal} / ${allQs.length}`;
+      document.getElementById('global-progress-bar').style.width = `${Math.round((masteredTotal / allQs.length) * 100)}%`;
+
+      // Mode buttons
+      const qBtn = document.getElementById('mode-btn-questions');
+      const cBtn = document.getElementById('mode-btn-cheatsheet');
+      qBtn.className = state.viewMode === 'questions'
+        ? 'py-2 px-2 rounded-lg text-xs font-bold transition text-center bg-white text-indigo-600 shadow-sm'
+        : 'py-2 px-2 rounded-lg text-xs font-medium transition text-center text-slate-500 hover:text-slate-800';
+      cBtn.className = state.viewMode === 'cheatsheet'
+        ? 'py-2 px-2 rounded-lg text-xs font-bold transition text-center bg-white text-indigo-600 shadow-sm'
+        : 'py-2 px-2 rounded-lg text-xs font-medium transition text-center text-slate-500 hover:text-slate-800';
+
+      // Module list
+      document.getElementById('module-nav').innerHTML = MODULES.map((m, i) => {
+        const mMastered = m.questions.filter(q => state.progress[q.id] === 'mastered').length;
+        const active = i === state.modIdx;
+        return `
+          <button onclick="selectModule(${i})" class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-indigo-50/90 border-indigo-200 text-indigo-800 shadow-sm'
+              : 'bg-white border-transparent hover:bg-slate-50 text-slate-600'
+          }">
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${m.short}</div>
+              <div class="text-[10.5px] ${active ? 'text-indigo-500' : 'text-slate-400'} truncate">${m.zhTitle}</div>
+            </div>
+            <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+              mMastered === m.questions.length ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+            }">${mMastered}/${m.questions.length}</span>
+          </button>`;
+      }).join('');
+
+      // Filters
+      const qs = MODULES[state.modIdx].questions;
+      const cntM = qs.filter(q => state.progress[q.id] === 'mastered').length;
+      const cntR = qs.filter(q => state.progress[q.id] === 'review').length;
+      const cntU = qs.length - cntM - cntR;
+      document.getElementById('cnt-all').textContent = qs.length;
+      document.getElementById('cnt-unattempted').textContent = cntU;
+      document.getElementById('cnt-review').textContent = cntR;
+      document.getElementById('cnt-mastered').textContent = cntM;
+
+      document.getElementById('filter-section').style.display = state.viewMode === 'questions' ? 'flex' : 'none';
+      ['all', 'unattempted', 'review', 'mastered'].forEach(f => {
+        const el = document.getElementById('flt-' + f);
+        el.className = state.filter === f
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold transition bg-indigo-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+    }
+
+    function renderWorkspace() {
+      const mod = MODULES[state.modIdx];
+      document.getElementById('active-mod-badge').textContent = `Module ${state.modIdx + 1}`;
+      document.getElementById('active-mod-ppts').textContent = `PPT: ${mod.ppts}`;
+      document.getElementById('active-mod-title').textContent = `${mod.title} · ${mod.zhTitle}`;
+      document.getElementById('quick-sheet-btn').textContent =
+        state.viewMode === 'questions' ? '📖 Bilingual Cheat Sheet' : '📝 Back to Practice Bank';
+
+      const vQ = document.getElementById('view-questions');
+      const vC = document.getElementById('view-cheatsheet');
+
+      if (state.viewMode === 'cheatsheet') {
+        vQ.classList.add('hidden');
+        vC.classList.remove('hidden');
+        vC.classList.add('flex');
+        const mount = document.getElementById('cheatsheet-mount');
+        mount.innerHTML = mod.concepts.map((c, idx) => `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+              <h3 class="text-sm font-bold text-slate-900">${idx + 1}. ${c.en}</h3>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${c.zh}</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2 text-indigo-800 text-sm mb-2.5 overflow-x-auto">
+              ${c.formula}
+            </div>
+            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">${c.tip}</p>
+          </div>
+        `).join('');
+        renderMath(mount);
+        return;
+      }
+
+      // Questions View
+      vC.classList.add('hidden');
+      vC.classList.remove('flex');
+      vQ.classList.remove('hidden');
+
+      const list = getFilteredQuestions();
+      const dotsEl = document.getElementById('q-dots');
+      const mount = document.getElementById('question-card-mount');
+      document.getElementById('btn-prev').disabled = state.qIdx <= 0 || list.length === 0;
+      document.getElementById('btn-next').disabled = state.qIdx >= list.length - 1 || list.length === 0;
+
+      if (list.length === 0) {
+        dotsEl.innerHTML = `<span class="text-xs text-slate-400">No problems match this filter</span>`;
+        mount.innerHTML = `
+          <div class="bg-white border border-slate-200/80 rounded-3xl p-10 text-center shadow-sm">
+            <div class="text-3xl mb-2">📭</div>
+            <h3 class="text-base font-bold text-slate-800 mb-1">No Questions in This Filter</h3>
+            <p class="text-xs text-slate-500 mb-4">Switch back to "All" to view all problems in this module.</p>
+            <button onclick="setFilter('all')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Show All Problems</button>
+          </div>`;
+        return;
+      }
+
+      dotsEl.innerHTML = list.map((q, i) => {
+        const st = state.progress[q.id];
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (st === 'mastered') cls = 'bg-emerald-50 text-emerald-700 border-emerald-300';
+        if (st === 'review') cls = 'bg-amber-50 text-amber-700 border-amber-300';
+        if (i === state.qIdx) cls = 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-200';
+        return `<button onclick="jumpToQuestion(${i})" class="w-8 h-8 rounded-full border text-xs font-bold transition flex items-center justify-center ${cls}">${i + 1}</button>`;
+      }).join('');
+
+      const q = list[state.qIdx];
+      const st = state.progress[q.id];
+
+      // Build MCQ options if applicable
+      let mcqHtml = '';
+      if (q.type === 'mcq' && q.options) {
+        mcqHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">` +
+          q.options.map((opt, oi) => {
+            let optCls = 'bg-slate-50 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700';
+            if (state.selectedOpt !== null) {
+              if (oi === q.correctIdx) optCls = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+              else if (oi === state.selectedOpt) optCls = 'bg-rose-50 border-rose-400 text-rose-900';
+            }
+            const letter = String.fromCharCode(65 + oi);
+            return `
+              <button onclick="selectMcqOption(${oi})" class="text-left px-4 py-3 rounded-2xl border text-sm transition flex items-start gap-2.5 ${optCls}">
+                <span class="w-5 h-5 rounded-full bg-white border border-slate-300 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${letter}</span>
+                <span>${opt}</span>
+              </button>`;
+          }).join('') + `</div>`;
+      }
+
+      mount.innerHTML = `
+        <article class="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col gap-5">
+          <!-- Card Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">${q.tag}</span>
+              <span class="text-xs font-medium text-slate-400">Problem ${state.qIdx + 1} of ${list.length}</span>
+            </div>
+            ${st === 'mastered'
+              ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✅ Mastered</span>`
+              : st === 'review'
+              ? `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">📌 Need Review</span>`
+              : `<span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Unattempted</span>`}
+          </div>
+
+          <!-- Pure English Prompt -->
+          <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed font-medium">
+            ${q.prompt}
+          </div>
+
+          <!-- Optional SVG Schematic -->
+          ${q.svg && SVGS[q.svg] ? `
+            <div class="border border-slate-200/80 rounded-2xl p-3 bg-slate-50/70">
+              ${SVGS[q.svg]}
+            </div>` : ''}
+
+          <!-- MCQ Options -->
+          ${mcqHtml}
+
+          <!-- Progressive Disclosure Buttons -->
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-slate-100">
+            <button onclick="toggleHint()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+              state.showHint ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+            }">
+              💡 ${state.showHint ? 'Hide Hint (收起思路)' : 'Show Hint (查看思路)'}
+            </button>
+            <button onclick="toggleSolution()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+              state.showSolution ? 'bg-indigo-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200'
+            }">
+              📝 ${state.showSolution ? 'Hide Solution (收起解析)' : 'Show Full Solution (查看完整解析)'}
+            </button>
+          </div>
+
+          <!-- Hint Box -->
+          ${state.showHint ? `
+            <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4">
+              <div class="text-xs font-bold text-amber-800 mb-1">💡 Strategy Hint (解题思路)</div>
+              <p class="text-sm text-amber-950/90 leading-relaxed">${q.hint}</p>
+            </div>` : ''}
+
+          <!-- Full Solution Box -->
+          ${state.showSolution ? `
+            <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+              <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider">Step-by-Step Derivation (分步解析)</div>
+              <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
+                ${q.steps.map(s => `<li class="pl-1">${s}</li>`).join('')}
+              </ol>
+              <div class="mt-1 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-900">
+                <span class="font-bold text-emerald-700 mr-1.5">Final Answer:</span>
+                <span class="font-semibold">${q.answer}</span>
+              </div>
+            </div>` : ''}
+
+          <!-- Bottom Status Toggles -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <span class="text-[11px] text-slate-400">Tip: Use ← / → arrow keys to navigate</span>
+            <div class="flex items-center gap-2">
+              <button onclick="markStatus('${q.id}', 'review')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                st === 'review' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-700'
+              }">
+                📌 ${st === 'review' ? 'In Review' : 'Need Review (待复习)'}
+              </button>
+              <button onclick="markStatus('${q.id}', 'mastered')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                st === 'mastered' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+              }">
+                ✅ ${st === 'mastered' ? 'Mastered' : 'Mastered (已掌握)'}
+              </button>
+            </div>
+          </div>
+        </article>`;
+
+      renderMath(mount);
+    }
+
+    /* =========================================================================
+       7. Keyboard Shortcuts & Bootstrap
+       ========================================================================= */
+    document.addEventListener('keydown', (e) => {
+      if (state.viewMode !== 'questions') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') prevQuestion();
+      if (e.key === 'ArrowRight') nextQuestion();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      const boot = () => renderAll();
+      if (typeof renderMathInElement === 'function') boot();
+      else window.addEventListener('load', boot);
+    });
+  </script>
+</body>
+</html>
